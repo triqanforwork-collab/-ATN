@@ -1,0 +1,60 @@
+[
+  {
+    "id": "restaurant_order",
+    "title_vi": "Gọi món ở nhà hàng",
+    "title_en": "Ordering at a restaurant",
+    "level": "A2",
+    "goal": "travel",
+    "description_vi": "Bạn vào một nhà hàng ở London vào buổi tối. Hãy gọi đồ uống, món chính, hỏi về món ăn và yêu cầu thanh toán.",
+    "ai_role": "Waiter",
+    "user_role": "Customer",
+    "opening_line": "Good evening! Welcome to The Riverside. Do you have a reservation?",
+    "target_vocab": ["reservation", "menu", "recommend", "order", "bill"],
+    "milestones": [
+      { "id": "m1", "description_vi": "Trả lời về việc đặt bàn" },
+      { "id": "m2", "description_vi": "Gọi đồ uống" },
+      { "id": "m3", "description_vi": "Hỏi về một món ăn hoặc xin gợi ý" },
+      { "id": "m4", "description_vi": "Gọi món chính" },
+      { "id": "m5", "description_vi": "Yêu cầu thanh toán" }
+    ],
+    "common_error_types": ["article", "preposition", "plural"]
+  },
+  {
+    "id": "hotel_checkin",
+    "title_vi": "Nhận phòng khách sạn",
+    "title_en": "Checking in at a hotel",
+    "level": "A2",
+    "goal": "travel",
+    "description_vi": "Bạn đến khách sạn sau một chuyến bay dài. Hãy làm thủ tục nhận phòng, hỏi về bữa sáng và wifi.",
+    "ai_role": "Receptionist",
+    "user_role": "Guest",
+    "opening_line": "Hello and welcome to Grand Plaza Hotel. How can I help you today?",
+    "target_vocab": ["check in", "booking", "passport", "breakfast", "available"],
+    "milestones": [
+      { "id": "m1", "description_vi": "Nói tên và thông tin đặt phòng" },
+      { "id": "m2", "description_vi": "Cung cấp giấy tờ tùy thân" },
+      { "id": "m3", "description_vi": "Hỏi giờ ăn sáng" },
+      { "id": "m4", "description_vi": "Hỏi về wifi hoặc tiện ích khác" }
+    ],
+    "common_error_types": ["sva", "preposition", "article"]
+  },
+  {
+    "id": "job_interview",
+    "title_vi": "Phỏng vấn xin việc",
+    "title_en": "Job interview",
+    "level": "B1",
+    "goal": "interview",
+    "description_vi": "Bạn phỏng vấn vị trí nhân viên văn phòng ở một công ty quốc tế. Hãy giới thiệu bản thân, kể về kinh nghiệm và đặt câu hỏi cho nhà tuyển dụng.",
+    "ai_role": "Interviewer",
+    "user_role": "Candidate",
+    "opening_line": "Thanks for coming in today. Could you start by telling me a little about yourself?",
+    "target_vocab": ["experience", "responsible for", "strength", "team", "achieve"],
+    "milestones": [
+      { "id": "m1", "description_vi": "Giới thiệu bản thân" },
+      { "id": "m2", "description_vi": "Kể về kinh nghiệm làm việc trước đây" },
+      { "id": "m3", "description_vi": "Nêu một điểm mạnh kèm ví dụ" },
+      { "id": "m4", "description_vi": "Đặt câu hỏi cho nhà tuyển dụng" }
+    ],
+    "common_error_types": ["tense", "word_form", "article"]
+  }
+]

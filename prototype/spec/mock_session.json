@@ -1,0 +1,147 @@
+{
+  "scenario_id": "restaurant_order",
+  "turns": [
+    {
+      "index": 1,
+      "user_text": "Yes, I have reservation for two people at seven.",
+      "ai_reply": "Lovely. Let me check... Yes, a table for two at seven. Please follow me. Can I get you something to drink?",
+      "analysis": {
+        "status": "yellow",
+        "positive_note_vi": "Bạn trả lời đúng trọng tâm và nêu rõ số người, giờ đặt bàn.",
+        "grammar": {
+          "errors": [
+            {
+              "span": "have reservation",
+              "correction": "have a reservation",
+              "type": "article",
+              "explanation_vi": "\"Reservation\" là danh từ đếm được số ít nên cần mạo từ \"a\" phía trước."
+            }
+          ]
+        },
+        "relevance": {
+          "label": "relevant",
+          "explanation_vi": "Câu trả lời đúng câu hỏi về việc đặt bàn."
+        },
+        "vocab": { "used": ["reservation"], "missed": ["menu", "recommend", "order", "bill"] },
+        "fluency": { "words_per_minute": 98, "long_pauses": 1 },
+        "milestones_completed": ["m1"]
+      }
+    },
+    {
+      "index": 2,
+      "user_text": "I'd like a glass of orange juice, please.",
+      "ai_reply": "Of course, one orange juice. Here is the menu. Take your time.",
+      "analysis": {
+        "status": "green",
+        "positive_note_vi": "Câu lịch sự và tự nhiên, dùng \"I'd like... please\" rất chuẩn.",
+        "grammar": { "errors": [] },
+        "relevance": {
+          "label": "relevant",
+          "explanation_vi": "Gọi đồ uống đúng như phục vụ hỏi."
+        },
+        "vocab": { "used": [], "missed": ["menu", "recommend", "order", "bill"] },
+        "fluency": { "words_per_minute": 112, "long_pauses": 0 },
+        "milestones_completed": ["m2"]
+      }
+    },
+    {
+      "index": 3,
+      "user_text": "My phone is very old, I need buy new one.",
+      "ai_reply": "Sorry, do you mean you'd like to order something? Would you like me to recommend a dish?",
+      "analysis": {
+        "status": "yellow",
+        "positive_note_vi": "Bạn nói trọn câu, không ngập ngừng.",
+        "grammar": {
+          "errors": [
+            {
+              "span": "need buy",
+              "correction": "need to buy",
+              "type": "other",
+              "explanation_vi": "Sau \"need\" (động từ thường) cần \"to\" trước động từ tiếp theo."
+            },
+            {
+              "span": "new one",
+              "correction": "a new one",
+              "type": "article",
+              "explanation_vi": "\"One\" ở đây thay cho danh từ đếm được số ít nên cần \"a\"."
+            }
+          ]
+        },
+        "relevance": {
+          "label": "off_topic",
+          "explanation_vi": "Câu nói không liên quan đến việc gọi món. Hãy thử hỏi về món ăn trong thực đơn."
+        },
+        "vocab": { "used": [], "missed": ["menu", "recommend", "order", "bill"] },
+        "fluency": { "words_per_minute": 105, "long_pauses": 0 },
+        "milestones_completed": []
+      }
+    },
+    {
+      "index": 4,
+      "user_text": "Yes please. What do you recommend for main course?",
+      "ai_reply": "Our grilled salmon is very popular tonight. It comes with potatoes and salad.",
+      "analysis": {
+        "status": "yellow",
+        "positive_note_vi": "Bạn quay lại đúng chủ đề và dùng được từ \"recommend\".",
+        "grammar": {
+          "errors": [
+            {
+              "span": "for main course",
+              "correction": "for the main course",
+              "type": "article",
+              "explanation_vi": "\"Main course\" là món chính cụ thể trong bữa ăn này nên dùng \"the\"."
+            }
+          ]
+        },
+        "relevance": {
+          "label": "relevant",
+          "explanation_vi": "Hỏi gợi ý món chính, phù hợp ngữ cảnh."
+        },
+        "vocab": { "used": ["recommend"], "missed": ["menu", "order", "bill"] },
+        "fluency": { "words_per_minute": 101, "long_pauses": 1 },
+        "milestones_completed": ["m3"]
+      }
+    },
+    {
+      "index": 5,
+      "user_text": "OK, I will order the salmon. And can I have the bill after?",
+      "ai_reply": "Great choice. One grilled salmon. I'll bring the bill when you're ready. Enjoy your meal!",
+      "analysis": {
+        "status": "green",
+        "positive_note_vi": "Rất tốt! Bạn gọi món và hỏi thanh toán trong cùng một lượt, dùng đúng hai từ mục tiêu.",
+        "grammar": { "errors": [] },
+        "relevance": {
+          "label": "relevant",
+          "explanation_vi": "Gọi món chính và yêu cầu thanh toán, đúng các mốc của tình huống."
+        },
+        "vocab": { "used": ["order", "bill"], "missed": ["menu"] },
+        "fluency": { "words_per_minute": 108, "long_pauses": 0 },
+        "milestones_completed": ["m4", "m5"]
+      }
+    }
+  ],
+  "summary": {
+    "scores": {
+      "grammar": 62,
+      "relevance": 80,
+      "vocab": 80,
+      "fluency": 75
+    },
+    "top_errors": [
+      { "type": "article", "count": 3, "example": "have reservation → have a reservation" },
+      { "type": "other", "count": 1, "example": "need buy → need to buy" }
+    ],
+    "milestones_completed": ["m1", "m2", "m3", "m4", "m5"],
+    "sentences_to_retry": [
+      {
+        "original": "Yes, I have reservation for two people at seven.",
+        "suggested": "Yes, I have a reservation for two people at seven."
+      },
+      {
+        "original": "What do you recommend for main course?",
+        "suggested": "What do you recommend for the main course?"
+      }
+    ],
+    "overall_comment_vi": "Bạn hoàn thành đủ 5 mốc của tình huống. Lỗi hay gặp nhất là thiếu mạo từ \"a/the\" trước danh từ đếm được: hãy chú ý điểm này ở lần luyện sau."
+  }
+}

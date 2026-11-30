@@ -1,0 +1,121 @@
+/// Kết quả khảo sát đầu vào của người học.
+class SurveyResult {
+  final String level;
+  final String goal;
+  final String field;
+  final int minutesPerDay;
+  final List<String> selfWeaknesses;
+
+  const SurveyResult({
+    required this.level,
+    required this.goal,
+    required this.field,
+    required this.minutesPerDay,
+    required this.selfWeaknesses,
+  });
+
+  factory SurveyResult.fromJson(Map<String, dynamic> json) {
+    return SurveyResult(
+      level: json['level'] as String,
+      goal: json['goal'] as String,
+      field: (json['field'] as String?) ?? '',
+      minutesPerDay: json['minutes_per_day'] as int,
+      selfWeaknesses: List<String>.from(json['self_weaknesses'] as List),
+    );
+  }
+}
+
+/// Số lần mắc một loại lỗi trong hồ sơ lỗi của người học.
+class ErrorProfileItem {
+  final String type;
+  final int count;
+
+  const ErrorProfileItem({
+    required this.type,
+    required this.count,
+  });
+
+  factory ErrorProfileItem.fromJson(Map<String, dynamic> json) {
+    return ErrorProfileItem(
+      type: json['type'] as String,
+      count: json['count'] as int,
+    );
+  }
+}
+
+/// Một tình huống được gợi ý kèm lý do tiếng Việt.
+class Recommendation {
+  final String scenarioId;
+  final String reasonVi;
+
+  const Recommendation({
+    required this.scenarioId,
+    required this.reasonVi,
+  });
+
+  factory Recommendation.fromJson(Map<String, dynamic> json) {
+    return Recommendation(
+      scenarioId: json['scenario_id'] as String,
+      reasonVi: json['reason_vi'] as String,
+    );
+  }
+}
+
+/// Một mục trong lịch sử các phiên luyện tập đã qua.
+class SessionHistoryItem {
+  final String scenarioId;
+  final String date;
+  final String mode;
+  final int avgScore;
+
+  const SessionHistoryItem({
+    required this.scenarioId,
+    required this.date,
+    required this.mode,
+    required this.avgScore,
+  });
+
+  factory SessionHistoryItem.fromJson(Map<String, dynamic> json) {
+    return SessionHistoryItem(
+      scenarioId: json['scenario_id'] as String,
+      date: json['date'] as String,
+      mode: json['mode'] as String,
+      avgScore: json['avg_score'] as int,
+    );
+  }
+}
+
+/// Hồ sơ người học tổng hợp từ mock_user.json.
+class UserProfile {
+  final SurveyResult survey;
+  final List<ErrorProfileItem> errorProfile;
+  final List<Recommendation> recommendations;
+  final List<SessionHistoryItem> history;
+
+  const UserProfile({
+    required this.survey,
+    required this.errorProfile,
+    required this.recommendations,
+    required this.history,
+  });
+
+  factory UserProfile.fromJson(Map<String, dynamic> json) {
+    return UserProfile(
+      survey: SurveyResult.fromJson(json['survey'] as Map<String, dynamic>),
+      errorProfile: (json['error_profile'] as List)
+          .map(
+            (item) => ErrorProfileItem.fromJson(item as Map<String, dynamic>),
+          )
+          .toList(),
+      recommendations: (json['recommendations'] as List)
+          .map((item) => Recommendation.fromJson(item as Map<String, dynamic>))
+          .toList(),
+      history: (json['history'] as List)
+          .map(
+            (item) =>
+                SessionHistoryItem.fromJson(item as Map<String, dynamic>),
+          )
+          .toList(),
+    );
+  }
+}

@@ -1,0 +1,136 @@
+# Đồ án tốt nghiệp – Đề tài số 15 (KMA)
+
+**Tên đề tài:** Xây dựng ứng dụng luyện hội thoại tiếng Anh sử dụng AI với cơ chế đánh giá và phản hồi cá nhân hóa.
+Sinh viên Hà Anh Quân (CT7C). GVHD: ThS. Thái Thị Thanh Vân. Thời gian: 01/12/2026 – 09/05/2027.
+**Tên app:** WeeSay (chốt 27/11/2026). Logo định hướng: linh vật mèo hoạt hình dễ thương, xanh lá – trắng.
+
+Người học chọn tình huống, nói bằng giọng với AI nhập vai. Mỗi lượt được chấm ngầm theo 4 tiêu chí, góp ý bằng tiếng Việt, lưu hồ sơ lỗi để gợi ý tình huống tiếp theo. Độ tin cậy của phần chấm được đo định lượng trên bộ dữ liệu có nhãn, so với baseline.
+
+**Nguồn sự thật:** `Docs/Ha_Anh_Quan_15.docx` (đề cương mới nhất) và `Docs/nghien_cuu_tu_chat.md` (tổng hợp quyết định từ Claude chat, 13/11/2026). Tài liệu cũ hơn mâu thuẫn thì theo hai file này.
+
+## Phạm vi sản phẩm (cô chốt 06/11/2026)
+
+- 1 app di động (Android, iOS) cho người học + 1 web quản trị, **cùng mã nguồn Flutter** (web quản trị = Flutter web, phân quyền admin).
+- Web quản trị:
+  - Bắt buộc: quản lý tình huống, người dùng, thống kê tổng quan.
+  - Nên có: xem lại phiên luyện, theo dõi AI (độ trễ, lỗi, chi phí từ `llm_calls`), xuất CSV, cấu hình mô hình mặc định và dự phòng.
+  - Mở rộng: quản lý prompt, đánh dấu góp ý sai.
+- Ngoài phạm vi: chấm phát âm mức âm vị, hội thoại thời gian thực, fine-tune LLM (chỉ làm bộ phân loại nhỏ cho tiêu chí mức độ phù hợp nếu cô yêu cầu).
+
+## Công nghệ
+
+| Thành phần | Công nghệ |
+|---|---|
+| App + web quản trị | Flutter (Dart); TTS `flutter_tts` |
+| Backend | Python + FastAPI, Pydantic, JWT, bcrypt/argon2 |
+| CSDL | PostgreSQL 16 |
+| STT | Whisper large-v3-turbo qua Groq API (word timestamps) |
+| LLM chính | Gemini 3.1 Flash-Lite (Gemini API) |
+| So sánh / dự phòng | GPT-6 Luna (OpenAI), Claude Haiku 5.5 (Anthropic): cùng phân khúc giá rẻ |
+| Baseline | LanguageTool (local), Sentence Transformers, spaCy |
+| Đo đạc | scikit-learn, jiwer |
+| Triển khai | Docker Compose: `backend`, `db` (postgres:16), `languagetool` (erikvl87/languagetool), `admin-web` (nginx). Máy chủ: Azure for Students / Hetzner CX22 / VPS VN |
+
+Mục đích so sánh 3 mô hình: **chọn mô hình cho sản phẩm dựa trên số liệu + làm mô hình dự phòng**, không phải nghiên cứu so sánh thuần.
+
+## Kiến trúc
+
+**CSDL:** `users`, `scenarios`, `sessions`, `turns`, `feedback`, `errors`, `vocab_usage`, `recommendations`, `llm_calls`. Hồ sơ lỗi tính từ `errors`. File ghi âm lưu trên đĩa/storage, CSDL chỉ lưu đường dẫn. Đầu ra thô của LLM lưu JSONB.
+
+**Luồng một lượt nói:**
+1. App ghi âm → backend.
+2. Whisper (Groq) → văn bản + timestamps.
+3. Gọi **song song** 2 lần LLM:
+   - **Nhập vai:** trả lời ngay, không sửa lỗi, hỏi lại khi mơ hồ/lạc đề ("Sorry, do you mean…?"), không bịa thông tin, đi theo các mốc của tình huống.
+   - **Phân tích:** chấm 4 tiêu chí, trả JSON theo schema.
+4. Pydantic kiểm tra JSON; lỗi thì thử lại.
+5. Lưu CSDL, cập nhật hồ sơ lỗi.
+6. Trả về app: lời đáp nhập vai (TTS) + kết quả phân tích.
+
+**Nguyên tắc:**
+- Khóa API chỉ ở server (`.env`, có trong `.gitignore`); không bao giờ đặt trong app Flutter.
+- Gọi LLM qua một lớp trung gian `analyze(câu_nói, ngữ_cảnh)` có 3 cài đặt (Gemini/GPT/Claude); đổi mô hình bằng cấu hình.
+- Timeout, thử lại tối đa 2 lần, rồi chuyển mô hình dự phòng hoặc **báo lỗi trung thực, không bao giờ trả kết quả giả**.
+- Ghi độ trễ, token, chi phí mỗi lần gọi vào `llm_calls`.
+- Fluency tính từ timestamps của Whisper (tốc độ nói, khoảng ngừng), không dùng AI.
+- Bảo mật: HTTPS, rate limit, OWASP Top 10 for LLM 2025 (LLM01 prompt injection, LLM02, LLM05, LLM07, LLM10).
+- Dữ liệu cá nhân: tối thiểu hóa, xin đồng ý, cho xóa tài khoản (Luật 91/2025/QH15, NĐ 356/2025). Dữ liệu người dùng thật chỉ gửi Gemini gói trả phí; khi so sánh 3 mô hình chỉ gửi dữ liệu thử nghiệm.
+
+## 4 tiêu chí đánh giá
+
+1. **Ngữ pháp:** đoạn sai → sửa tối thiểu, loại lỗi (`tense`, `article`, `sva`, `preposition`, `word_order`, `word_form`, `plural`, `other`), giải thích ngắn bằng tiếng Việt.
+2. **Mức độ phù hợp với ngữ cảnh:** `relevant` / `partially_relevant` / `off_topic`.
+3. **Từ vựng mục tiêu:** có dùng từ mục tiêu của tình huống không.
+4. **Độ trôi chảy:** từ timestamps, không dùng AI.
+
+## Phản hồi và cá nhân hóa
+
+- **Luôn chấm từng lượt** (chạy ngầm). **Hiển thị** theo 2 chế độ người học chọn:
+  - chế độ luyện tập: sau mỗi câu hiện chấm xanh/vàng, bấm mới xem chi tiết;
+  - chế độ mô phỏng thực tế: không hiện gì trong lúc nói.
+- Tổng kết cuối hội thoại (cả 2 chế độ): điểm trung bình 4 tiêu chí, 3 lỗi lặp lại nhiều nhất, các mốc đã hoàn thành, các câu nên nói lại.
+- Luật góp ý: tối đa 2–3 lỗi/lượt, ưu tiên lỗi làm sai nghĩa; không bắt lỗi câu đúng nhưng chưa hay; giọng khích lệ, nêu một điểm làm tốt.
+- Cá nhân hóa: khảo sát đầu vào (trình độ A2–B2, mục tiêu, lĩnh vực, thời gian/ngày, điểm yếu tự nhận) → hồ sơ lỗi (vài phiên gần nhất, lỗi mới trọng số cao hơn) → **luật gợi ý rule-based** (hợp trình độ + mục tiêu + luyện đúng loại lỗi hay sai nhất + chưa làm gần đây), **hiện lý do gợi ý**; điểm cao ổn định 3 phiên → gợi ý lên trình độ.
+
+## Prompt
+
+- Cấu trúc: vai trò, ngữ cảnh tình huống, nhiệm vụ, luật, ví dụ few-shot, định dạng đầu ra, delimiters.
+- Structured output theo JSON Schema + Pydantic. So sánh zero-shot và few-shot (ablation).
+
+## Dữ liệu và đánh giá (chương 4)
+
+- 15 tình huống (nhà hàng, khách sạn, sân bay, phỏng vấn, công việc…), mỗi tình huống có mục tiêu, từ vựng mục tiêu, các mốc hội thoại, nhãn loại lỗi hay gặp.
+- 600–800 câu có nhãn: thu thật qua Google Form + dữ liệu AI tạo đã duyệt + câu làm sai theo luật. JFLEG là tập kiểm tra bổ sung riêng. `Docs/Response_evaluation_samples_300.xlsx` là bản nháp 300 câu, nhãn chưa duyệt.
+- Chia **dev ~20% / test ~80%**. Chỉ chỉnh prompt trên dev; few-shot lấy 2–3 ví dụ từ dev; không đưa tập test vào prompt.
+- Luật gán nhãn: câu cụt tự nhiên của văn nói là đúng; sửa tối thiểu; bỏ qua chính tả, viết hoa, dấu câu. Người thứ 2 gán ~100 câu → Cohen's kappa.
+- Giọng nói: ~100 câu tự ghi có cài lỗi + L2-ARCTIC (4 người giọng Việt) → WER và tỉ lệ giữ nguyên lỗi (Whisper có "sửa hộ" không).
+- Baseline: LanguageTool (ngữ pháp); Sentence Transformers + ngưỡng (mức độ phù hợp); so khớp chính xác vs spaCy lemma (từ vựng). Ngữ pháp so 3 cấu hình: LanguageTool / LLM không ngữ cảnh / LLM có ngữ cảnh; báo cáo riêng lỗi phụ thuộc ngữ cảnh.
+- Độ đo: P/R/F1, F0.5, Accuracy, Macro-F1, kappa, QWK; độ trễ p50/p95; độ ổn định (lặp 5 lần); tỉ lệ JSON lỗi; chi phí/1.000 lượt. Tùy chọn McNemar/bootstrap.
+- So sánh 3 mô hình: cùng prompt, schema, few-shot, temperature, bộ test; công sức chỉnh prompt như nhau; khóa phiên bản, ghi ngày chạy. Nhập vai chỉ so định tính.
+- Người dùng: SUS 10–15 người + mức độ ưa thích 2 chế độ phản hồi (mục 4.6).
+
+## Kế hoạch
+
+| # | Thời gian | Nội dung |
+|---|---|---|
+| 1 | 01/12–20/12/2026 | Tìm hiểu LLM, prompting, Whisper, Python/FastAPI; khảo sát ELSA, Duolingo |
+| 2 | 21/12/2026–03/01/2027 | BPMN, phân tích yêu cầu, kiến trúc, use case, CSDL, JSON Schema |
+| 3 | 04/01–17/01 | 15 tình huống, prompt v1, hướng dẫn gán nhãn |
+| 4 | 18/01–04/02 | Backend FastAPI, Whisper, Gemini qua lớp trung gian, timeout/retry |
+| 5 | 05/02–28/02 | App MVP (2 chế độ, tổng kết), triển khai thử Docker |
+| 6 | 01/03–14/03 | Thu thập + gán nhãn (thu song song từ tháng 2), kappa |
+| 7 | 15/03–28/03 | Hồ sơ lỗi, gợi ý; tích hợp GPT, Claude, dự phòng |
+| 8 | 29/03–11/04 | Web quản trị |
+| 9 | 12/04–18/04 | Rà soát bảo mật, hoàn thiện triển khai |
+| 10 | 19/04–28/04 | Thực nghiệm: baseline, zero/few-shot, 3 mô hình, WER, độ trễ, ổn định, chi phí |
+| 11 | 29/04–04/05 | Người dùng thử 2 chế độ, SUS, sửa lỗi |
+| 12 | 05/05–09/05 | Hoàn thiện báo cáo, slide, demo |
+
+## Việc còn mở trong đề cương (13/11/2026)
+
+- Thiếu mục Docker: 1.2.5 "Công cụ đóng gói và triển khai: Docker, Docker Compose" và 4.1 "Đóng gói và triển khai hệ thống bằng Docker" (4.1.1–4.1.3).
+- Mục 3.3 "Tích hợp mô hình LLM" chưa khớp phần so sánh 3 mô hình + dự phòng → đổi thành "Tích hợp các mô hình LLM và cơ chế dự phòng".
+- Đã bỏ câu "không huấn luyện hay tinh chỉnh mô hình" và dòng "Mã số: 748.02.01" ở bìa → cần chốt giữ hay bỏ.
+- Còn "Roleplay" viết hoa trong "Duolingo Max (Roleplay, video call)".
+- Ô chữ ký ghi "CÁN BỘ HƯỚNG DẪN", bìa ghi "Giảng viên hướng dẫn".
+
+## Quy tắc viết tài liệu
+
+- Chỉ viết hoa tên riêng và chữ đầu câu; tên chế độ, tính năng, thuật ngữ viết thường ("chế độ luyện tập", "roleplay", "video call").
+- Không chê sản phẩm thương mại (ELSA, Duolingo): không nhận xét độ chính xác của họ; phản hồi cuối hội thoại là lựa chọn thiết kế, không phải hạn chế. Hạn chế chỉ nói ở mức công nghệ LLM/STT chung, có dẫn chứng.
+- Định vị: không nhằm tốt hơn ELSA; là hệ thống nhỏ hơn nhưng được đo lường và minh bạch (phản hồi từng lượt tùy chọn, tiêu chí phù hợp ngữ cảnh, công bố độ chính xác, kiểm tra riêng giọng Việt, cá nhân hóa có lý do).
+- Không nói "train AI". Dùng LLM qua API + prompting; dữ liệu dùng để **đánh giá**, không để huấn luyện.
+- Định dạng văn bản theo `Docs/Đề cương chi tiết Mẫu.docx` (đề tài khác, chỉ lấy định dạng): A4, lề T2/B2/L3/R1,5 cm, Times New Roman 14, giãn dòng 1,3, căn đều.
+
+## Prototype và quản lý tiến độ (27/11/2026)
+
+- `prototype/`: spec cho Antigravity dựng prototype giao diện Flutter với dữ liệu mock (`spec/PROTOTYPE.md`, 3 file JSON, `.agent/rules/project.md`); `HUONG_DAN.md` là các prompt theo từng bước.
+- Làm theo Scrum một người (sinh viên vừa là BA/PO vừa là dev, cô là bên liên quan chính): sprint 2 tuần, sprint 0 = 27–30/11/2026, sprint 1 bắt đầu 01/12/2026, sprint 12 kết thúc 09/05/2027. Ưu tiên MoSCoW, story point 1/2/3/5/8/13.
+- Google Sheet "Tiến độ đồ án tốt nghiệp" (tab Tổng quan, Product Backlog, Sprint, Nhật ký): https://docs.google.com/spreadsheets/d/1qoR48O5YfPbe9g1Nq3n3hfsmzd9y-R3H5yKsKuLvH9s/edit
+- Sinh viên muốn theo hướng BA sau này: giai đoạn khảo sát và phân tích yêu cầu cần làm kỹ, sản phẩm BA (bên liên quan, BPMN, use case, user story + tiêu chí chấp nhận, ma trận truy vết) là trọng tâm.
+
+## Cách làm việc
+
+- Trả lời bằng tiếng Việt.
+- Sinh viên mới học Python/FastAPI và Flutter: giải thích ngắn gọn lý do khi viết code để tự hiểu hệ thống (cần khi bảo vệ).
+- Cập nhật file này khi có quyết định mới.

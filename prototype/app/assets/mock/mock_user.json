@@ -1,0 +1,29 @@
+{
+  "survey": {
+    "level": "A2",
+    "goal": "travel",
+    "field": "Công nghệ thông tin",
+    "minutes_per_day": 15,
+    "self_weaknesses": ["tense", "preposition"]
+  },
+  "error_profile": [
+    { "type": "article", "count": 7 },
+    { "type": "tense", "count": 4 },
+    { "type": "preposition", "count": 3 },
+    { "type": "sva", "count": 1 }
+  ],
+  "recommendations": [
+    {
+      "scenario_id": "restaurant_order",
+      "reason_vi": "Bạn hay sai mạo từ (7 lỗi trong 3 phiên gần đây), tình huống này dùng nhiều danh từ đếm được như \"a table\", \"the menu\"."
+    },
+    {
+      "scenario_id": "hotel_checkin",
+      "reason_vi": "Hợp trình độ A2 và mục tiêu du lịch của bạn, bạn chưa luyện tình huống này."
+    }
+  ],
+  "history": [
+    { "scenario_id": "restaurant_order", "date": "2026-11-25", "mode": "practice", "avg_score": 68 },
+    { "scenario_id": "job_interview", "date": "2026-11-23", "mode": "simulation", "avg_score": 61 }
+  ]
+}
