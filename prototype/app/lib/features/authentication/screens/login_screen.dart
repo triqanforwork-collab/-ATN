@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../data/mock_repository.dart';
 import '../../../screens/survey_screen.dart';
 import '../animations/mascot_animation.dart';
 import '../widgets/auth_scaffold.dart';
 import '../widgets/login_form.dart';
+import 'forgot_password_screen.dart';
 import 'register_screen.dart';
 
 /// Màn hình đăng nhập WeeSay với mèo tốt nghiệp tương tác bám mép thẻ.
@@ -155,16 +155,15 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  void _showNotice(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: AppColors.darkGreen,
-          behavior: SnackBarBehavior.floating,
+  void _openForgotPasswordScreen() {
+    FocusScope.of(context).unfocus();
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ForgotPasswordScreen(
+          initialEmail: _emailController.text.trim(),
         ),
-      );
+      ),
+    );
   }
 
   @override
@@ -184,9 +183,7 @@ class _LoginScreenState extends State<LoginScreen> {
         obscurePassword: _obscurePassword,
         isLoading: _isLoading,
         onTogglePasswordVisibility: _togglePasswordVisibility,
-        onForgotPassword: () => _showNotice(
-          'Forgot password is not enabled in this prototype yet.',
-        ),
+        onForgotPassword: _openForgotPasswordScreen,
         onLogin: _handleLogin,
         onGoogleLogin: _handleGoogleLogin,
         onRegister: _openRegisterScreen,

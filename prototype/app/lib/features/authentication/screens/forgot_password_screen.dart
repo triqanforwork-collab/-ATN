@@ -1,0 +1,301 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../animations/mascot_animation.dart';
+import '../widgets/auth_scaffold.dart';
+import '../widgets/forgot_password_form.dart';
+import 'reset_password_screen.dart';
+
+/// Màn hình Quên mật khẩu: nhập Gmail -> gửi mã 6 số + đếm ngược 180s -> sang màn đổi mật khẩu.
+class ForgotPasswordScreen extends StatefulWidget {
+  final String initialEmail;
+
+  const ForgotPasswordScreen({
+    super.key,
+    this.initialEmail = '',
+  });
+
+  @override
+  State<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
+}
+
+class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
+  static const String _demoOtp = '123456';
+  static const int _otpDurationSeconds = 180;
+
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _emailController;
+  final _emailFocusNode = FocusNode();
+  final _otpController = TextEditingController();
+  final _otpFocusNode = FocusNode();
+
+  MascotExpression _expression = MascotExpression.greeting;
+  double _lookProgress = 0.0;
+  double _typingEnergy = 0.0;
+  bool _isLoading = false;
+  bool _isCodeSent = false;
+  int _secondsLeft = _otpDurationSeconds;
+  String? _otpError;
+
+  Timer? _transientExpressionTimer;
+  Timer? _countdownTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _emailController = TextEditingController(text: widget.initialEmail);
+    _emailFocusNode.addListener(_updateMascotFromFocus);
+    _emailController.addListener(_updateLookFromEmail);
+    _otpFocusNode.addListener(_updateMascotFromFocus);
+    _otpController.addListener(_updateLookFromOtp);
+
+    _transientExpressionTimer = Timer(const Duration(milliseconds: 1400), () {
+      if (!mounted) return;
+      if (_expression == MascotExpression.greeting) {
+        _updateMascotFromFocus();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _transientExpressionTimer?.cancel();
+    _countdownTimer?.cancel();
+    _emailFocusNode.removeListener(_updateMascotFromFocus);
+    _emailController.removeListener(_updateLookFromEmail);
+    _otpFocusNode.removeListener(_updateMascotFromFocus);
+    _otpController.removeListener(_updateLookFromOtp);
+    _emailFocusNode.dispose();
+    _emailController.dispose();
+    _otpFocusNode.dispose();
+    _otpController.dispose();
+    super.dispose();
+  }
+
+  void _updateLookFromEmail() {
+    if (_isCodeSent) return;
+    final metrics = computeMascotLookMetrics(_emailController);
+    if ((metrics.lookProgress - _lookProgress).abs() > 0.02 ||
+        (metrics.typingEnergy - _typingEnergy).abs() > 0.05) {
+      setState(() {
+        _lookProgress = metrics.lookProgress;
+        _typingEnergy = metrics.typingEnergy;
+      });
+    }
+  }
+
+  void _updateLookFromOtp() {
+    if (!_isCodeSent) return;
+    final activeIndex = _otpController.text.length.clamp(0, 5);
+    final normalized = ((activeIndex / 5.0) * 2.0 - 1.0).clamp(-1.0, 1.0);
+    final energy = (_otpController.text.length / 6.0).clamp(0.0, 1.0);
+    if ((normalized - _lookProgress).abs() > 0.02 ||
+        (energy - _typingEnergy).abs() > 0.05) {
+      setState(() {
+        _lookProgress = normalized;
+        _typingEnergy = energy;
+      });
+    }
+  }
+
+  void _updateMascotFromFocus() {
+    if (_isLoading || _expression == MascotExpression.success) return;
+
+    final bool isLooking =
+        (_isCodeSent && _otpFocusNode.hasFocus) ||
+        (!_isCodeSent && _emailFocusNode.hasFocus);
+    final next = isLooking ? MascotExpression.looking : MascotExpression.idle;
+
+    if (next != _expression) {
+      setState(() => _expression = next);
+    }
+    if (_isCodeSent) {
+      _updateLookFromOtp();
+    } else {
+      _updateLookFromEmail();
+    }
+  }
+
+  void _triggerTransientExpression(MascotExpression expression) {
+    _transientExpressionTimer?.cancel();
+    setState(() => _expression = expression);
+    _transientExpressionTimer = Timer(const Duration(milliseconds: 1200), () {
+      if (!mounted) return;
+      _updateMascotFromFocus();
+    });
+  }
+
+  void _startCountdown() {
+    _countdownTimer?.cancel();
+    setState(() => _secondsLeft = _otpDurationSeconds);
+    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      if (_secondsLeft <= 1) {
+        timer.cancel();
+        setState(() {
+          _secondsLeft = 0;
+          _otpError = 'Code expired. Please tap Resend code.';
+        });
+      } else {
+        setState(() => _secondsLeft--);
+      }
+    });
+  }
+
+  Future<void> _handleSendCode() async {
+    FocusScope.of(context).unfocus();
+
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      _triggerTransientExpression(MascotExpression.surprise);
+      return;
+    }
+
+    setState(() => _isLoading = true);
+    await Future<void>.delayed(const Duration(milliseconds: 550));
+    if (!mounted) return;
+
+    _otpController.clear();
+    setState(() {
+      _isLoading = false;
+      _isCodeSent = true;
+      _otpError = null;
+      _lookProgress = -1.0;
+      _typingEnergy = 0.0;
+    });
+    _startCountdown();
+    _triggerTransientExpression(MascotExpression.greeting);
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _isCodeSent) {
+        _otpFocusNode.requestFocus();
+      }
+    });
+  }
+
+  Future<void> _handleResendCode() async {
+    setState(() => _isLoading = true);
+    await Future<void>.delayed(const Duration(milliseconds: 450));
+    if (!mounted) return;
+
+    _otpController.clear();
+    setState(() {
+      _isLoading = false;
+      _otpError = null;
+    });
+    _otpFocusNode.requestFocus();
+    _startCountdown();
+    _triggerTransientExpression(MascotExpression.greeting);
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text('New 6-digit code sent! (Demo: $_demoOtp)'),
+          backgroundColor: AppColors.darkGreen,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+  }
+
+  void _handleOtpChanged(String value) {
+    if (_otpError != null) {
+      setState(() => _otpError = null);
+    }
+  }
+
+  Future<void> _handleVerifyOtp() async {
+    if (_secondsLeft <= 0) {
+      setState(() => _otpError = 'Code expired. Please tap Resend code.');
+      _triggerTransientExpression(MascotExpression.surprise);
+      return;
+    }
+
+    final code = _otpController.text.trim();
+    if (code.length < 6) {
+      setState(() => _otpError = 'Please enter all 6 digits.');
+      _triggerTransientExpression(MascotExpression.surprise);
+      return;
+    }
+
+    if (code != _demoOtp) {
+      _otpController.clear();
+      setState(() {
+        _otpError = 'Incorrect code. Please enter it again.';
+      });
+      _otpFocusNode.requestFocus();
+      _triggerTransientExpression(MascotExpression.surprise);
+      return;
+    }
+
+    FocusScope.of(context).unfocus();
+    _countdownTimer?.cancel();
+
+    setState(() {
+      _isLoading = true;
+      _otpError = null;
+    });
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    if (!mounted) return;
+
+    setState(() {
+      _isLoading = false;
+      _expression = MascotExpression.success;
+    });
+
+    await Future<void>.delayed(const Duration(milliseconds: 750));
+    if (!mounted) return;
+
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(
+        builder: (_) => ResetPasswordScreen(
+          email: _emailController.text.trim(),
+        ),
+      ),
+    );
+  }
+
+  void _handleChangeEmail() {
+    _countdownTimer?.cancel();
+    _otpController.clear();
+    setState(() {
+      _isCodeSent = false;
+      _otpError = null;
+      _secondsLeft = _otpDurationSeconds;
+    });
+    _updateMascotFromFocus();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AuthScaffold(
+      expression: _expression,
+      lookProgress: _lookProgress,
+      typingEnergy: _typingEnergy,
+      onMascotTap: () =>
+          _triggerTransientExpression(MascotExpression.greeting),
+      card: ForgotPasswordForm(
+        formKey: _formKey,
+        emailController: _emailController,
+        emailFocusNode: _emailFocusNode,
+        otpController: _otpController,
+        otpFocusNode: _otpFocusNode,
+        isLoading: _isLoading,
+        isCodeSent: _isCodeSent,
+        secondsLeft: _secondsLeft,
+        otpError: _otpError,
+        demoOtp: _demoOtp,
+        onOtpChanged: _handleOtpChanged,
+        onSendCode: _handleSendCode,
+        onVerifyOtp: _handleVerifyOtp,
+        onResendCode: _handleResendCode,
+        onChangeEmail: _handleChangeEmail,
+        onBackToLogin: () => Navigator.of(context).pop(),
+      ),
+    );
+  }
+}
