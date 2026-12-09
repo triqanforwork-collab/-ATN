@@ -1,5 +1,7 @@
 # Luật dự án
 
+- Repo có nhiều agent cùng làm. Trước khi làm, đọc `../AGENTS.md` (mục "Phân công agent" và "Quy tắc phối hợp") và `../PROGRESS.md`. Antigravity chỉ sửa phần giao diện được giao ở đó.
+
 - Đặc tả nằm ở `spec/PROTOTYPE.md`. Đọc trước khi làm, và chỉ làm đúng phần được giao trong prompt, không tự làm thêm màn hình hay tính năng khác.
 - Flutter/Dart, Material 3. Không thêm package nếu một vài dòng code tự viết là đủ. Muốn thêm package thì hỏi trước.
 - Đây là prototype dùng dữ liệu mock: không viết backend, không gọi API AI.
