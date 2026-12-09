@@ -2,12 +2,28 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
+import '../models/auth_session.dart';
 import '../models/scenario.dart';
 import '../models/session.dart';
 import '../models/user_profile.dart';
 
 /// Đầu mối duy nhất đọc dữ liệu mock từ assets/mock/ cho toàn bộ ứng dụng.
 class MockRepository {
+  /// [savedSession] giả lập phiên đăng nhập đã lưu từ lần mở app trước.
+  MockRepository({AuthSession? savedSession}) : _session = savedSession;
+
+  AuthSession? _session;
+
+  /// Phiên đăng nhập hiện tại; null nghĩa là chưa đăng nhập (UR-27).
+  AuthSession? get savedSession => _session;
+
+  void saveSession(AuthSession session) => _session = session;
+
+  void clearSession() => _session = null;
+
+  void markSurveyCompleted() =>
+      _session = _session?.copyWith(surveyCompleted: true);
+
   List<Scenario>? _scenariosCache;
   MockSession? _sessionCache;
   UserProfile? _userProfileCache;

@@ -16,6 +16,7 @@ class SurveyScreen extends StatelessWidget {
       body: Center(
         child: FilledButton(
           onPressed: () {
+            repository.markSurveyCompleted();
             Navigator.of(context).pushReplacement(
               MaterialPageRoute(
                 builder: (_) => HomeScreen(repository: repository),

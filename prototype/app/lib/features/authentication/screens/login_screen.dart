@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../data/mock_repository.dart';
+import '../../../models/auth_session.dart';
 import '../../../screens/survey_screen.dart';
 import '../animations/mascot_animation.dart';
 import '../widgets/auth_mode_tabs.dart';
@@ -169,6 +170,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
     await Future<void>.delayed(const Duration(milliseconds: 850));
     if (!mounted) return;
+
+    // Lưu phiên để lần mở app sau hiện màn chào mừng (UR-27).
+    // Prototype chưa có backend nên tên người học là dữ liệu mock.
+    widget.repository.saveSession(
+      const AuthSession(displayName: 'Hà Anh Quân', surveyCompleted: false),
+    );
 
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
