@@ -1,19 +1,24 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import 'auth_mode_tabs.dart';
 import 'auth_scaffold.dart';
 import 'custom_text_field.dart';
 import 'social_login_button.dart';
 
-/// Thẻ form đăng nhập bo tròn với bóng đổ xanh nhạt theo thiết kế gốc WeeSay.
+/// Thẻ form đăng nhập bo tròn hỗ trợ chuyển đổi Email / Số điện thoại theo thiết kế WeeSay.
 class LoginForm extends StatelessWidget {
   final GlobalKey<FormState> formKey;
+  final AuthIdentityMode authMode;
   final TextEditingController emailController;
+  final TextEditingController phoneController;
   final TextEditingController passwordController;
   final FocusNode emailFocusNode;
+  final FocusNode phoneFocusNode;
   final FocusNode passwordFocusNode;
   final bool obscurePassword;
   final bool isLoading;
+  final ValueChanged<AuthIdentityMode> onAuthModeChanged;
   final VoidCallback onTogglePasswordVisibility;
   final VoidCallback onForgotPassword;
   final VoidCallback onLogin;
@@ -23,12 +28,16 @@ class LoginForm extends StatelessWidget {
   const LoginForm({
     super.key,
     required this.formKey,
+    required this.authMode,
     required this.emailController,
+    required this.phoneController,
     required this.passwordController,
     required this.emailFocusNode,
+    required this.phoneFocusNode,
     required this.passwordFocusNode,
     required this.obscurePassword,
     required this.isLoading,
+    required this.onAuthModeChanged,
     required this.onTogglePasswordVisibility,
     required this.onForgotPassword,
     required this.onLogin,
@@ -60,25 +69,21 @@ class LoginForm extends StatelessWidget {
               textAlign: TextAlign.center,
               style: textTheme.bodyMedium?.copyWith(fontSize: 15),
             ),
-            const SizedBox(height: 22),
-            WeeSayTextField(
-              controller: emailController,
-              focusNode: emailFocusNode,
-              hintText: 'Email address',
-              prefixIcon: Icons.mail_outline_rounded,
-              keyboardType: TextInputType.emailAddress,
-              textInputAction: TextInputAction.next,
+            const SizedBox(height: 18),
+            AuthModeTabs(
+              selectedMode: authMode,
+              onModeChanged: onAuthModeChanged,
               enabled: !isLoading,
-              validator: (value) {
-                final text = value?.trim() ?? '';
-                if (text.isEmpty) {
-                  return 'Please enter your email address.';
-                }
-                if (!text.contains('@') || !text.contains('.')) {
-                  return 'That does not look like a valid email.';
-                }
-                return null;
-              },
+            ),
+            const SizedBox(height: 16),
+            AuthIdentityField(
+              mode: authMode,
+              emailController: emailController,
+              phoneController: phoneController,
+              emailFocusNode: emailFocusNode,
+              phoneFocusNode: phoneFocusNode,
+              enabled: !isLoading,
+              textInputAction: TextInputAction.next,
             ),
             const SizedBox(height: 14),
             WeeSayTextField(

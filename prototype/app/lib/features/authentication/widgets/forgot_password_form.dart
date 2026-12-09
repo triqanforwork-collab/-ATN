@@ -2,14 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/theme/app_colors.dart';
+import 'auth_mode_tabs.dart';
 import 'auth_scaffold.dart';
-import 'custom_text_field.dart';
 
-/// Thẻ form Quên mật khẩu: bước 1 nhập Gmail, bước 2 nhập mã OTP 6 số + đếm ngược 180s.
+/// Thẻ form Quên mật khẩu: bước 1 nhập Gmail/SĐT, bước 2 nhập mã OTP 6 số + đếm ngược 180s.
 class ForgotPasswordForm extends StatelessWidget {
   final GlobalKey<FormState> formKey;
+  final AuthIdentityMode recoveryMode;
   final TextEditingController emailController;
+  final TextEditingController phoneController;
   final FocusNode emailFocusNode;
+  final FocusNode phoneFocusNode;
   final TextEditingController otpController;
   final FocusNode otpFocusNode;
   final bool isLoading;
@@ -17,18 +20,22 @@ class ForgotPasswordForm extends StatelessWidget {
   final int secondsLeft;
   final String? otpError;
   final String demoOtp;
+  final ValueChanged<AuthIdentityMode> onRecoveryModeChanged;
   final ValueChanged<String> onOtpChanged;
   final VoidCallback onSendCode;
   final VoidCallback onVerifyOtp;
   final VoidCallback onResendCode;
-  final VoidCallback onChangeEmail;
+  final VoidCallback onChangeIdentity;
   final VoidCallback onBackToLogin;
 
   const ForgotPasswordForm({
     super.key,
     required this.formKey,
+    required this.recoveryMode,
     required this.emailController,
+    required this.phoneController,
     required this.emailFocusNode,
+    required this.phoneFocusNode,
     required this.otpController,
     required this.otpFocusNode,
     required this.isLoading,
@@ -36,23 +43,29 @@ class ForgotPasswordForm extends StatelessWidget {
     required this.secondsLeft,
     required this.otpError,
     required this.demoOtp,
+    required this.onRecoveryModeChanged,
     required this.onOtpChanged,
     required this.onSendCode,
     required this.onVerifyOtp,
     required this.onResendCode,
-    required this.onChangeEmail,
+    required this.onChangeIdentity,
     required this.onBackToLogin,
   });
 
   @override
   Widget build(BuildContext context) {
+    final destination = recoveryMode == AuthIdentityMode.phone
+        ? formatVietnamPhone(phoneController.text)
+        : emailController.text.trim();
+
     return AuthCard(
       child: AnimatedSwitcher(
         duration: const Duration(milliseconds: 260),
         child: isCodeSent
             ? _OtpVerificationView(
                 key: const ValueKey('otp_verification'),
-                email: emailController.text.trim(),
+                recoveryMode: recoveryMode,
+                destination: destination,
                 otpController: otpController,
                 otpFocusNode: otpFocusNode,
                 isLoading: isLoading,
@@ -62,14 +75,18 @@ class ForgotPasswordForm extends StatelessWidget {
                 onOtpChanged: onOtpChanged,
                 onVerifyOtp: onVerifyOtp,
                 onResendCode: onResendCode,
-                onChangeEmail: onChangeEmail,
+                onChangeIdentity: onChangeIdentity,
               )
-            : _EmailRequestView(
+            : _IdentityRequestView(
                 key: const ValueKey('otp_request'),
                 formKey: formKey,
+                recoveryMode: recoveryMode,
                 emailController: emailController,
+                phoneController: phoneController,
                 emailFocusNode: emailFocusNode,
+                phoneFocusNode: phoneFocusNode,
                 isLoading: isLoading,
+                onRecoveryModeChanged: onRecoveryModeChanged,
                 onSendCode: onSendCode,
                 onBackToLogin: onBackToLogin,
               ),
@@ -78,20 +95,28 @@ class ForgotPasswordForm extends StatelessWidget {
   }
 }
 
-class _EmailRequestView extends StatelessWidget {
+class _IdentityRequestView extends StatelessWidget {
   final GlobalKey<FormState> formKey;
+  final AuthIdentityMode recoveryMode;
   final TextEditingController emailController;
+  final TextEditingController phoneController;
   final FocusNode emailFocusNode;
+  final FocusNode phoneFocusNode;
   final bool isLoading;
+  final ValueChanged<AuthIdentityMode> onRecoveryModeChanged;
   final VoidCallback onSendCode;
   final VoidCallback onBackToLogin;
 
-  const _EmailRequestView({
+  const _IdentityRequestView({
     super.key,
     required this.formKey,
+    required this.recoveryMode,
     required this.emailController,
+    required this.phoneController,
     required this.emailFocusNode,
+    required this.phoneFocusNode,
     required this.isLoading,
+    required this.onRecoveryModeChanged,
     required this.onSendCode,
     required this.onBackToLogin,
   });
@@ -99,6 +124,9 @@ class _EmailRequestView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final subtitle = recoveryMode == AuthIdentityMode.phone
+        ? "Enter your phone number and we'll send a 6-digit SMS code."
+        : "Enter your email and we'll send a 6-digit code.";
 
     return Form(
       key: formKey,
@@ -115,30 +143,26 @@ class _EmailRequestView extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            "Enter your email and we'll send a 6-digit code.",
+            subtitle,
             textAlign: TextAlign.center,
             style: textTheme.bodyMedium?.copyWith(fontSize: 15),
           ),
-          const SizedBox(height: 22),
-          WeeSayTextField(
-            controller: emailController,
-            focusNode: emailFocusNode,
-            hintText: 'Email address',
-            prefixIcon: Icons.mail_outline_rounded,
-            keyboardType: TextInputType.emailAddress,
-            textInputAction: TextInputAction.done,
+          const SizedBox(height: 18),
+          AuthModeTabs(
+            selectedMode: recoveryMode,
+            onModeChanged: onRecoveryModeChanged,
             enabled: !isLoading,
+          ),
+          const SizedBox(height: 16),
+          AuthIdentityField(
+            mode: recoveryMode,
+            emailController: emailController,
+            phoneController: phoneController,
+            emailFocusNode: emailFocusNode,
+            phoneFocusNode: phoneFocusNode,
+            enabled: !isLoading,
+            textInputAction: TextInputAction.done,
             onFieldSubmitted: (_) => onSendCode(),
-            validator: (value) {
-              final text = value?.trim() ?? '';
-              if (text.isEmpty) {
-                return 'Please enter your email address.';
-              }
-              if (!text.contains('@') || !text.contains('.')) {
-                return 'That does not look like a valid email.';
-              }
-              return null;
-            },
           ),
           const SizedBox(height: 20),
           SizedBox(
@@ -192,7 +216,8 @@ class _EmailRequestView extends StatelessWidget {
 }
 
 class _OtpVerificationView extends StatelessWidget {
-  final String email;
+  final AuthIdentityMode recoveryMode;
+  final String destination;
   final TextEditingController otpController;
   final FocusNode otpFocusNode;
   final bool isLoading;
@@ -202,11 +227,12 @@ class _OtpVerificationView extends StatelessWidget {
   final ValueChanged<String> onOtpChanged;
   final VoidCallback onVerifyOtp;
   final VoidCallback onResendCode;
-  final VoidCallback onChangeEmail;
+  final VoidCallback onChangeIdentity;
 
   const _OtpVerificationView({
     super.key,
-    required this.email,
+    required this.recoveryMode,
+    required this.destination,
     required this.otpController,
     required this.otpFocusNode,
     required this.isLoading,
@@ -216,7 +242,7 @@ class _OtpVerificationView extends StatelessWidget {
     required this.onOtpChanged,
     required this.onVerifyOtp,
     required this.onResendCode,
-    required this.onChangeEmail,
+    required this.onChangeIdentity,
   });
 
   String _formatTimer(int totalSeconds) {
@@ -230,6 +256,7 @@ class _OtpVerificationView extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final bool isExpired = secondsLeft <= 0;
     final bool hasError = otpError != null;
+    final bool isPhone = recoveryMode == AuthIdentityMode.phone;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -244,7 +271,7 @@ class _OtpVerificationView extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          'Sent to $email',
+          'Sent to $destination',
           textAlign: TextAlign.center,
           style: textTheme.bodyMedium?.copyWith(fontSize: 14),
         ),
@@ -408,7 +435,9 @@ class _OtpVerificationView extends StatelessWidget {
 
         const SizedBox(height: 10),
         Text(
-          'Prototype demo code: $demoOtp',
+          isPhone
+              ? 'Prototype SMS demo code: $demoOtp'
+              : 'Prototype demo code: $demoOtp',
           textAlign: TextAlign.center,
           style: const TextStyle(
             color: AppColors.textMuted,
@@ -462,8 +491,8 @@ class _OtpVerificationView extends StatelessWidget {
               style: textTheme.bodyMedium?.copyWith(fontSize: 14),
             ),
             TextButton(
-              onPressed: isLoading ? null : onChangeEmail,
-              child: const Text('Change email'),
+              onPressed: isLoading ? null : onChangeIdentity,
+              child: Text(isPhone ? 'Change phone' : 'Change email'),
             ),
           ],
         ),

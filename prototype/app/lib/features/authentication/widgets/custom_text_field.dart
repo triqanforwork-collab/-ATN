@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../core/theme/app_colors.dart';
 
@@ -8,10 +9,13 @@ class WeeSayTextField extends StatelessWidget {
   final FocusNode focusNode;
   final String hintText;
   final IconData prefixIcon;
+  final String? prefixText;
   final bool obscureText;
   final bool enabled;
   final TextInputType keyboardType;
   final TextInputAction textInputAction;
+  final List<TextInputFormatter>? inputFormatters;
+  final Iterable<String>? autofillHints;
   final Widget? suffixIcon;
   final String? Function(String?)? validator;
   final ValueChanged<String>? onFieldSubmitted;
@@ -22,10 +26,13 @@ class WeeSayTextField extends StatelessWidget {
     required this.focusNode,
     required this.hintText,
     required this.prefixIcon,
+    this.prefixText,
     this.obscureText = false,
     this.enabled = true,
     this.keyboardType = TextInputType.text,
     this.textInputAction = TextInputAction.next,
+    this.inputFormatters,
+    this.autofillHints,
     this.suffixIcon,
     this.validator,
     this.onFieldSubmitted,
@@ -45,6 +52,8 @@ class WeeSayTextField extends StatelessWidget {
       enabled: enabled,
       keyboardType: keyboardType,
       textInputAction: textInputAction,
+      inputFormatters: inputFormatters,
+      autofillHints: autofillHints,
       validator: validator,
       onFieldSubmitted: onFieldSubmitted,
       style: const TextStyle(
@@ -65,6 +74,12 @@ class WeeSayTextField extends StatelessWidget {
           child: Icon(prefixIcon, color: AppColors.textMuted, size: 20),
         ),
         prefixIconConstraints: const BoxConstraints(minWidth: 46, minHeight: 24),
+        prefixText: prefixText,
+        prefixStyle: const TextStyle(
+          color: AppColors.darkGreen,
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+        ),
         suffixIcon: suffixIcon,
         border: pillBorder,
         enabledBorder: pillBorder,

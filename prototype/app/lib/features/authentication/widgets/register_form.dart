@@ -1,24 +1,29 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import 'auth_mode_tabs.dart';
 import 'auth_scaffold.dart';
 import 'custom_text_field.dart';
 import 'social_login_button.dart';
 
-/// Thẻ form đăng ký tài khoản theo đồng bộ thiết kế WeeSay.
+/// Thẻ form đăng ký tài khoản hỗ trợ Email hoặc Số điện thoại theo đồng bộ WeeSay.
 class RegisterForm extends StatelessWidget {
   final GlobalKey<FormState> formKey;
+  final AuthIdentityMode authMode;
   final TextEditingController nameController;
   final TextEditingController emailController;
+  final TextEditingController phoneController;
   final TextEditingController passwordController;
   final TextEditingController confirmPasswordController;
   final FocusNode nameFocusNode;
   final FocusNode emailFocusNode;
+  final FocusNode phoneFocusNode;
   final FocusNode passwordFocusNode;
   final FocusNode confirmPasswordFocusNode;
   final bool obscurePassword;
   final bool obscureConfirmPassword;
   final bool isLoading;
+  final ValueChanged<AuthIdentityMode> onAuthModeChanged;
   final VoidCallback onTogglePasswordVisibility;
   final VoidCallback onToggleConfirmPasswordVisibility;
   final VoidCallback onRegister;
@@ -28,17 +33,21 @@ class RegisterForm extends StatelessWidget {
   const RegisterForm({
     super.key,
     required this.formKey,
+    required this.authMode,
     required this.nameController,
     required this.emailController,
+    required this.phoneController,
     required this.passwordController,
     required this.confirmPasswordController,
     required this.nameFocusNode,
     required this.emailFocusNode,
+    required this.phoneFocusNode,
     required this.passwordFocusNode,
     required this.confirmPasswordFocusNode,
     required this.obscurePassword,
     required this.obscureConfirmPassword,
     required this.isLoading,
+    required this.onAuthModeChanged,
     required this.onTogglePasswordVisibility,
     required this.onToggleConfirmPasswordVisibility,
     required this.onRegister,
@@ -70,7 +79,13 @@ class RegisterForm extends StatelessWidget {
               textAlign: TextAlign.center,
               style: textTheme.bodyMedium?.copyWith(fontSize: 15),
             ),
-            const SizedBox(height: 22),
+            const SizedBox(height: 18),
+            AuthModeTabs(
+              selectedMode: authMode,
+              onModeChanged: onAuthModeChanged,
+              enabled: !isLoading,
+            ),
+            const SizedBox(height: 16),
             WeeSayTextField(
               controller: nameController,
               focusNode: nameFocusNode,
@@ -91,24 +106,14 @@ class RegisterForm extends StatelessWidget {
               },
             ),
             const SizedBox(height: 14),
-            WeeSayTextField(
-              controller: emailController,
-              focusNode: emailFocusNode,
-              hintText: 'Email address',
-              prefixIcon: Icons.mail_outline_rounded,
-              keyboardType: TextInputType.emailAddress,
-              textInputAction: TextInputAction.next,
+            AuthIdentityField(
+              mode: authMode,
+              emailController: emailController,
+              phoneController: phoneController,
+              emailFocusNode: emailFocusNode,
+              phoneFocusNode: phoneFocusNode,
               enabled: !isLoading,
-              validator: (value) {
-                final text = value?.trim() ?? '';
-                if (text.isEmpty) {
-                  return 'Please enter your email address.';
-                }
-                if (!text.contains('@') || !text.contains('.')) {
-                  return 'That does not look like a valid email.';
-                }
-                return null;
-              },
+              textInputAction: TextInputAction.next,
             ),
             const SizedBox(height: 14),
             WeeSayTextField(

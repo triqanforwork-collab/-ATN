@@ -5,14 +5,20 @@ import 'package:flutter/material.dart';
 import '../../../data/mock_repository.dart';
 import '../../../screens/survey_screen.dart';
 import '../animations/mascot_animation.dart';
+import '../widgets/auth_mode_tabs.dart';
 import '../widgets/auth_scaffold.dart';
 import '../widgets/register_form.dart';
 
-/// Màn hình đăng ký tài khoản WeeSay dùng chung concept và mèo tốt nghiệp tương tác.
+/// Màn hình đăng ký tài khoản WeeSay hỗ trợ Email hoặc Số điện thoại.
 class RegisterScreen extends StatefulWidget {
   final MockRepository repository;
+  final AuthIdentityMode initialMode;
 
-  const RegisterScreen({super.key, required this.repository});
+  const RegisterScreen({
+    super.key,
+    required this.repository,
+    this.initialMode = AuthIdentityMode.email,
+  });
 
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
@@ -22,14 +28,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
+  final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
 
   final _nameFocusNode = FocusNode();
   final _emailFocusNode = FocusNode();
+  final _phoneFocusNode = FocusNode();
   final _passwordFocusNode = FocusNode();
   final _confirmPasswordFocusNode = FocusNode();
 
+  late AuthIdentityMode _authMode;
   MascotExpression _expression = MascotExpression.greeting;
   double _lookProgress = 0.0;
   double _typingEnergy = 0.0;
@@ -41,14 +50,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   void initState() {
     super.initState();
+    _authMode = widget.initialMode;
 
     _nameFocusNode.addListener(_handleFocusChange);
     _emailFocusNode.addListener(_handleFocusChange);
+    _phoneFocusNode.addListener(_handleFocusChange);
     _passwordFocusNode.addListener(_handleFocusChange);
     _confirmPasswordFocusNode.addListener(_handleFocusChange);
 
     _nameController.addListener(_updateLookFromActiveField);
     _emailController.addListener(_updateLookFromActiveField);
+    _phoneController.addListener(_updateLookFromActiveField);
 
     _transientExpressionTimer = Timer(const Duration(milliseconds: 1400), () {
       if (!mounted) return;
@@ -63,18 +75,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _transientExpressionTimer?.cancel();
     _nameFocusNode.removeListener(_handleFocusChange);
     _emailFocusNode.removeListener(_handleFocusChange);
+    _phoneFocusNode.removeListener(_handleFocusChange);
     _passwordFocusNode.removeListener(_handleFocusChange);
     _confirmPasswordFocusNode.removeListener(_handleFocusChange);
     _nameController.removeListener(_updateLookFromActiveField);
     _emailController.removeListener(_updateLookFromActiveField);
+    _phoneController.removeListener(_updateLookFromActiveField);
 
     _nameFocusNode.dispose();
     _emailFocusNode.dispose();
+    _phoneFocusNode.dispose();
     _passwordFocusNode.dispose();
     _confirmPasswordFocusNode.dispose();
 
     _nameController.dispose();
     _emailController.dispose();
+    _phoneController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
@@ -84,8 +100,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final TextEditingController? activeController;
     if (_nameFocusNode.hasFocus) {
       activeController = _nameController;
-    } else if (_emailFocusNode.hasFocus) {
+    } else if (_authMode == AuthIdentityMode.email &&
+        _emailFocusNode.hasFocus) {
       activeController = _emailController;
+    } else if (_authMode == AuthIdentityMode.phone &&
+        _phoneFocusNode.hasFocus) {
+      activeController = _phoneController;
     } else {
       activeController = null;
     }
@@ -104,6 +124,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
   void _handleFocusChange() {
     if (_isLoading || _expression == MascotExpression.success) return;
 
+    final bool isLookingIdentity =
+        _nameFocusNode.hasFocus ||
+        (_authMode == AuthIdentityMode.email && _emailFocusNode.hasFocus) ||
+        (_authMode == AuthIdentityMode.phone && _phoneFocusNode.hasFocus);
+
     final MascotExpression next;
     if (_passwordFocusNode.hasFocus) {
       next = _obscurePassword
@@ -113,7 +138,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       next = _obscureConfirmPassword
           ? MascotExpression.password
           : MascotExpression.peeking;
-    } else if (_nameFocusNode.hasFocus || _emailFocusNode.hasFocus) {
+    } else if (isLookingIdentity) {
       next = MascotExpression.looking;
     } else {
       next = MascotExpression.idle;
@@ -123,6 +148,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
       setState(() => _expression = next);
     }
     _updateLookFromActiveField();
+  }
+
+  void _handleAuthModeChanged(AuthIdentityMode mode) {
+    if (mode == _authMode) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _authMode = mode;
+      _lookProgress = 0.0;
+      _typingEnergy = 0.0;
+    });
+    _handleFocusChange();
   }
 
   void _togglePasswordVisibility() {
@@ -197,17 +233,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
           _triggerTransientExpression(MascotExpression.greeting),
       card: RegisterForm(
         formKey: _formKey,
+        authMode: _authMode,
         nameController: _nameController,
         emailController: _emailController,
+        phoneController: _phoneController,
         passwordController: _passwordController,
         confirmPasswordController: _confirmPasswordController,
         nameFocusNode: _nameFocusNode,
         emailFocusNode: _emailFocusNode,
+        phoneFocusNode: _phoneFocusNode,
         passwordFocusNode: _passwordFocusNode,
         confirmPasswordFocusNode: _confirmPasswordFocusNode,
         obscurePassword: _obscurePassword,
         obscureConfirmPassword: _obscureConfirmPassword,
         isLoading: _isLoading,
+        onAuthModeChanged: _handleAuthModeChanged,
         onTogglePasswordVisibility: _togglePasswordVisibility,
         onToggleConfirmPasswordVisibility: _toggleConfirmPasswordVisibility,
         onRegister: _handleRegister,

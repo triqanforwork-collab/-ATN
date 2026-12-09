@@ -5,12 +5,13 @@ import 'package:flutter/material.dart';
 import '../../../data/mock_repository.dart';
 import '../../../screens/survey_screen.dart';
 import '../animations/mascot_animation.dart';
+import '../widgets/auth_mode_tabs.dart';
 import '../widgets/auth_scaffold.dart';
 import '../widgets/login_form.dart';
 import 'forgot_password_screen.dart';
 import 'register_screen.dart';
 
-/// Màn hình đăng nhập WeeSay với mèo tốt nghiệp tương tác bám mép thẻ.
+/// Màn hình đăng nhập WeeSay hỗ trợ Email hoặc Số điện thoại cùng mèo tương tác.
 class LoginScreen extends StatefulWidget {
   final MockRepository repository;
 
@@ -23,13 +24,16 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController(text: 'quan.ha@example.com');
+  final _phoneController = TextEditingController();
   final _passwordController = TextEditingController(text: '123456');
   final _emailFocusNode = FocusNode();
+  final _phoneFocusNode = FocusNode();
   final _passwordFocusNode = FocusNode();
 
+  AuthIdentityMode _authMode = AuthIdentityMode.email;
   MascotExpression _expression = MascotExpression.greeting;
   double _lookProgress = 0.0;
-  double _emailTypingEnergy = 0.0;
+  double _identityTypingEnergy = 0.0;
   bool _obscurePassword = true;
   bool _isLoading = false;
   Timer? _transientExpressionTimer;
@@ -39,8 +43,10 @@ class _LoginScreenState extends State<LoginScreen> {
     super.initState();
 
     _emailFocusNode.addListener(_updateMascotFromFocus);
+    _phoneFocusNode.addListener(_updateMascotFromFocus);
     _passwordFocusNode.addListener(_updateMascotFromFocus);
-    _emailController.addListener(_updateLookFromEmail);
+    _emailController.addListener(_updateLookFromActiveField);
+    _phoneController.addListener(_updateLookFromActiveField);
 
     _transientExpressionTimer = Timer(const Duration(milliseconds: 1400), () {
       if (!mounted) return;
@@ -54,22 +60,31 @@ class _LoginScreenState extends State<LoginScreen> {
   void dispose() {
     _transientExpressionTimer?.cancel();
     _emailFocusNode.removeListener(_updateMascotFromFocus);
+    _phoneFocusNode.removeListener(_updateMascotFromFocus);
     _passwordFocusNode.removeListener(_updateMascotFromFocus);
-    _emailController.removeListener(_updateLookFromEmail);
+    _emailController.removeListener(_updateLookFromActiveField);
+    _phoneController.removeListener(_updateLookFromActiveField);
     _emailFocusNode.dispose();
+    _phoneFocusNode.dispose();
     _passwordFocusNode.dispose();
     _emailController.dispose();
+    _phoneController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
 
-  void _updateLookFromEmail() {
-    final metrics = computeMascotLookMetrics(_emailController);
+  void _updateLookFromActiveField() {
+    final activeController = _authMode == AuthIdentityMode.email
+        ? (_emailFocusNode.hasFocus ? _emailController : null)
+        : (_phoneFocusNode.hasFocus ? _phoneController : null);
+    if (activeController == null) return;
+
+    final metrics = computeMascotLookMetrics(activeController);
     if ((metrics.lookProgress - _lookProgress).abs() > 0.02 ||
-        (metrics.typingEnergy - _emailTypingEnergy).abs() > 0.05) {
+        (metrics.typingEnergy - _identityTypingEnergy).abs() > 0.05) {
       setState(() {
         _lookProgress = metrics.lookProgress;
-        _emailTypingEnergy = metrics.typingEnergy;
+        _identityTypingEnergy = metrics.typingEnergy;
       });
     }
   }
@@ -77,12 +92,16 @@ class _LoginScreenState extends State<LoginScreen> {
   void _updateMascotFromFocus() {
     if (_isLoading || _expression == MascotExpression.success) return;
 
+    final bool isLookingIdentity =
+        (_authMode == AuthIdentityMode.email && _emailFocusNode.hasFocus) ||
+        (_authMode == AuthIdentityMode.phone && _phoneFocusNode.hasFocus);
+
     final MascotExpression next;
     if (_passwordFocusNode.hasFocus) {
       next = _obscurePassword
           ? MascotExpression.password
           : MascotExpression.peeking;
-    } else if (_emailFocusNode.hasFocus) {
+    } else if (isLookingIdentity) {
       next = MascotExpression.looking;
     } else {
       next = MascotExpression.idle;
@@ -91,6 +110,18 @@ class _LoginScreenState extends State<LoginScreen> {
     if (next != _expression) {
       setState(() => _expression = next);
     }
+    _updateLookFromActiveField();
+  }
+
+  void _handleAuthModeChanged(AuthIdentityMode mode) {
+    if (mode == _authMode) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _authMode = mode;
+      _lookProgress = 0.0;
+      _identityTypingEnergy = 0.0;
+    });
+    _updateMascotFromFocus();
   }
 
   void _togglePasswordVisibility() {
@@ -150,7 +181,10 @@ class _LoginScreenState extends State<LoginScreen> {
     FocusScope.of(context).unfocus();
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => RegisterScreen(repository: widget.repository),
+        builder: (_) => RegisterScreen(
+          repository: widget.repository,
+          initialMode: _authMode,
+        ),
       ),
     );
   }
@@ -161,6 +195,8 @@ class _LoginScreenState extends State<LoginScreen> {
       MaterialPageRoute(
         builder: (_) => ForgotPasswordScreen(
           initialEmail: _emailController.text.trim(),
+          initialPhone: _phoneController.text.trim(),
+          recoveryMethod: _authMode,
         ),
       ),
     );
@@ -171,17 +207,21 @@ class _LoginScreenState extends State<LoginScreen> {
     return AuthScaffold(
       expression: _expression,
       lookProgress: _lookProgress,
-      typingEnergy: _emailTypingEnergy,
+      typingEnergy: _identityTypingEnergy,
       onMascotTap: () =>
           _triggerTransientExpression(MascotExpression.greeting),
       card: LoginForm(
         formKey: _formKey,
+        authMode: _authMode,
         emailController: _emailController,
+        phoneController: _phoneController,
         passwordController: _passwordController,
         emailFocusNode: _emailFocusNode,
+        phoneFocusNode: _phoneFocusNode,
         passwordFocusNode: _passwordFocusNode,
         obscurePassword: _obscurePassword,
         isLoading: _isLoading,
+        onAuthModeChanged: _handleAuthModeChanged,
         onTogglePasswordVisibility: _togglePasswordVisibility,
         onForgotPassword: _openForgotPasswordScreen,
         onLogin: _handleLogin,

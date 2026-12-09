@@ -106,13 +106,10 @@ Mục đích so sánh 3 mô hình: **chọn mô hình cho sản phẩm dựa tr�
 | 11 | 29/04–04/05 | Người dùng thử 2 chế độ, SUS, sửa lỗi |
 | 12 | 05/05–09/05 | Hoàn thiện báo cáo, slide, demo |
 
-## Việc còn mở trong đề cương (13/11/2026)
+## Việc còn mở trong đề cương (cập nhật 09/12/2026)
 
-- Thiếu mục Docker: 1.2.5 "Công cụ đóng gói và triển khai: Docker, Docker Compose" và 4.1 "Đóng gói và triển khai hệ thống bằng Docker" (4.1.1–4.1.3).
-- Mục 3.3 "Tích hợp mô hình LLM" chưa khớp phần so sánh 3 mô hình + dự phòng → đổi thành "Tích hợp các mô hình LLM và cơ chế dự phòng".
-- Đã bỏ câu "không huấn luyện hay tinh chỉnh mô hình" và dòng "Mã số: 748.02.01" ở bìa → cần chốt giữ hay bỏ.
-- Còn "Roleplay" viết hoa trong "Duolingo Max (Roleplay, video call)".
-- Ô chữ ký ghi "CÁN BỘ HƯỚNG DẪN", bìa ghi "Giảng viên hướng dẫn".
+- Đã bổ sung mục Docker (`1.2.5` và `4.1.1–4.1.3`), đổi tên mục `3.3` thành `"Tích hợp các mô hình LLM và cơ chế dự phòng"`, sửa `"roleplay"` viết thường và đồng nhất ô chữ ký `"GIẢNG VIÊN HƯỚNG DẪN"` trong `Docs/Ha_Anh_Quan_15.docx`.
+- Còn chờ GVHD chốt giữ hay bỏ câu `"không huấn luyện hay tinh chỉnh mô hình"` và dòng `"Mã số: 748.02.01"` ở bìa, và duyệt bản đề cương cuối (`PB-01`).
 
 ## Quy tắc viết tài liệu
 
@@ -122,9 +119,11 @@ Mục đích so sánh 3 mô hình: **chọn mô hình cho sản phẩm dựa tr�
 - Không nói "train AI". Dùng LLM qua API + prompting; dữ liệu dùng để **đánh giá**, không để huấn luyện.
 - Định dạng văn bản theo `Docs/Đề cương chi tiết Mẫu.docx` (đề tài khác, chỉ lấy định dạng): A4, lề T2/B2/L3/R1,5 cm, Times New Roman 14, giãn dòng 1,3, căn đều.
 
-## Prototype và quản lý tiến độ (27/11/2026)
+## Prototype, tài liệu yêu cầu và quản lý tiến độ (cập nhật 09/12/2026)
 
 - `prototype/`: spec cho Antigravity dựng prototype giao diện Flutter với dữ liệu mock (`spec/PROTOTYPE.md`, 3 file JSON, `.agent/rules/project.md`); `HUONG_DAN.md` là các prompt theo từng bước.
+- `prototype/app/`: ngoài 5 màn chính (khảo sát, trang chủ, chi tiết, hội thoại 2 chế độ, tổng kết), đã bổ sung cụm màn xác thực **WeeSay** (Đăng nhập, Đăng ký, Quên mật khẩu OTP 6 số đếm ngược 180s, Đổi mật khẩu) hỗ trợ **Email, số điện thoại (`+84` / SMS OTP mock `123456`) và Google**, kèm linh vật mèo tốt nghiệp tương tác (`9/9` widget test pass).
+- `Docs/URD_WeeSay.docx`: tài liệu đặc tả yêu cầu người dùng (`UR-01..UR-26`, NFR, mở rộng `EXT-01..EXT-07`, ma trận truy vết), chuẩn định dạng KMA.
 - Làm theo Scrum một người (sinh viên vừa là BA/PO vừa là dev, cô là bên liên quan chính): sprint 2 tuần, sprint 0 = 27–30/11/2026, sprint 1 bắt đầu 01/12/2026, sprint 12 kết thúc 09/05/2027. Ưu tiên MoSCoW, story point 1/2/3/5/8/13.
 - Google Sheet "Tiến độ đồ án tốt nghiệp" (tab Tổng quan, Product Backlog, Sprint, Nhật ký): https://docs.google.com/spreadsheets/d/1qoR48O5YfPbe9g1Nq3n3hfsmzd9y-R3H5yKsKuLvH9s/edit
 - Sinh viên muốn theo hướng BA sau này: giai đoạn khảo sát và phân tích yêu cầu cần làm kỹ, sản phẩm BA (bên liên quan, BPMN, use case, user story + tiêu chí chấp nhận, ma trận truy vết) là trọng tâm.

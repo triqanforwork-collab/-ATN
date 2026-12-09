@@ -4,17 +4,22 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../animations/mascot_animation.dart';
+import '../widgets/auth_mode_tabs.dart';
 import '../widgets/auth_scaffold.dart';
 import '../widgets/forgot_password_form.dart';
 import 'reset_password_screen.dart';
 
-/// Màn hình Quên mật khẩu: nhập Gmail -> gửi mã 6 số + đếm ngược 180s -> sang màn đổi mật khẩu.
+/// Màn hình Quên mật khẩu: nhập Gmail hoặc SĐT -> gửi mã 6 số + đếm ngược 180s -> sang màn đổi mật khẩu.
 class ForgotPasswordScreen extends StatefulWidget {
   final String initialEmail;
+  final String initialPhone;
+  final AuthIdentityMode recoveryMethod;
 
   const ForgotPasswordScreen({
     super.key,
     this.initialEmail = '',
+    this.initialPhone = '',
+    this.recoveryMethod = AuthIdentityMode.email,
   });
 
   @override
@@ -27,10 +32,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _emailController;
+  late final TextEditingController _phoneController;
   final _emailFocusNode = FocusNode();
+  final _phoneFocusNode = FocusNode();
   final _otpController = TextEditingController();
   final _otpFocusNode = FocusNode();
 
+  late AuthIdentityMode _recoveryMode;
   MascotExpression _expression = MascotExpression.greeting;
   double _lookProgress = 0.0;
   double _typingEnergy = 0.0;
@@ -45,9 +53,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   @override
   void initState() {
     super.initState();
+    _recoveryMode = widget.recoveryMethod;
     _emailController = TextEditingController(text: widget.initialEmail);
+    _phoneController = TextEditingController(text: widget.initialPhone);
     _emailFocusNode.addListener(_updateMascotFromFocus);
-    _emailController.addListener(_updateLookFromEmail);
+    _phoneFocusNode.addListener(_updateMascotFromFocus);
+    _emailController.addListener(_updateLookFromIdentity);
+    _phoneController.addListener(_updateLookFromIdentity);
     _otpFocusNode.addListener(_updateMascotFromFocus);
     _otpController.addListener(_updateLookFromOtp);
 
@@ -64,19 +76,26 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     _transientExpressionTimer?.cancel();
     _countdownTimer?.cancel();
     _emailFocusNode.removeListener(_updateMascotFromFocus);
-    _emailController.removeListener(_updateLookFromEmail);
+    _phoneFocusNode.removeListener(_updateMascotFromFocus);
+    _emailController.removeListener(_updateLookFromIdentity);
+    _phoneController.removeListener(_updateLookFromIdentity);
     _otpFocusNode.removeListener(_updateMascotFromFocus);
     _otpController.removeListener(_updateLookFromOtp);
     _emailFocusNode.dispose();
+    _phoneFocusNode.dispose();
     _emailController.dispose();
+    _phoneController.dispose();
     _otpFocusNode.dispose();
     _otpController.dispose();
     super.dispose();
   }
 
-  void _updateLookFromEmail() {
+  void _updateLookFromIdentity() {
     if (_isCodeSent) return;
-    final metrics = computeMascotLookMetrics(_emailController);
+    final activeController = _recoveryMode == AuthIdentityMode.phone
+        ? _phoneController
+        : _emailController;
+    final metrics = computeMascotLookMetrics(activeController);
     if ((metrics.lookProgress - _lookProgress).abs() > 0.02 ||
         (metrics.typingEnergy - _typingEnergy).abs() > 0.05) {
       setState(() {
@@ -103,9 +122,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   void _updateMascotFromFocus() {
     if (_isLoading || _expression == MascotExpression.success) return;
 
+    final bool isIdentityFocused =
+        (_recoveryMode == AuthIdentityMode.email && _emailFocusNode.hasFocus) ||
+        (_recoveryMode == AuthIdentityMode.phone && _phoneFocusNode.hasFocus);
     final bool isLooking =
         (_isCodeSent && _otpFocusNode.hasFocus) ||
-        (!_isCodeSent && _emailFocusNode.hasFocus);
+        (!_isCodeSent && isIdentityFocused);
     final next = isLooking ? MascotExpression.looking : MascotExpression.idle;
 
     if (next != _expression) {
@@ -114,8 +136,19 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     if (_isCodeSent) {
       _updateLookFromOtp();
     } else {
-      _updateLookFromEmail();
+      _updateLookFromIdentity();
     }
+  }
+
+  void _handleRecoveryModeChanged(AuthIdentityMode mode) {
+    if (mode == _recoveryMode) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _recoveryMode = mode;
+      _lookProgress = 0.0;
+      _typingEnergy = 0.0;
+    });
+    _updateMascotFromFocus();
   }
 
   void _triggerTransientExpression(MascotExpression expression) {
@@ -194,8 +227,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        const SnackBar(
-          content: Text('New 6-digit code sent! (Demo: $_demoOtp)'),
+        SnackBar(
+          content: Text(
+            _recoveryMode == AuthIdentityMode.phone
+                ? 'New 6-digit SMS code sent! (Demo: $_demoOtp)'
+                : 'New 6-digit code sent! (Demo: $_demoOtp)',
+          ),
           backgroundColor: AppColors.darkGreen,
           behavior: SnackBarBehavior.floating,
         ),
@@ -250,16 +287,18 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     await Future<void>.delayed(const Duration(milliseconds: 750));
     if (!mounted) return;
 
+    final targetDisplay = _recoveryMode == AuthIdentityMode.phone
+        ? formatVietnamPhone(_phoneController.text)
+        : _emailController.text.trim();
+
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
-        builder: (_) => ResetPasswordScreen(
-          email: _emailController.text.trim(),
-        ),
+        builder: (_) => ResetPasswordScreen(email: targetDisplay),
       ),
     );
   }
 
-  void _handleChangeEmail() {
+  void _handleChangeIdentity() {
     _countdownTimer?.cancel();
     _otpController.clear();
     setState(() {
@@ -280,8 +319,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           _triggerTransientExpression(MascotExpression.greeting),
       card: ForgotPasswordForm(
         formKey: _formKey,
+        recoveryMode: _recoveryMode,
         emailController: _emailController,
+        phoneController: _phoneController,
         emailFocusNode: _emailFocusNode,
+        phoneFocusNode: _phoneFocusNode,
         otpController: _otpController,
         otpFocusNode: _otpFocusNode,
         isLoading: _isLoading,
@@ -289,11 +331,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         secondsLeft: _secondsLeft,
         otpError: _otpError,
         demoOtp: _demoOtp,
+        onRecoveryModeChanged: _handleRecoveryModeChanged,
         onOtpChanged: _handleOtpChanged,
         onSendCode: _handleSendCode,
         onVerifyOtp: _handleVerifyOtp,
         onResendCode: _handleResendCode,
-        onChangeEmail: _handleChangeEmail,
+        onChangeIdentity: _handleChangeIdentity,
         onBackToLogin: () => Navigator.of(context).pop(),
       ),
     );
