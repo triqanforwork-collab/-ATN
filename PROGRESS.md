@@ -3,11 +3,11 @@
 Bản chụp ngắn của Google Sheet "Tiến độ đồ án tốt nghiệp" cho agent không đọc được Sheet. Lệch nhau thì theo Sheet:
 https://docs.google.com/spreadsheets/d/1qoR48O5YfPbe9g1Nq3n3hfsmzd9y-R3H5yKsKuLvH9s/edit
 
-**Đồng bộ lần cuối:** 09/12/2026 (Claude Code)
+**Đồng bộ lần cuối:** 09/12/2026 (Claude Code). Cập nhật trạng thái theo chỉ đạo của sinh viên: 10/12/2026.
 
 ## Sprint hiện tại
 
-- **Sprint 1** (01/12 – 14/12/2026), còn 5 ngày. Mục tiêu: khảo sát bên liên quan, sản phẩm tương tự, khảo sát người học; tìm hiểu công nghệ.
+- **Sprint 1** (01/12 – 14/12/2026), còn 4 ngày. Mục tiêu: khảo sát bên liên quan, sản phẩm tương tự, khảo sát người học; tìm hiểu công nghệ.
 - Cam kết 16 điểm, đã xong 0. Toàn dự án: 5/188 điểm (3%).
 - Sprint 0 đã đóng (5/7 điểm): prototype + cụm xác thực chạy trên Pixel 7, commit `96aa86a`.
 
@@ -17,20 +17,22 @@ Cột "Agent" là phân công đề xuất; sinh viên chốt trong cột "Agent
 
 | Mã | Việc | Trạng thái | Agent | Ghi chú |
 |---|---|---|---|---|
-| PB-01 | Chốt các việc còn mở trong đề cương | Đang làm | Sinh viên | Chờ gửi `Docs/Ha_Anh_Quan_15.docx` để GVHD chốt bản cuối |
-| PB-05 | Phân tích các bên liên quan | Đang làm | Claude | Có bảng bước đầu trong `Docs/URD_WeeSay.docx` mục 2.1; thiếu mức ảnh hưởng và cách thu thập yêu cầu |
-| PB-06 | So sánh ELSA, Duolingo Max | Đang làm | Claude | Bảng ở `Docs/nghien_cuu_tu_chat.md`; chờ đưa vào báo cáo. Chỉ mô tả, không nhận xét độ chính xác |
-| PB-07 | Khảo sát người học bằng Google Form | Cần làm | Sinh viên | Hỏi cô trước; ẩn danh, xin đồng ý, từ 20 câu trả lời |
-| PB-08 | Tìm hiểu LLM, prompting, structured output | Cần làm | Claude | Ghi chú kèm nguồn, dùng cho chương tổng quan |
-| PB-09 | Thử Whisper qua Groq API với 1 file ghi âm | Cần làm | Codex | Script trong `experiments/`; lấy văn bản + timestamps từng từ; khóa API trong `.env`, không commit |
-| PB-10 | Học FastAPI cơ bản | Cần làm | Sinh viên | Việc tự học: agent chỉ giải thích và chấm bài, không làm thay |
+| PB-01 | Chốt các việc còn mở trong đề cương | Treo | Sinh viên | Đã gửi `Docs/Ha_Anh_Quan_15.docx` cho GVHD (10/12), đang chờ phản hồi |
+| PB-05 | Phân tích các bên liên quan | Chờ duyệt | Claude | URD v1.2 mục 2.1: thêm 4 bên liên quan + bảng ảnh hưởng – quan tâm – cách thu thập yêu cầu |
+| PB-06 | So sánh ELSA, Duolingo Max | Chờ duyệt | Claude | Đã viết mục 1.1.5 trong `Docs/Bao_cao_DATN.docx` (bảng 1.2). Sinh viên cần đối chiếu lại nguồn [24]–[27] |
+| PB-07 | Khảo sát người học bằng Google Form | Đang làm | Sinh viên | Bản nháp 21 câu: `Docs/Khao_sat_nguoi_hoc_PB07.xlsx`, chờ sinh viên duyệt rồi hỏi cô |
+| PB-08 | Tìm hiểu LLM, prompting, structured output | Chờ duyệt | Claude | Đã viết mục 1.1.2 trong `Docs/Bao_cao_DATN.docx` (23 tài liệu tham khảo) |
+| PB-09 | Thử Whisper qua Groq API với 1 file ghi âm | Treo | Codex | Chưa cần làm. Đã có `.gitignore` gốc chặn `.env`. Khi làm: script trong `experiments/`, lấy văn bản + timestamps từng từ |
+| PB-10 | Học FastAPI cơ bản | Đang làm | Sinh viên | Tài liệu đọc: `Docs/Tu_hoc_FastAPI_PB10.docx` (mục 10 có 5 bài tập, gửi Claude chấm) |
 | PB-12 | Yêu cầu chức năng và phi chức năng | Đang làm (Sprint 2) | Claude | Đã có URD v1.1 (UR-01..UR-27, NFR, EXT-01..EXT-07); chờ SRS kỹ thuật |
 
 ## Vướng mắc / đề xuất
 
 - PB-01 chờ GVHD chốt bản đề cương cuối.
-- Repo chưa có `.gitignore` ở gốc. Cần thêm trước khi có `backend/` và `.env` (PB-09 cần khóa Groq).
-- Antigravity: URD v1.1 thêm UR-27. Khi mở app, nếu đã lưu phiên đăng nhập thì hiện màn chào mừng (tên người học, linh vật, nút "Vào trang chủ", lựa chọn đăng xuất); chưa đăng nhập thì vào màn đăng nhập. Prototype chưa có màn này.
+- Antigravity tạm dừng từ 10/12/2026 (hết gói). Việc giao diện tạm giao cho Claude Code.
+- UR-27 (màn chào mừng) đã làm xong trong prototype (Claude). Phiên đăng nhập chỉ lưu trong bộ nhớ của `MockRepository`, nên tắt app là mất; lưu bền (JWT + secure storage) làm cùng backend.
+- Codex: review `prototype/app/test/welcome_screen_test.dart` (Claude viết thay vì Antigravity đang dừng, nằm trong vùng `test/` của Codex).
+- Giao diện xác thực đang lẫn ngôn ngữ: màn chào mừng tiếng Việt, các màn đăng nhập/đăng ký/quên mật khẩu còn tiếng Anh (URD 3.3 đã ghi sẽ Việt hóa khi làm MVP). Cần sinh viên chốt thời điểm Việt hóa.
 
 ## Nhật ký agent
 
@@ -38,3 +40,4 @@ Mỗi phiên thêm một dòng ở cuối: ngày | agent | mã PB | đã làm | 
 
 - 09/12/2026 | Claude Code | – | Tạo `AGENTS.md`, `PROGRESS.md`, rule cho Antigravity; chuyển nội dung `CLAUDE.md` sang `AGENTS.md` | commit "Thiết lập phối hợp agent"
 - 10/12/2026 | Claude Code | PB-12 | URD v1.1: gắn style Heading cho đề mục; "chân dung người dùng" → persona; "hành trình" → "quy trình người dùng"; thêm luồng mở app (màn chào mừng / màn đăng nhập) và UR-27 | 2c14afb
+- 10/12/2026 | Claude Code | PB-05, PB-06, PB-07, PB-08, PB-09, PB-10, UR-27 | `.gitignore` gốc; URD v1.2 (bên liên quan); `Bao_cao_DATN.docx` mục 1.1.2 và 1.1.5; bản nháp form khảo sát Excel; tài liệu tự học FastAPI; màn chào mừng UR-27 + 5 widget test (14/14 pass) | xem `git log`

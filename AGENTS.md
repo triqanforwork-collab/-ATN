@@ -23,6 +23,8 @@ Mỗi việc trong Product Backlog có mã `PB-xx` và cột "Agent phụ trách
 
 Ngoài vùng của mình: chỉ đọc. Cần sửa file của agent khác thì ghi đề xuất vào `PROGRESS.md`.
 
+**Tạm thời từ 10/12/2026:** Antigravity dừng (hết gói). Claude Code nhận thêm việc giao diện và được sửa vùng của Antigravity cho đến khi sinh viên báo Antigravity làm lại.
+
 ## Quy tắc phối hợp
 
 - **Nguồn tiến độ chính là Google Sheet** "Tiến độ đồ án tốt nghiệp" (tab Tổng quan, Product Backlog, Sprint, Nhật ký): https://docs.google.com/spreadsheets/d/1qoR48O5YfPbe9g1Nq3n3hfsmzd9y-R3H5yKsKuLvH9s/edit
@@ -157,8 +159,10 @@ Lịch sprint chi tiết (12 sprint, 01/12/2026 – 09/05/2027) nằm ở tab Sp
 ## Cấu trúc repo
 
 - `prototype/`: spec cho Antigravity dựng prototype giao diện Flutter với dữ liệu mock (`spec/PROTOTYPE.md`, 3 file JSON, `.agent/rules/project.md`); `HUONG_DAN.md` là các prompt theo từng bước.
-- `prototype/app/`: ngoài 5 màn chính (khảo sát, trang chủ, chi tiết, hội thoại 2 chế độ, tổng kết), đã bổ sung cụm màn xác thực **WeeSay** (Đăng nhập, Đăng ký, Quên mật khẩu OTP 6 số đếm ngược 180s, Đổi mật khẩu) hỗ trợ **Email, số điện thoại (`+84` / SMS OTP mock `123456`) và Google**, kèm linh vật mèo tốt nghiệp tương tác (`9/9` widget test pass). Kiểm tra: `flutter analyze` và `flutter test` trong `prototype/app/`.
-- `Docs/URD_WeeSay.docx`: tài liệu đặc tả yêu cầu người dùng (`UR-01..UR-27`, NFR, mở rộng `EXT-01..EXT-07`, ma trận truy vết), chuẩn định dạng KMA.
+- `prototype/app/`: ngoài 5 màn chính (khảo sát, trang chủ, chi tiết, hội thoại 2 chế độ, tổng kết), đã bổ sung cụm màn xác thực **WeeSay** (màn chào mừng khi đã lưu phiên – UR-27, Đăng nhập, Đăng ký, Quên mật khẩu OTP 6 số đếm ngược 180s, Đổi mật khẩu) hỗ trợ **Email, số điện thoại (`+84` / SMS OTP mock `123456`) và Google**, kèm linh vật mèo tốt nghiệp tương tác (`14/14` widget test pass). Kiểm tra: `flutter analyze` và `flutter test` trong `prototype/app/`.
+- `Docs/URD_WeeSay.docx`: tài liệu đặc tả yêu cầu người dùng (`UR-01..UR-27`, NFR, mở rộng `EXT-01..EXT-07`, ma trận truy vết), chuẩn định dạng KMA. v1.2 có phân tích bên liên quan (mục 2.1).
+- `Docs/Bao_cao_DATN.docx`: file báo cáo đồ án, khung theo đề cương; đã viết mục 1.1.2 (LLM, prompting) và 1.1.5 (sản phẩm liên quan). Các phần khác viết dần vào đây.
+- `Docs/Khao_sat_nguoi_hoc_PB07.xlsx`: bản nháp bảng hỏi khảo sát người học. `Docs/Tu_hoc_FastAPI_PB10.docx`: tài liệu tự học FastAPI kèm bài tập.
 
 ## Quy trình
 
