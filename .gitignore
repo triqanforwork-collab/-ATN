@@ -1,0 +1,24 @@
+# Khóa API và biến môi trường: không bao giờ commit
+.env
+.env.*
+!.env.example
+
+# Python (backend/, experiments/)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# File ghi âm thử nghiệm
+experiments/**/*.wav
+experiments/**/*.mp3
+experiments/**/*.m4a
+
+# File tạm của Word/Excel khi đang mở
+~$*
+
+# Hệ điều hành, editor
+.DS_Store
+Thumbs.db
+.idea/
