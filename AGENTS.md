@@ -153,6 +153,7 @@ Lịch sprint chi tiết (12 sprint, 01/12/2026 – 09/05/2027) nằm ở tab Sp
 - Chỉ viết hoa tên riêng và chữ đầu câu; tên chế độ, tính năng, thuật ngữ viết thường ("chế độ luyện tập", "roleplay", "video call").
 - Không chê sản phẩm thương mại (ELSA, Duolingo): không nhận xét độ chính xác của họ; phản hồi cuối hội thoại là lựa chọn thiết kế, không phải hạn chế. Hạn chế chỉ nói ở mức công nghệ LLM/STT chung, có dẫn chứng.
 - Định vị: không nhằm tốt hơn ELSA; là hệ thống nhỏ hơn nhưng được đo lường và minh bạch (phản hồi từng lượt tùy chọn, tiêu chí phù hợp ngữ cảnh, công bố độ chính xác, kiểm tra riêng giọng Việt, cá nhân hóa có lý do).
+- Tách tài liệu theo loại thông tin: URD chỉ ghi người dùng cần gì (ngôn ngữ nghiệp vụ, không con số kỹ thuật, không tên công nghệ); SRS ghi hệ thống phải làm chính xác gì (tham số, quy tắc, dữ liệu, giao diện ngoài, NFR đo được); tiến độ và trạng thái triển khai chỉ ghi ở Google Sheet và `PROGRESS.md`, không ghi vào URD/SRS.
 - Không nói "train AI". Dùng LLM qua API + prompting; dữ liệu dùng để **đánh giá**, không để huấn luyện.
 - Định dạng văn bản theo `Docs/Đề cương chi tiết Mẫu.docx` (đề tài khác, chỉ lấy định dạng): A4, lề T2/B2/L3/R1,5 cm, Times New Roman 14, giãn dòng 1,3, căn đều.
 
@@ -160,7 +161,8 @@ Lịch sprint chi tiết (12 sprint, 01/12/2026 – 09/05/2027) nằm ở tab Sp
 
 - `prototype/`: spec cho Antigravity dựng prototype giao diện Flutter với dữ liệu mock (`spec/PROTOTYPE.md`, 3 file JSON, `.agent/rules/project.md`); `HUONG_DAN.md` là các prompt theo từng bước.
 - `prototype/app/`: ngoài 5 màn chính (khảo sát, trang chủ, chi tiết, hội thoại 2 chế độ, tổng kết), đã bổ sung cụm màn xác thực **WeeSay** (màn chào mừng khi đã lưu phiên – UR-27, Đăng nhập, Đăng ký, Quên mật khẩu OTP 6 số đếm ngược 180s, Đổi mật khẩu) hỗ trợ **Email, số điện thoại (`+84` / SMS OTP mock `123456`) và Google**, kèm linh vật mèo tốt nghiệp tương tác (`14/14` widget test pass). Toàn bộ chữ giao diện là tiếng Việt (chốt 10/12/2026). Wireframe 13 màn: https://www.figma.com/design/TSfKMIgJf5YuuRQGrnnFB5 Kiểm tra: `flutter analyze` và `flutter test` trong `prototype/app/`.
-- `Docs/URD_WeeSay.docx`: tài liệu đặc tả yêu cầu người dùng (`UR-01..UR-27`, NFR, mở rộng `EXT-01..EXT-07`, ma trận truy vết), chuẩn định dạng KMA. v1.2 có phân tích bên liên quan (mục 2.1); v1.3 cập nhật theo quyết định Việt hóa toàn bộ giao diện.
+- `Docs/URD_WeeSay.docx` (v1.4): tài liệu đặc tả yêu cầu người dùng (`UR-01..UR-27`, NFR mức người dùng, mở rộng `EXT-01..EXT-07`, ma trận truy vết UR → nguồn), chuẩn định dạng KMA.
+- `Docs/SRS_WeeSay.docx` (v0.1): khung đặc tả yêu cầu phần mềm theo ISO/IEC/IEEE 29148 rút gọn. Đã điền FR cho UR-01..UR-20 (`FR-AUTH`, `FR-ACC`, `FR-SURV`, `FR-REC`, `FR-SCN`, `FR-CONV`, `FR-EVAL`, `FR-FB`, `FR-SUM`), `NFR-01..NFR-12`, kiến trúc, tác nhân, thực thể dữ liệu, ma trận UR → FR. Chỉ có đề mục: web quản trị (3.10), sơ đồ và đặc tả use case, ERD, từ điển dữ liệu, API, phụ lục JSON Schema và 15 tình huống. Tham số chưa chốt ghi "(chưa chốt)".
 - `Docs/Bao_cao_DATN.docx`: file báo cáo đồ án, khung theo đề cương; đã viết mục 1.1.2 (LLM, prompting) và 1.1.5 (sản phẩm liên quan). Các phần khác viết dần vào đây.
 - `Docs/Khao_sat_nguoi_hoc_PB07.xlsx`: bản nháp bảng hỏi khảo sát người học. `Docs/Tu_hoc_FastAPI_PB10.docx`: tài liệu tự học FastAPI kèm bài tập.
 

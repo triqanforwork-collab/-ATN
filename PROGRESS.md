@@ -24,7 +24,7 @@ Cột "Agent" là phân công đề xuất; sinh viên chốt trong cột "Agent
 | PB-08 | Tìm hiểu LLM, prompting, structured output | Chờ duyệt | Claude | Đã viết mục 1.1.2 trong `Docs/Bao_cao_DATN.docx` (23 tài liệu tham khảo) |
 | PB-09 | Thử Whisper qua Groq API với 1 file ghi âm | Treo | Codex | Chưa cần làm. Đã có `.gitignore` gốc chặn `.env`. Khi làm: script trong `experiments/`, lấy văn bản + timestamps từng từ |
 | PB-10 | Học FastAPI cơ bản | Đang làm | Sinh viên | Tài liệu đọc: `Docs/Tu_hoc_FastAPI_PB10.docx` (mục 10 có 5 bài tập, gửi Claude chấm) |
-| PB-12 | Yêu cầu chức năng và phi chức năng | Đang làm (Sprint 2) | Claude | Đã có URD v1.3 (UR-01..UR-27, NFR, EXT-01..EXT-07); chờ SRS kỹ thuật |
+| PB-12 | Yêu cầu chức năng và phi chức năng | Đang làm (Sprint 2) | Claude | URD v1.4 (UR-01..UR-27); SRS v0.1 (khung, đã điền FR cho UR-01..UR-20 và NFR-01..12; còn web quản trị, use case, ERD, API) |
 
 ## Vướng mắc / đề xuất
 
@@ -44,3 +44,4 @@ Mỗi phiên thêm một dòng ở cuối: ngày | agent | mã PB | đã làm | 
 - 10/12/2026 | Claude Code | PB-12 | Wireframe low-fi 13 màn app người học trên Figma (6 màn xác thực, 7 màn luồng luyện nói, mũi tên luồng, mã UR): https://www.figma.com/design/TSfKMIgJf5YuuRQGrnnFB5 . Ghi chú: 5 màn chính trong code còn rỗng nên vẽ theo spec; chữ cụm xác thực đang tiếng Anh, lệch yêu cầu "giao diện tiếng Việt" | commit này
 - 10/12/2026 | Claude Code | PB-12 | Việt hóa chữ cụm xác thực trong code Flutter + test (14/14 pass, analyze sạch) và trên wireframe Figma | commit này
 - 10/12/2026 | Claude Code | PB-12 | URD v1.3: sửa quy chuẩn ngôn ngữ (mục 3.3), trạng thái UR-01..04/UR-27 trong ma trận truy vết, bỏ lưu ý Việt hóa ở MVP; thêm dòng 1.2, 1.3 vào bảng kiểm soát, đổi số phiên bản ở đầu trang và bìa. Còn mở: ma trận ghi "Đã có UI prototype" cho UR-07..UR-19 trong khi 5 màn chính còn là khung rỗng | commit này
+- 10/12/2026 | Claude Code | PB-12 | URD v1.4: tách nội dung không thuộc URD (con số kỹ thuật, công nghệ, tiến độ; bỏ cột trạng thái ở ma trận truy vết — mục "còn mở" ghi ở dòng trên đã hết). Tạo `Docs/SRS_WeeSay.docx` v0.1 (khung ISO 29148, FR/NFR đã chốt, đánh dấu "(chưa chốt)" các tham số mở). Thêm quy tắc tách URD/SRS/tiến độ vào AGENTS.md | commit này
