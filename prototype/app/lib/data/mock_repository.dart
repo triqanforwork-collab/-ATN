@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 
 import '../models/auth_session.dart';
+import '../models/learning.dart';
 import '../models/scenario.dart';
 import '../models/session.dart';
 import '../models/user_profile.dart';
@@ -39,6 +40,54 @@ class MockRepository {
   /// Bật sau một phiên luyện để demo hộp thoại gợi ý lên trình độ (HOME-02).
   /// ponytail: luật thật là "điểm cao ổn định 3 phiên", backend sẽ tính.
   bool levelUpPending = false;
+
+  // --- Cài đặt (ACC-04) ---
+  PracticeMode defaultMode = PracticeMode.practice;
+  double ttsSpeed = 1.0;
+  bool reminderOn = true;
+  String reminderTime = '20:00';
+
+  // --- Chuỗi ngày học và tiến độ ôn tập (nạp từ mock_user.json lần đầu) ---
+  Set<DateTime>? _practiceDates;
+  Map<String, int>? _progress;
+
+  Future<Set<DateTime>> getPracticeDates() async => _practiceDates ??= {
+    for (final d in (await getUserProfile()).practiceDates) DateTime.parse(d),
+  };
+
+  Future<Map<String, int>> getLearningProgress() async =>
+      _progress ??= Map.of((await getUserProfile()).learningProgress);
+
+  /// Ghi nhận hôm nay đã học (sau một phiên luyện hoặc một bài ôn).
+  Future<void> markPracticedToday() async {
+    final now = DateTime.now();
+    (await getPracticeDates()).add(DateTime(now.year, now.month, now.day));
+  }
+
+  /// Mở một thẻ/chủ điểm lần đầu: đưa vào nhóm "đang học dở".
+  Future<void> startLearning(String id) async =>
+      (await getLearningProgress()).putIfAbsent(id, () => 0);
+
+  /// Xong bài thứ [index] (tính từ 0) của thẻ [id].
+  ///
+  /// ponytail: tiến độ chỉ là "số bài đầu đã xong", bài trong thẻ học theo
+  /// thứ tự. Cần học nhảy bài thì đổi sang lưu tập mã bài.
+  Future<void> completeLesson(String id, int index) async {
+    final p = await getLearningProgress();
+    if ((p[id] ?? 0) < index + 1) p[id] = index + 1;
+    await markPracticedToday();
+  }
+
+  LearningPath? _learningPathCache;
+
+  /// Đọc nội dung lộ trình ôn tập từ assets/mock/learning_path.json.
+  Future<LearningPath> getLearningPath() async {
+    if (_learningPathCache != null) return _learningPathCache!;
+    final raw = await rootBundle.loadString('assets/mock/learning_path.json');
+    return _learningPathCache = LearningPath.fromJson(
+      jsonDecode(raw) as Map<String, dynamic>,
+    );
+  }
 
   /// Khảo sát đang dùng: bản vừa làm hoặc bản mẫu.
   Future<SurveyResult> getSurvey() async =>

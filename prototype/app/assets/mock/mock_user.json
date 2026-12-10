@@ -69,5 +69,19 @@
       "from": 3,
       "to": 1
     }
-  ]
+  ],
+  "practice_dates": [
+    "2026-12-04",
+    "2026-12-05",
+    "2026-12-08",
+    "2026-12-09",
+    "2026-12-10"
+  ],
+  "learning_progress": {
+    "v_a2_food": 3,
+    "v_a2_travel": 1,
+    "v_a1_greet": 2,
+    "g_a1_article": 1,
+    "g_a2_past": 0
+  }
 }

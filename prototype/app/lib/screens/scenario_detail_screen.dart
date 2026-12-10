@@ -25,7 +25,8 @@ class ScenarioDetailScreen extends StatefulWidget {
 }
 
 class _ScenarioDetailScreenState extends State<ScenarioDetailScreen> {
-  PracticeMode _mode = PracticeMode.practice;
+  // Chế độ mặc định lấy từ Cài đặt, người học vẫn đổi được ở đây.
+  late PracticeMode _mode = widget.repository.defaultMode;
 
   Future<void> _start() async {
     final repo = widget.repository;

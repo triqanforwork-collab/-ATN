@@ -1,0 +1,1133 @@
+{
+  "vocab_decks": [
+    {
+      "id": "v_a1_greet",
+      "level": "A1",
+      "title_vi": "Chào hỏi và giới thiệu",
+      "lessons": [
+        {
+          "id": "v_a1_greet_1",
+          "title_vi": "Chào hỏi",
+          "words": [
+            {
+              "word": "hello",
+              "ipa": "/həˈləʊ/",
+              "meaning_vi": "xin chào",
+              "example": "Hello, my name is Lan."
+            },
+            {
+              "word": "goodbye",
+              "ipa": "/ˌɡʊdˈbaɪ/",
+              "meaning_vi": "tạm biệt",
+              "example": "Goodbye, see you tomorrow."
+            },
+            {
+              "word": "please",
+              "ipa": "/pliːz/",
+              "meaning_vi": "làm ơn",
+              "example": "A coffee, please."
+            },
+            {
+              "word": "thank you",
+              "ipa": "/ˈθæŋk juː/",
+              "meaning_vi": "cảm ơn",
+              "example": "Thank you for your help."
+            }
+          ]
+        },
+        {
+          "id": "v_a1_greet_2",
+          "title_vi": "Gia đình",
+          "words": [
+            {
+              "word": "mother",
+              "ipa": "/ˈmʌðə(r)/",
+              "meaning_vi": "mẹ",
+              "example": "My mother is a teacher."
+            },
+            {
+              "word": "father",
+              "ipa": "/ˈfɑːðə(r)/",
+              "meaning_vi": "bố",
+              "example": "My father works in a bank."
+            },
+            {
+              "word": "brother",
+              "ipa": "/ˈbrʌðə(r)/",
+              "meaning_vi": "anh/em trai",
+              "example": "I have one brother."
+            },
+            {
+              "word": "sister",
+              "ipa": "/ˈsɪstə(r)/",
+              "meaning_vi": "chị/em gái",
+              "example": "My sister is ten."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v_a1_time",
+      "level": "A1",
+      "title_vi": "Số đếm và thời gian",
+      "lessons": [
+        {
+          "id": "v_a1_time_1",
+          "title_vi": "Số đếm",
+          "words": [
+            {
+              "word": "one",
+              "ipa": "/wʌn/",
+              "meaning_vi": "một",
+              "example": "I have one cat."
+            },
+            {
+              "word": "twenty",
+              "ipa": "/ˈtwenti/",
+              "meaning_vi": "hai mươi",
+              "example": "She is twenty years old."
+            },
+            {
+              "word": "hundred",
+              "ipa": "/ˈhʌndrəd/",
+              "meaning_vi": "một trăm",
+              "example": "It costs a hundred dollars."
+            },
+            {
+              "word": "first",
+              "ipa": "/fɜːst/",
+              "meaning_vi": "thứ nhất",
+              "example": "This is my first day."
+            }
+          ]
+        },
+        {
+          "id": "v_a1_time_2",
+          "title_vi": "Ngày và giờ",
+          "words": [
+            {
+              "word": "today",
+              "ipa": "/təˈdeɪ/",
+              "meaning_vi": "hôm nay",
+              "example": "Today is Monday."
+            },
+            {
+              "word": "morning",
+              "ipa": "/ˈmɔːnɪŋ/",
+              "meaning_vi": "buổi sáng",
+              "example": "I run every morning."
+            },
+            {
+              "word": "o'clock",
+              "ipa": "/əˈklɒk/",
+              "meaning_vi": "giờ đúng",
+              "example": "The class starts at nine o'clock."
+            },
+            {
+              "word": "week",
+              "ipa": "/wiːk/",
+              "meaning_vi": "tuần",
+              "example": "I work five days a week."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v_a2_food",
+      "level": "A2",
+      "title_vi": "Ăn uống",
+      "lessons": [
+        {
+          "id": "v_a2_food_1",
+          "title_vi": "Ở nhà hàng",
+          "words": [
+            {
+              "word": "menu",
+              "ipa": "/ˈmenjuː/",
+              "meaning_vi": "thực đơn",
+              "example": "Can I see the menu, please?"
+            },
+            {
+              "word": "reservation",
+              "ipa": "/ˌrezəˈveɪʃn/",
+              "meaning_vi": "đặt chỗ trước",
+              "example": "I have a reservation for two."
+            },
+            {
+              "word": "order",
+              "ipa": "/ˈɔːdə(r)/",
+              "meaning_vi": "gọi món",
+              "example": "Are you ready to order?"
+            },
+            {
+              "word": "recommend",
+              "ipa": "/ˌrekəˈmend/",
+              "meaning_vi": "gợi ý",
+              "example": "What do you recommend?"
+            }
+          ]
+        },
+        {
+          "id": "v_a2_food_2",
+          "title_vi": "Đồ uống",
+          "words": [
+            {
+              "word": "juice",
+              "ipa": "/dʒuːs/",
+              "meaning_vi": "nước ép",
+              "example": "I'd like an orange juice."
+            },
+            {
+              "word": "tea",
+              "ipa": "/tiː/",
+              "meaning_vi": "trà",
+              "example": "A cup of tea, please."
+            },
+            {
+              "word": "water",
+              "ipa": "/ˈwɔːtə(r)/",
+              "meaning_vi": "nước",
+              "example": "Still or sparkling water?"
+            },
+            {
+              "word": "glass",
+              "ipa": "/ɡlɑːs/",
+              "meaning_vi": "cốc, ly",
+              "example": "A glass of milk, please."
+            }
+          ]
+        },
+        {
+          "id": "v_a2_food_3",
+          "title_vi": "Thanh toán",
+          "words": [
+            {
+              "word": "bill",
+              "ipa": "/bɪl/",
+              "meaning_vi": "hóa đơn",
+              "example": "Can I have the bill, please?"
+            },
+            {
+              "word": "tip",
+              "ipa": "/tɪp/",
+              "meaning_vi": "tiền boa",
+              "example": "Is the tip included?"
+            },
+            {
+              "word": "cash",
+              "ipa": "/kæʃ/",
+              "meaning_vi": "tiền mặt",
+              "example": "Can I pay in cash?"
+            },
+            {
+              "word": "change",
+              "ipa": "/tʃeɪndʒ/",
+              "meaning_vi": "tiền thừa",
+              "example": "Keep the change."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v_a2_travel",
+      "level": "A2",
+      "title_vi": "Du lịch",
+      "lessons": [
+        {
+          "id": "v_a2_travel_1",
+          "title_vi": "Sân bay",
+          "words": [
+            {
+              "word": "passport",
+              "ipa": "/ˈpɑːspɔːt/",
+              "meaning_vi": "hộ chiếu",
+              "example": "May I see your passport?"
+            },
+            {
+              "word": "boarding pass",
+              "ipa": "/ˈbɔːdɪŋ pɑːs/",
+              "meaning_vi": "thẻ lên máy bay",
+              "example": "Here is your boarding pass."
+            },
+            {
+              "word": "gate",
+              "ipa": "/ɡeɪt/",
+              "meaning_vi": "cửa ra máy bay",
+              "example": "The flight leaves from gate 12."
+            },
+            {
+              "word": "luggage",
+              "ipa": "/ˈlʌɡɪdʒ/",
+              "meaning_vi": "hành lý",
+              "example": "I have two pieces of luggage."
+            }
+          ]
+        },
+        {
+          "id": "v_a2_travel_2",
+          "title_vi": "Khách sạn",
+          "words": [
+            {
+              "word": "check in",
+              "ipa": "/ˈtʃek ɪn/",
+              "meaning_vi": "nhận phòng",
+              "example": "I'd like to check in."
+            },
+            {
+              "word": "booking",
+              "ipa": "/ˈbʊkɪŋ/",
+              "meaning_vi": "đặt phòng",
+              "example": "I have a booking under Nguyen."
+            },
+            {
+              "word": "breakfast",
+              "ipa": "/ˈbrekfəst/",
+              "meaning_vi": "bữa sáng",
+              "example": "Is breakfast included?"
+            },
+            {
+              "word": "available",
+              "ipa": "/əˈveɪləbl/",
+              "meaning_vi": "còn trống",
+              "example": "Is there a room available?"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v_b1_work",
+      "level": "B1",
+      "title_vi": "Công việc",
+      "lessons": [
+        {
+          "id": "v_b1_work_1",
+          "title_vi": "Văn phòng",
+          "words": [
+            {
+              "word": "colleague",
+              "ipa": "/ˈkɒliːɡ/",
+              "meaning_vi": "đồng nghiệp",
+              "example": "My colleague helped me."
+            },
+            {
+              "word": "deadline",
+              "ipa": "/ˈdedlaɪn/",
+              "meaning_vi": "hạn chót",
+              "example": "The deadline is Friday."
+            },
+            {
+              "word": "schedule",
+              "ipa": "/ˈʃedjuːl/",
+              "meaning_vi": "lịch trình",
+              "example": "Let me check my schedule."
+            },
+            {
+              "word": "report",
+              "ipa": "/rɪˈpɔːt/",
+              "meaning_vi": "báo cáo",
+              "example": "I need to finish the report."
+            }
+          ]
+        },
+        {
+          "id": "v_b1_work_2",
+          "title_vi": "Cuộc họp",
+          "words": [
+            {
+              "word": "agenda",
+              "ipa": "/əˈdʒendə/",
+              "meaning_vi": "chương trình họp",
+              "example": "What's on the agenda?"
+            },
+            {
+              "word": "suggest",
+              "ipa": "/səˈdʒest/",
+              "meaning_vi": "đề xuất",
+              "example": "I suggest we start now."
+            },
+            {
+              "word": "agree",
+              "ipa": "/əˈɡriː/",
+              "meaning_vi": "đồng ý",
+              "example": "I agree with you."
+            },
+            {
+              "word": "postpone",
+              "ipa": "/pəˈspəʊn/",
+              "meaning_vi": "hoãn",
+              "example": "Let's postpone the meeting."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v_b1_health",
+      "level": "B1",
+      "title_vi": "Sức khỏe",
+      "lessons": [
+        {
+          "id": "v_b1_health_1",
+          "title_vi": "Khám bệnh",
+          "words": [
+            {
+              "word": "symptom",
+              "ipa": "/ˈsɪmptəm/",
+              "meaning_vi": "triệu chứng",
+              "example": "What are your symptoms?"
+            },
+            {
+              "word": "prescription",
+              "ipa": "/prɪˈskrɪpʃn/",
+              "meaning_vi": "đơn thuốc",
+              "example": "Here is your prescription."
+            },
+            {
+              "word": "appointment",
+              "ipa": "/əˈpɔɪntmənt/",
+              "meaning_vi": "lịch hẹn",
+              "example": "I have an appointment at ten."
+            },
+            {
+              "word": "headache",
+              "ipa": "/ˈhedeɪk/",
+              "meaning_vi": "đau đầu",
+              "example": "I have a bad headache."
+            }
+          ]
+        },
+        {
+          "id": "v_b1_health_2",
+          "title_vi": "Lối sống",
+          "words": [
+            {
+              "word": "exercise",
+              "ipa": "/ˈeksəsaɪz/",
+              "meaning_vi": "tập thể dục",
+              "example": "I exercise three times a week."
+            },
+            {
+              "word": "diet",
+              "ipa": "/ˈdaɪət/",
+              "meaning_vi": "chế độ ăn",
+              "example": "She has a healthy diet."
+            },
+            {
+              "word": "stress",
+              "ipa": "/stres/",
+              "meaning_vi": "căng thẳng",
+              "example": "Work causes a lot of stress."
+            },
+            {
+              "word": "habit",
+              "ipa": "/ˈhæbɪt/",
+              "meaning_vi": "thói quen",
+              "example": "Reading is a good habit."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v_b2_interview",
+      "level": "B2",
+      "title_vi": "Phỏng vấn xin việc",
+      "lessons": [
+        {
+          "id": "v_b2_interview_1",
+          "title_vi": "Kinh nghiệm",
+          "words": [
+            {
+              "word": "experience",
+              "ipa": "/ɪkˈspɪəriəns/",
+              "meaning_vi": "kinh nghiệm",
+              "example": "I have three years of experience."
+            },
+            {
+              "word": "responsible for",
+              "ipa": "/rɪˈspɒnsəbl fə(r)/",
+              "meaning_vi": "chịu trách nhiệm",
+              "example": "I was responsible for the budget."
+            },
+            {
+              "word": "achieve",
+              "ipa": "/əˈtʃiːv/",
+              "meaning_vi": "đạt được",
+              "example": "We achieved our sales target."
+            },
+            {
+              "word": "promotion",
+              "ipa": "/prəˈməʊʃn/",
+              "meaning_vi": "thăng chức",
+              "example": "She got a promotion last year."
+            }
+          ]
+        },
+        {
+          "id": "v_b2_interview_2",
+          "title_vi": "Điểm mạnh",
+          "words": [
+            {
+              "word": "strength",
+              "ipa": "/streŋθ/",
+              "meaning_vi": "điểm mạnh",
+              "example": "My main strength is teamwork."
+            },
+            {
+              "word": "reliable",
+              "ipa": "/rɪˈlaɪəbl/",
+              "meaning_vi": "đáng tin cậy",
+              "example": "I am reliable and punctual."
+            },
+            {
+              "word": "adapt",
+              "ipa": "/əˈdæpt/",
+              "meaning_vi": "thích nghi",
+              "example": "I adapt quickly to change."
+            },
+            {
+              "word": "initiative",
+              "ipa": "/ɪˈnɪʃətɪv/",
+              "meaning_vi": "sự chủ động",
+              "example": "She often takes the initiative."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v_b2_env",
+      "level": "B2",
+      "title_vi": "Môi trường",
+      "lessons": [
+        {
+          "id": "v_b2_env_1",
+          "title_vi": "Biến đổi khí hậu",
+          "words": [
+            {
+              "word": "emission",
+              "ipa": "/iˈmɪʃn/",
+              "meaning_vi": "khí thải",
+              "example": "Cars produce harmful emissions."
+            },
+            {
+              "word": "drought",
+              "ipa": "/draʊt/",
+              "meaning_vi": "hạn hán",
+              "example": "The drought destroyed the crops."
+            },
+            {
+              "word": "consequence",
+              "ipa": "/ˈkɒnsɪkwəns/",
+              "meaning_vi": "hậu quả",
+              "example": "It has serious consequences."
+            },
+            {
+              "word": "sustainable",
+              "ipa": "/səˈsteɪnəbl/",
+              "meaning_vi": "bền vững",
+              "example": "We need sustainable energy."
+            }
+          ]
+        },
+        {
+          "id": "v_b2_env_2",
+          "title_vi": "Giải pháp",
+          "words": [
+            {
+              "word": "renewable",
+              "ipa": "/rɪˈnjuːəbl/",
+              "meaning_vi": "tái tạo",
+              "example": "Solar power is renewable."
+            },
+            {
+              "word": "reduce",
+              "ipa": "/rɪˈdjuːs/",
+              "meaning_vi": "giảm",
+              "example": "We should reduce plastic waste."
+            },
+            {
+              "word": "recycle",
+              "ipa": "/ˌriːˈsaɪkl/",
+              "meaning_vi": "tái chế",
+              "example": "Please recycle these bottles."
+            },
+            {
+              "word": "awareness",
+              "ipa": "/əˈweənəs/",
+              "meaning_vi": "nhận thức",
+              "example": "We must raise public awareness."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "grammar_levels": [
+    {
+      "level": "A1",
+      "name_vi": "Cơ bản",
+      "topics": [
+        {
+          "id": "g_a1_be",
+          "title_vi": "Động từ to be",
+          "error_type": null,
+          "summary_vi": "am dùng với I, is với he/she/it và danh từ số ít, are với you/we/they và danh từ số nhiều.",
+          "examples": [
+            {
+              "en": "I am a student.",
+              "vi": "Tôi là sinh viên."
+            },
+            {
+              "en": "They are at home.",
+              "vi": "Họ đang ở nhà."
+            }
+          ]
+        },
+        {
+          "id": "g_a1_present",
+          "title_vi": "Thì hiện tại đơn",
+          "error_type": "tense",
+          "summary_vi": "Diễn tả thói quen, sự thật. Ngôi thứ ba số ít thêm -s/-es vào động từ.",
+          "examples": [
+            {
+              "en": "She works in a bank.",
+              "vi": "Cô ấy làm ở ngân hàng."
+            },
+            {
+              "en": "I drink coffee every morning.",
+              "vi": "Sáng nào tôi cũng uống cà phê."
+            }
+          ]
+        },
+        {
+          "id": "g_a1_article",
+          "title_vi": "Mạo từ a/an/the",
+          "error_type": "article",
+          "summary_vi": "a/an đứng trước danh từ đếm được số ít khi nhắc lần đầu; the dùng khi người nghe đã biết vật được nói tới.",
+          "examples": [
+            {
+              "en": "I have a reservation.",
+              "vi": "Tôi có đặt chỗ trước."
+            },
+            {
+              "en": "The menu is on the table.",
+              "vi": "Thực đơn ở trên bàn."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "A2",
+      "name_vi": "Sơ cấp",
+      "topics": [
+        {
+          "id": "g_a2_past",
+          "title_vi": "Thì quá khứ đơn",
+          "error_type": "tense",
+          "summary_vi": "Diễn tả việc đã xong trong quá khứ. Động từ có quy tắc thêm -ed, bất quy tắc học thuộc (go → went).",
+          "examples": [
+            {
+              "en": "I visited Hue last year.",
+              "vi": "Năm ngoái tôi đã đến Huế."
+            },
+            {
+              "en": "We went to the beach.",
+              "vi": "Chúng tôi đã đi biển."
+            }
+          ]
+        },
+        {
+          "id": "g_a2_prep_time",
+          "title_vi": "Giới từ chỉ thời gian in/on/at",
+          "error_type": "preposition",
+          "summary_vi": "at + giờ, on + ngày/thứ, in + tháng/năm/buổi.",
+          "examples": [
+            {
+              "en": "The meeting is at 9 a.m.",
+              "vi": "Cuộc họp lúc 9 giờ sáng."
+            },
+            {
+              "en": "I was born in 2004.",
+              "vi": "Tôi sinh năm 2004."
+            }
+          ]
+        },
+        {
+          "id": "g_a2_countable",
+          "title_vi": "Danh từ đếm được và không đếm được",
+          "error_type": "plural",
+          "summary_vi": "Danh từ đếm được có số nhiều (two tickets); không đếm được thì không thêm -s (some water, much information).",
+          "examples": [
+            {
+              "en": "I need two tickets.",
+              "vi": "Tôi cần hai vé."
+            },
+            {
+              "en": "Can I have some information?",
+              "vi": "Cho tôi xin ít thông tin."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "B1",
+      "name_vi": "Tiền trung cấp",
+      "topics": [
+        {
+          "id": "g_b1_present_perfect",
+          "title_vi": "Thì hiện tại hoàn thành",
+          "error_type": "tense",
+          "summary_vi": "have/has + V3: việc đã xảy ra mà kết quả còn liên quan tới hiện tại, hoặc kéo dài tới nay (for, since).",
+          "examples": [
+            {
+              "en": "I have worked here for two years.",
+              "vi": "Tôi đã làm ở đây hai năm."
+            },
+            {
+              "en": "She has just arrived.",
+              "vi": "Cô ấy vừa mới đến."
+            }
+          ]
+        },
+        {
+          "id": "g_b1_cond1",
+          "title_vi": "Câu điều kiện loại 1",
+          "error_type": null,
+          "summary_vi": "If + hiện tại đơn, will + V: điều có thể xảy ra ở tương lai.",
+          "examples": [
+            {
+              "en": "If it rains, we will stay home.",
+              "vi": "Nếu trời mưa, chúng ta sẽ ở nhà."
+            },
+            {
+              "en": "If you study, you will pass.",
+              "vi": "Nếu bạn học, bạn sẽ đỗ."
+            }
+          ]
+        },
+        {
+          "id": "g_b1_sva",
+          "title_vi": "Hòa hợp chủ ngữ – động từ",
+          "error_type": "sva",
+          "summary_vi": "Động từ chia theo chủ ngữ thật: The list of names is long; Everyone has a ticket.",
+          "examples": [
+            {
+              "en": "Everyone has a ticket.",
+              "vi": "Ai cũng có vé."
+            },
+            {
+              "en": "The price of the rooms is high.",
+              "vi": "Giá các phòng cao."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "B2",
+      "name_vi": "Trung cấp",
+      "topics": [
+        {
+          "id": "g_b2_passive",
+          "title_vi": "Câu bị động",
+          "error_type": null,
+          "summary_vi": "be + V3: nhấn mạnh hành động hoặc đối tượng chịu tác động thay vì người làm.",
+          "examples": [
+            {
+              "en": "The report was written by Nam.",
+              "vi": "Bản báo cáo do Nam viết."
+            },
+            {
+              "en": "English is spoken worldwide.",
+              "vi": "Tiếng Anh được nói khắp thế giới."
+            }
+          ]
+        },
+        {
+          "id": "g_b2_relative",
+          "title_vi": "Mệnh đề quan hệ",
+          "error_type": null,
+          "summary_vi": "who (người), which (vật), that (cả hai, trong mệnh đề xác định), whose (sở hữu).",
+          "examples": [
+            {
+              "en": "The man who called you is my boss.",
+              "vi": "Người gọi cho bạn là sếp tôi."
+            },
+            {
+              "en": "This is the hotel which we booked.",
+              "vi": "Đây là khách sạn chúng tôi đã đặt."
+            }
+          ]
+        },
+        {
+          "id": "g_b2_cond23",
+          "title_vi": "Câu điều kiện loại 2 và 3",
+          "error_type": null,
+          "summary_vi": "Loại 2: If + quá khứ đơn, would + V (không có thật ở hiện tại). Loại 3: If + had V3, would have V3 (không có thật ở quá khứ).",
+          "examples": [
+            {
+              "en": "If I had more time, I would travel.",
+              "vi": "Nếu có thêm thời gian, tôi sẽ đi du lịch."
+            },
+            {
+              "en": "If I had known, I would have come.",
+              "vi": "Nếu tôi biết thì tôi đã đến."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "C1",
+      "name_vi": "Cao cấp",
+      "topics": [
+        {
+          "id": "g_c1_inversion",
+          "title_vi": "Đảo ngữ",
+          "error_type": "word_order",
+          "summary_vi": "Đưa trạng từ phủ định lên đầu câu rồi đảo trợ động từ để nhấn mạnh: Never have I…, Not only… but also…",
+          "examples": [
+            {
+              "en": "Never have I seen such a view.",
+              "vi": "Chưa bao giờ tôi thấy cảnh đẹp như vậy."
+            },
+            {
+              "en": "Not only is he smart, but he is also kind.",
+              "vi": "Anh ấy không chỉ thông minh mà còn tốt bụng."
+            }
+          ]
+        },
+        {
+          "id": "g_c1_nominal",
+          "title_vi": "Danh từ hóa",
+          "error_type": "word_form",
+          "summary_vi": "Đổi động từ/tính từ thành danh từ để câu trang trọng hơn: decide → decision, important → importance.",
+          "examples": [
+            {
+              "en": "The decision was made quickly.",
+              "vi": "Quyết định được đưa ra nhanh chóng."
+            },
+            {
+              "en": "Its importance is clear.",
+              "vi": "Tầm quan trọng của nó là rõ ràng."
+            }
+          ]
+        },
+        {
+          "id": "g_c1_subjunctive",
+          "title_vi": "Thể giả định",
+          "error_type": null,
+          "summary_vi": "Sau suggest, recommend, insist, it is essential that… dùng động từ nguyên mẫu không chia.",
+          "examples": [
+            {
+              "en": "I suggest that he take a break.",
+              "vi": "Tôi đề nghị anh ấy nghỉ một chút."
+            },
+            {
+              "en": "It is essential that she be on time.",
+              "vi": "Điều cốt yếu là cô ấy phải đúng giờ."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "C2",
+      "name_vi": "Thành thạo",
+      "topics": [
+        {
+          "id": "g_c2_cleft",
+          "title_vi": "Câu chẻ",
+          "error_type": null,
+          "summary_vi": "It is/was … that … hoặc What … is … để nhấn mạnh một thành phần trong câu.",
+          "examples": [
+            {
+              "en": "It was Lan who solved the problem.",
+              "vi": "Chính Lan là người giải quyết vấn đề."
+            },
+            {
+              "en": "What I need is more time.",
+              "vi": "Thứ tôi cần là thêm thời gian."
+            }
+          ]
+        },
+        {
+          "id": "g_c2_ellipsis",
+          "title_vi": "Lược bỏ và thay thế",
+          "error_type": null,
+          "summary_vi": "Bỏ phần lặp lại hoặc thay bằng so, do, one để câu tự nhiên: I hope so; She can swim and so can I.",
+          "examples": [
+            {
+              "en": "She can swim, and so can I.",
+              "vi": "Cô ấy biết bơi, tôi cũng vậy."
+            },
+            {
+              "en": "I think so.",
+              "vi": "Tôi nghĩ vậy."
+            }
+          ]
+        },
+        {
+          "id": "g_c2_collocation",
+          "title_vi": "Kết hợp từ cố định",
+          "error_type": null,
+          "summary_vi": "Các cụm từ đi cùng nhau theo thói quen của người bản ngữ: make a decision, heavy rain, take responsibility.",
+          "examples": [
+            {
+              "en": "We need to make a decision.",
+              "vi": "Chúng ta cần đưa ra quyết định."
+            },
+            {
+              "en": "He took full responsibility.",
+              "vi": "Anh ấy nhận toàn bộ trách nhiệm."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "ipa_groups": [
+    {
+      "name_vi": "Nguyên âm đơn",
+      "sounds": [
+        {
+          "symbol": "iː",
+          "word": "see",
+          "word_ipa": "/siː/"
+        },
+        {
+          "symbol": "ɪ",
+          "word": "sit",
+          "word_ipa": "/sɪt/"
+        },
+        {
+          "symbol": "e",
+          "word": "bed",
+          "word_ipa": "/bed/"
+        },
+        {
+          "symbol": "æ",
+          "word": "cat",
+          "word_ipa": "/kæt/"
+        },
+        {
+          "symbol": "ɑː",
+          "word": "car",
+          "word_ipa": "/kɑː(r)/"
+        },
+        {
+          "symbol": "ɒ",
+          "word": "hot",
+          "word_ipa": "/hɒt/"
+        },
+        {
+          "symbol": "ɔː",
+          "word": "door",
+          "word_ipa": "/dɔː(r)/"
+        },
+        {
+          "symbol": "ʊ",
+          "word": "book",
+          "word_ipa": "/bʊk/"
+        },
+        {
+          "symbol": "uː",
+          "word": "food",
+          "word_ipa": "/fuːd/"
+        },
+        {
+          "symbol": "ʌ",
+          "word": "cup",
+          "word_ipa": "/kʌp/"
+        },
+        {
+          "symbol": "ɜː",
+          "word": "bird",
+          "word_ipa": "/bɜːd/"
+        },
+        {
+          "symbol": "ə",
+          "word": "about",
+          "word_ipa": "/əˈbaʊt/"
+        }
+      ]
+    },
+    {
+      "name_vi": "Nguyên âm đôi",
+      "sounds": [
+        {
+          "symbol": "eɪ",
+          "word": "day",
+          "word_ipa": "/deɪ/"
+        },
+        {
+          "symbol": "aɪ",
+          "word": "my",
+          "word_ipa": "/maɪ/"
+        },
+        {
+          "symbol": "ɔɪ",
+          "word": "boy",
+          "word_ipa": "/bɔɪ/"
+        },
+        {
+          "symbol": "aʊ",
+          "word": "now",
+          "word_ipa": "/naʊ/"
+        },
+        {
+          "symbol": "əʊ",
+          "word": "go",
+          "word_ipa": "/ɡəʊ/"
+        },
+        {
+          "symbol": "ɪə",
+          "word": "near",
+          "word_ipa": "/nɪə(r)/"
+        },
+        {
+          "symbol": "eə",
+          "word": "hair",
+          "word_ipa": "/heə(r)/"
+        },
+        {
+          "symbol": "ʊə",
+          "word": "pure",
+          "word_ipa": "/pjʊə(r)/"
+        }
+      ]
+    },
+    {
+      "name_vi": "Phụ âm",
+      "sounds": [
+        {
+          "symbol": "p",
+          "word": "pen",
+          "word_ipa": "/pen/"
+        },
+        {
+          "symbol": "b",
+          "word": "bad",
+          "word_ipa": "/bæd/"
+        },
+        {
+          "symbol": "t",
+          "word": "tea",
+          "word_ipa": "/tiː/"
+        },
+        {
+          "symbol": "d",
+          "word": "dog",
+          "word_ipa": "/dɒɡ/"
+        },
+        {
+          "symbol": "k",
+          "word": "cat",
+          "word_ipa": "/kæt/"
+        },
+        {
+          "symbol": "ɡ",
+          "word": "get",
+          "word_ipa": "/ɡet/"
+        },
+        {
+          "symbol": "f",
+          "word": "fish",
+          "word_ipa": "/fɪʃ/"
+        },
+        {
+          "symbol": "v",
+          "word": "van",
+          "word_ipa": "/væn/"
+        },
+        {
+          "symbol": "θ",
+          "word": "think",
+          "word_ipa": "/θɪŋk/"
+        },
+        {
+          "symbol": "ð",
+          "word": "this",
+          "word_ipa": "/ðɪs/"
+        },
+        {
+          "symbol": "s",
+          "word": "see",
+          "word_ipa": "/siː/"
+        },
+        {
+          "symbol": "z",
+          "word": "zoo",
+          "word_ipa": "/zuː/"
+        },
+        {
+          "symbol": "ʃ",
+          "word": "she",
+          "word_ipa": "/ʃiː/"
+        },
+        {
+          "symbol": "ʒ",
+          "word": "vision",
+          "word_ipa": "/ˈvɪʒn/"
+        },
+        {
+          "symbol": "h",
+          "word": "hat",
+          "word_ipa": "/hæt/"
+        },
+        {
+          "symbol": "tʃ",
+          "word": "chair",
+          "word_ipa": "/tʃeə(r)/"
+        },
+        {
+          "symbol": "dʒ",
+          "word": "job",
+          "word_ipa": "/dʒɒb/"
+        },
+        {
+          "symbol": "m",
+          "word": "man",
+          "word_ipa": "/mæn/"
+        },
+        {
+          "symbol": "n",
+          "word": "no",
+          "word_ipa": "/nəʊ/"
+        },
+        {
+          "symbol": "ŋ",
+          "word": "sing",
+          "word_ipa": "/sɪŋ/"
+        },
+        {
+          "symbol": "l",
+          "word": "leg",
+          "word_ipa": "/leɡ/"
+        },
+        {
+          "symbol": "r",
+          "word": "red",
+          "word_ipa": "/red/"
+        },
+        {
+          "symbol": "j",
+          "word": "yes",
+          "word_ipa": "/jes/"
+        },
+        {
+          "symbol": "w",
+          "word": "wet",
+          "word_ipa": "/wet/"
+        }
+      ]
+    }
+  ]
+}

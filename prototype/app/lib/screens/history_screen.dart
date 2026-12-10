@@ -6,8 +6,11 @@ import '../models/labels.dart';
 import '../models/scenario.dart';
 import '../models/user_profile.dart';
 import 'common_widgets.dart';
+import 'learning_path_screen.dart';
+import 'lesson_screens.dart';
 
-/// Lịch sử luyện tập (ACC-01) và trạng thái chưa có phiên (ACC-01a). UR-19.
+/// Lịch sử (ACC-01): tab Phiên hội thoại (UR-19, trống = ACC-01a) và tab
+/// Bài ôn tập (thẻ đang học dở, đã học).
 class HistoryScreen extends StatelessWidget {
   final MockRepository repository;
   final VoidCallback onStartPractice;
@@ -26,110 +29,242 @@ class HistoryScreen extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return SafeArea(
-      child: FutureBuilder<(UserProfile, List<Scenario>)>(
-        future: _load(),
-        builder: (context, snapshot) {
-          final title = Padding(
-            padding: const EdgeInsets.only(bottom: 4),
-            child: Text(
-              'Lịch sử luyện tập',
-              style: textTheme.headlineMedium?.copyWith(fontSize: 24),
+      child: DefaultTabController(
+        length: 2,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+              child: Text(
+                'Lịch sử',
+                style: textTheme.headlineMedium?.copyWith(fontSize: 24),
+              ),
             ),
-          );
-          if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final (profile, scenarios) = snapshot.data!;
-          final titles = {for (final s in scenarios) s.id: s.titleVi};
-
-          if (repository.isNewUser || profile.history.isEmpty) {
-            return ListView(
-              padding: const EdgeInsets.all(20),
-              children: [
-                title,
-                const SizedBox(height: 40),
-                EmptyState(
-                  title: 'Bạn chưa luyện phiên nào',
-                  message: 'Các phiên đã luyện và xu hướng lỗi sẽ hiện ở đây.',
-                  actionLabel: 'Chọn tình huống',
-                  onAction: onStartPractice,
-                ),
+            const TabBar(
+              tabs: [
+                Tab(text: 'Phiên hội thoại'),
+                Tab(text: 'Bài ôn tập'),
               ],
-            );
-          }
+            ),
+            Expanded(
+              child: TabBarView(
+                children: [
+                  _sessionsTab(textTheme),
+                  _ReviewHistory(repository: repository),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
+  Widget _sessionsTab(TextTheme textTheme) {
+    return FutureBuilder<(UserProfile, List<Scenario>)>(
+      future: _load(),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final (profile, scenarios) = snapshot.data!;
+        final titles = {for (final s in scenarios) s.id: s.titleVi};
+
+        if (repository.isNewUser || profile.history.isEmpty) {
           return ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              title,
-              const SectionTitle('Xu hướng lỗi · 4 tuần gần đây'),
-              for (final t in profile.errorTrend)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  dense: true,
-                  title: Text(Labels.errorType(t.type)),
-                  subtitle: Text('${t.from} → ${t.to}'),
-                  trailing: Text(
-                    t.to < t.from
-                        ? 'giảm ${t.from - t.to}'
-                        : t.to > t.from
-                        ? 'tăng ${t.to - t.from}'
-                        : 'giữ nguyên',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: t.to < t.from
-                          ? AppColors.primaryGreen
-                          : t.to > t.from
-                          ? AppColors.errorRed
-                          : AppColors.textMuted,
-                    ),
-                  ),
-                ),
-              const SectionTitle('Các phiên đã luyện'),
-              for (final h in profile.history)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: CardBox(
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                titles[h.scenarioId] ?? h.scenarioId,
-                                style: textTheme.titleMedium,
-                              ),
-                              Text(
-                                '${Labels.date(h.date)} · ${Labels.mode(h.mode)}',
-                                style: textTheme.bodyMedium?.copyWith(
-                                  fontSize: 13,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Column(
-                          children: [
-                            Text(
-                              '${h.avgScore}',
-                              style: const TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.primaryGreen,
-                              ),
-                            ),
-                            const Text('điểm', style: TextStyle(fontSize: 12)),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+              const SizedBox(height: 40),
+              EmptyState(
+                title: 'Bạn chưa luyện phiên nào',
+                message: 'Các phiên đã luyện và xu hướng lỗi sẽ hiện ở đây.',
+                actionLabel: 'Chọn tình huống',
+                onAction: onStartPractice,
+              ),
             ],
           );
-        },
-      ),
+        }
+
+        return ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            const SectionTitle('Xu hướng lỗi · 4 tuần gần đây'),
+            for (final t in profile.errorTrend)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                title: Text(Labels.errorType(t.type)),
+                subtitle: Text('${t.from} → ${t.to}'),
+                trailing: Text(
+                  t.to < t.from
+                      ? 'giảm ${t.from - t.to}'
+                      : t.to > t.from
+                      ? 'tăng ${t.to - t.from}'
+                      : 'giữ nguyên',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: t.to < t.from
+                        ? AppColors.primaryGreen
+                        : t.to > t.from
+                        ? AppColors.errorRed
+                        : AppColors.textMuted,
+                  ),
+                ),
+              ),
+            const SectionTitle('Các phiên đã luyện'),
+            for (final h in profile.history)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: CardBox(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              titles[h.scenarioId] ?? h.scenarioId,
+                              style: textTheme.titleMedium,
+                            ),
+                            Text(
+                              '${Labels.date(h.date)} · ${Labels.mode(h.mode)}',
+                              style: textTheme.bodyMedium?.copyWith(
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Column(
+                        children: [
+                          Text(
+                            '${h.avgScore}',
+                            style: const TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.primaryGreen,
+                            ),
+                          ),
+                          const Text('điểm', style: TextStyle(fontSize: 12)),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Tab "Bài ôn tập": thẻ từ vựng / chủ điểm ngữ pháp đã mở, chia đang học dở
+/// và đã học. Bấm để học tiếp.
+class _ReviewHistory extends StatefulWidget {
+  final MockRepository repository;
+  const _ReviewHistory({required this.repository});
+
+  @override
+  State<_ReviewHistory> createState() => _ReviewHistoryState();
+}
+
+class _ReviewItem {
+  final String title;
+  final String subtitle;
+  final int done;
+  final int total;
+  final Widget screen;
+  const _ReviewItem(
+    this.title,
+    this.subtitle,
+    this.done,
+    this.total,
+    this.screen,
+  );
+}
+
+class _ReviewHistoryState extends State<_ReviewHistory> {
+  late Future<List<_ReviewItem>> _future = _load();
+
+  Future<List<_ReviewItem>> _load() async {
+    final repo = widget.repository;
+    final path = await repo.getLearningPath();
+    final progress = await repo.getLearningProgress();
+    return [
+      for (final d in path.vocabDecks)
+        if (progress[d.id] != null)
+          _ReviewItem(
+            d.titleVi,
+            'Từ vựng · ${d.level}',
+            progress[d.id]!,
+            d.lessons.length,
+            DeckScreen(repository: repo, deck: d),
+          ),
+      for (final l in path.grammarLevels)
+        for (final t in l.topics)
+          if (progress[t.id] != null)
+            _ReviewItem(
+              t.titleVi,
+              'Ngữ pháp · ${l.level}',
+              progress[t.id]!,
+              1,
+              GrammarTopicScreen(repository: repo, topic: t, level: l),
+            ),
+    ];
+  }
+
+  Future<void> _open(Widget screen) async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
+    if (mounted) {
+      setState(() {
+        _future = _load();
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<List<_ReviewItem>>(
+      future: _future,
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final items = snapshot.data!;
+        if (items.isEmpty) {
+          return const Padding(
+            padding: EdgeInsets.only(top: 40),
+            child: EmptyState(
+              title: 'Chưa có bài ôn tập',
+              message: 'Mở tab Lộ trình để bắt đầu học từ vựng, ngữ pháp.',
+            ),
+          );
+        }
+        final learning = items.where((i) => i.done < i.total).toList();
+        final finished = items.where((i) => i.done >= i.total).toList();
+        Widget card(_ReviewItem i) => ProgressCard(
+          title: i.title,
+          subtitle: i.subtitle,
+          done: i.done,
+          total: i.total,
+          onTap: () => _open(i.screen),
+        );
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          children: [
+            if (learning.isNotEmpty) ...[
+              SectionTitle('Đang học dở (${learning.length})'),
+              ...learning.map(card),
+            ],
+            if (finished.isNotEmpty) ...[
+              SectionTitle('Đã học (${finished.length})'),
+              ...finished.map(card),
+            ],
+          ],
+        );
+      },
     );
   }
 }

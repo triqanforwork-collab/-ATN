@@ -120,7 +120,15 @@ class UserProfile {
   final List<Recommendation> recommendations;
   final List<SessionHistoryItem> history;
 
+  /// Các ngày đã học, dạng `yyyy-mm-dd` (tính chuỗi ngày học).
+  final List<String> practiceDates;
+
+  /// Mã thẻ từ vựng / chủ điểm ngữ pháp → số bài đã xong. Có mặt = đã mở học.
+  final Map<String, int> learningProgress;
+
   const UserProfile({
+    required this.practiceDates,
+    required this.learningProgress,
     required this.email,
     required this.consentDate,
     required this.survey,
@@ -132,6 +140,10 @@ class UserProfile {
 
   factory UserProfile.fromJson(Map<String, dynamic> json) {
     return UserProfile(
+      practiceDates: List<String>.from(json['practice_dates'] as List),
+      learningProgress: Map<String, int>.from(
+        json['learning_progress'] as Map,
+      ),
       email: json['email'] as String,
       consentDate: json['consent_date'] as String,
       errorTrend: (json['error_trend'] as List)

@@ -26,6 +26,16 @@ abstract final class Labels {
     'off_topic': 'Lạc đề',
   };
 
+  /// Tên cấp độ CEFR dùng ở màn Lộ trình ôn tập.
+  static const levels = {
+    'A1': 'Cơ bản',
+    'A2': 'Sơ cấp',
+    'B1': 'Tiền trung cấp',
+    'B2': 'Trung cấp',
+    'C1': 'Cao cấp',
+    'C2': 'Thành thạo',
+  };
+
   static String errorType(String code) => errorTypes[code] ?? code;
   static String goal(String code) => goals[code] ?? code;
 

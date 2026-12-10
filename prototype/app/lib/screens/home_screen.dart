@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/theme/app_colors.dart';
 import '../data/mock_repository.dart';
 import '../models/labels.dart';
+import '../models/learning.dart';
 import '../models/scenario.dart';
 import '../models/user_profile.dart';
 import 'common_widgets.dart';
@@ -30,7 +31,8 @@ class _HomeData {
   final List<Scenario> scenarios;
   final UserProfile profile;
   final SurveyResult survey;
-  const _HomeData(this.scenarios, this.profile, this.survey);
+  final int streak;
+  const _HomeData(this.scenarios, this.profile, this.survey, this.streak);
 }
 
 class _HomeScreenState extends State<HomeScreen> {
@@ -49,6 +51,7 @@ class _HomeScreenState extends State<HomeScreen> {
       await _repo.getScenarios(),
       await _repo.getUserProfile(),
       await _repo.getSurvey(),
+      currentStreak(await _repo.getPracticeDates(), DateTime.now()),
     );
     if (_repo.levelUpPending) {
       _repo.levelUpPending = false;
@@ -160,16 +163,18 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             ),
-            CircleAvatar(
-              radius: 22,
-              backgroundColor: AppColors.lightMint,
-              child: Text(
-                name.characters.first,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.primaryGreen,
-                ),
+            // Bộ đếm chuỗi ngày học; bấm để xem lịch 7 ngày.
+            ActionChip(
+              avatar: const Icon(
+                Icons.local_fire_department,
+                color: Colors.deepOrange,
               ),
+              label: Text(
+                '${data.streak}',
+                style: const TextStyle(fontWeight: FontWeight.w800),
+              ),
+              tooltip: 'Chuỗi ngày học',
+              onPressed: () => showStreakSheet(context, _repo),
             ),
           ],
         ),
@@ -368,4 +373,84 @@ class _HomeSkeleton extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Bottom sheet chuỗi ngày học: chuỗi hiện tại, dài nhất, lịch 7 ngày.
+Future<void> showStreakSheet(BuildContext context, MockRepository repo) async {
+  final days = await repo.getPracticeDates();
+  if (!context.mounted) return;
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  const weekday = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+  final streak = currentStreak(days, today);
+
+  await showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    builder: (context) => Padding(
+      padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.local_fire_department,
+            size: 48,
+            color: Colors.deepOrange,
+          ),
+          Text(
+            '$streak ngày liên tiếp',
+            style: Theme.of(context).textTheme.headlineMedium,
+          ),
+          Text('Chuỗi dài nhất: ${bestStreak(days)} ngày'),
+          const SizedBox(height: 20),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              for (var i = 6; i >= 0; i--)
+                Builder(
+                  builder: (_) {
+                    final d = today.subtract(Duration(days: i));
+                    final done = days.contains(d);
+                    return Column(
+                      children: [
+                        Text(
+                          weekday[d.weekday - 1],
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                        const SizedBox(height: 6),
+                        CircleAvatar(
+                          radius: 16,
+                          backgroundColor: done
+                              ? AppColors.primaryGreen
+                              : AppColors.lightMint,
+                          child: Text(
+                            '${d.day}',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: done
+                                  ? AppColors.white
+                                  : AppColors.textMuted,
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'Mỗi ngày hoàn thành ít nhất một phiên luyện nói hoặc một bài ôn '
+            'tập để giữ chuỗi.',
+            textAlign: TextAlign.center,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(fontSize: 13),
+          ),
+        ],
+      ),
+    ),
+  );
 }

@@ -40,6 +40,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
       // Phiên đã lưu: không còn là người mới; demo HOME-02 từ phiên thứ 2.
       repo.levelUpPending = !repo.isNewUser;
       repo.isNewUser = false;
+      repo.markPracticedToday();
     }
     Navigator.of(context).pop(goHome);
   }
