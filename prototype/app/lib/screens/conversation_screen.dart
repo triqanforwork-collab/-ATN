@@ -226,7 +226,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(s.titleVi, style: const TextStyle(fontSize: 17)),
+        title: Text(s.titleVi, style: Theme.of(context).textTheme.titleMedium),
         actions: [
           TextButton(onPressed: _onEndPressed, child: const Text('Kết thúc')),
           PopupMenuButton<_Issue>(
@@ -244,29 +244,60 @@ class _ConversationScreenState extends State<ConversationScreen> {
             ],
           ),
         ],
+        // Mốc tiếp theo trong một viên mint ngay dưới tiêu đề.
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(34),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          preferredSize: const Size.fromHeight(70),
+          child: Container(
+            margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+            padding: const EdgeInsets.fromLTRB(12, 8, 14, 10),
+            decoration: BoxDecoration(
+              color: AppColors.lightMint,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Row(
               children: [
-                Text(
-                  'Mốc $_completedCount/$total · '
-                  '${next ?? 'Đã hoàn thành'}',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: AppColors.textMuted,
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: AppColors.white,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.flag_outlined,
+                    size: 20,
+                    color: AppColors.primaryGreen,
                   ),
                 ),
-                const SizedBox(height: 4),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: LinearProgressIndicator(
-                    value: _completedCount / total,
-                    minHeight: 5,
-                    backgroundColor: AppColors.lightMint,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        next ?? 'Đã hoàn thành các mốc',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(
+                          context,
+                        ).textTheme.titleMedium?.copyWith(fontSize: 14),
+                      ),
+                      const SizedBox(height: 6),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: LinearProgressIndicator(
+                          value: _completedCount / total,
+                          minHeight: 5,
+                          backgroundColor: AppColors.white,
+                        ),
+                      ),
+                    ],
                   ),
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  '$_completedCount/$total',
+                  style: Theme.of(context).textTheme.labelMedium,
                 ),
               ],
             ),
@@ -318,7 +349,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                       'Bấm vào câu để xem góp ý.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: 13,
                         color: AppColors.textMuted,
                       ),
                     ),
@@ -361,7 +392,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.errorRed),
       ),
       child: Column(
@@ -407,10 +438,10 @@ class _ConversationScreenState extends State<ConversationScreen> {
     final total = widget.scenario.milestones.length;
     return Container(
       margin: const EdgeInsets.only(top: 12),
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.lightMint,
-        borderRadius: BorderRadius.circular(14),
+        color: AppColors.heroMint,
+        borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
         children: [
@@ -422,7 +453,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
           const Text(
             'Kết thúc để xem tổng kết, hoặc nói tiếp nếu muốn luyện thêm.',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, color: AppColors.textMuted),
+            style: TextStyle(fontSize: 13, color: AppColors.darkGreen),
           ),
           const SizedBox(height: 10),
           FilledButton(
@@ -448,10 +479,25 @@ class _ConversationScreenState extends State<ConversationScreen> {
         ? 'Chưa nói được khi mất mạng'
         : (_recording ? 'Đang nghe… thả ra để gửi' : 'Giữ để nói');
 
+    // Khu micro là một khối trắng nổi, cùng kiểu thanh điều hướng.
     return SafeArea(
       top: false,
-      child: Padding(
-        padding: const EdgeInsets.only(top: 8, bottom: 12),
+      minimum: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.only(top: 12, bottom: 10),
+        decoration: BoxDecoration(
+          color: AppColors.white,
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: AppColors.border),
+          boxShadow: const [
+            BoxShadow(
+              color: AppColors.cardShadow,
+              blurRadius: 16,
+              offset: Offset(0, 4),
+            ),
+          ],
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -510,12 +556,28 @@ class _ModeNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Text(
-        text,
-        textAlign: TextAlign.center,
-        style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColors.lightMint,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.visibility_off_outlined,
+            size: 18,
+            color: AppColors.primaryGreen,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              style: const TextStyle(fontSize: 13, color: AppColors.darkGreen),
+            ),
+          ),
+        ],
       ),
     );
   }

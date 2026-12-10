@@ -41,122 +41,178 @@ class _FeedbackBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = turn.analysis;
-    final textTheme = Theme.of(context).textTheme;
+    final t = Theme.of(context).textTheme;
     final errors = a.grammar.errors;
-    final small = textTheme.bodyMedium?.copyWith(fontSize: 13);
+    final relevant = a.relevance.label == 'relevant';
 
     return ListView(
       controller: controller,
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
       children: [
-        Text(
-          'Góp ý câu của bạn',
-          style: textTheme.titleMedium?.copyWith(fontSize: 18),
-        ),
+        Text('Góp ý câu của bạn', style: t.titleLarge),
         const SizedBox(height: 6),
         Text(
           '"${turn.userText}"',
-          style: textTheme.bodyMedium?.copyWith(fontStyle: FontStyle.italic),
+          style: t.bodyMedium?.copyWith(fontStyle: FontStyle.italic),
         ),
         const SizedBox(height: 14),
-        CardBox(
-          color: AppColors.lightMint,
-          child: Column(
+        // Luật góp ý: luôn nêu một điểm làm tốt trước.
+        Container(
+          margin: const EdgeInsets.only(bottom: 20),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.heroMint,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Điểm làm tốt',
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.primaryGreen,
-                ),
+              const Icon(
+                Icons.thumb_up_alt_outlined,
+                color: AppColors.darkGreen,
               ),
-              const SizedBox(height: 4),
-              Text(a.positiveNoteVi, style: small),
-            ],
-          ),
-        ),
-        SectionTitle(
-          errors.isEmpty ? 'Ngữ pháp' : 'Ngữ pháp (${errors.length} lỗi)',
-        ),
-        if (errors.isEmpty)
-          Text('Không có lỗi ngữ pháp.', style: small)
-        else
-          // Luật góp ý: tối đa 3 lỗi mỗi lượt.
-          for (final e in errors.take(3))
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: CardBox(
+              const SizedBox(width: 12),
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Wrap(
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 6,
-                      children: [
-                        Text(
-                          e.span,
-                          style: const TextStyle(
-                            color: AppColors.errorRed,
-                            decoration: TextDecoration.lineThrough,
-                          ),
-                        ),
-                        const Text('→'),
-                        Text(
-                          e.correction,
-                          style: const TextStyle(
-                            color: AppColors.primaryGreen,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
+                    Text('Điểm làm tốt', style: t.titleMedium),
+                    const SizedBox(height: 2),
                     Text(
-                      '${Labels.errorType(e.type)} · ${e.explanationVi}',
-                      style: small,
+                      a.positiveNoteVi,
+                      style: t.bodySmall?.copyWith(color: AppColors.darkGreen),
                     ),
                   ],
                 ),
               ),
-            ),
-        const SectionTitle('Mức độ phù hợp'),
-        Row(
+            ],
+          ),
+        ),
+        SectionGroup(
+          title: errors.isEmpty
+              ? 'Ngữ pháp'
+              : 'Ngữ pháp · ${errors.length} lỗi',
           children: [
-            TagChip(
-              Labels.relevance[a.relevance.label] ?? a.relevance.label,
-              filled: a.relevance.label == 'relevant',
-            ),
-            const SizedBox(width: 10),
-            Expanded(child: Text(a.relevance.explanationVi, style: small)),
+            if (errors.isEmpty)
+              const GroupTile(
+                icon: Icons.check_circle_outline,
+                title: 'Không có lỗi ngữ pháp',
+              )
+            else
+              // Luật góp ý: tối đa 3 lỗi mỗi lượt.
+              for (final e in errors.take(3)) _ErrorTile(e),
           ],
         ),
-        const SectionTitle('Từ vựng mục tiêu'),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
+        SectionGroup(
+          title: 'Mức độ phù hợp',
           children: [
-            for (final v in scenario.targetVocab)
-              TagChip(v, filled: a.vocab.used.contains(v)),
+            GroupTile(
+              icon: relevant ? Icons.check_circle_outline : Icons.help_outline,
+              iconColor: relevant
+                  ? AppColors.primaryGreen
+                  : AppColors.feedbackAmber,
+              title: Labels.relevance[a.relevance.label] ?? a.relevance.label,
+              subtitle: a.relevance.explanationVi,
+            ),
           ],
         ),
-        const SizedBox(height: 6),
-        Text(
-          'Nền đậm = đã dùng · viền = chưa dùng',
-          style: small?.copyWith(fontSize: 12),
+        SectionGroup(
+          title: 'Từ vựng mục tiêu',
+          titleTrailing: Text('Nền đậm = đã dùng', style: t.bodySmall),
+          padding: const EdgeInsets.all(12),
+          children: [
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final v in scenario.targetVocab)
+                  TagChip(v, filled: a.vocab.used.contains(v)),
+              ],
+            ),
+          ],
         ),
-        const SectionTitle('Độ trôi chảy'),
-        Text(
-          '${a.fluency.wordsPerMinute} từ/phút · '
-          '${a.fluency.longPauses == 0 ? 'không ngừng dài' : '${a.fluency.longPauses} lần ngừng dài'}',
-          style: small,
+        SectionGroup(
+          title: 'Độ trôi chảy',
+          children: [
+            GroupTile(
+              icon: Icons.speed,
+              title: '${a.fluency.wordsPerMinute} từ/phút',
+              subtitle: a.fluency.longPauses == 0
+                  ? 'Không ngừng dài'
+                  : '${a.fluency.longPauses} lần ngừng dài',
+            ),
+          ],
         ),
-        const SizedBox(height: 20),
         OutlinedButton(
           onPressed: () => Navigator.pop(context),
           child: const Text('Đóng'),
         ),
       ],
+    );
+  }
+}
+
+/// Một lỗi ngữ pháp: đoạn sai gạch đỏ → sửa xanh, lời giải thích đầy đủ
+/// (không cắt dòng như GroupTile, vì đây là nội dung chính của góp ý).
+class _ErrorTile extends StatelessWidget {
+  final GrammarError e;
+  const _ErrorTile(this.e);
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: AppColors.white,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Icon(
+              Icons.priority_high,
+              color: AppColors.feedbackAmber,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 6,
+                  children: [
+                    Text(
+                      e.span,
+                      style: t.titleMedium?.copyWith(
+                        color: AppColors.errorRed,
+                        decoration: TextDecoration.lineThrough,
+                      ),
+                    ),
+                    Text('→', style: t.titleMedium),
+                    Text(
+                      e.correction,
+                      style: t.titleMedium?.copyWith(
+                        color: AppColors.primaryGreen,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${Labels.errorType(e.type)} · ${e.explanationVi}',
+                  style: t.bodySmall,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -117,16 +117,28 @@ class _SurveyScreenState extends State<SurveyScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Bước ${_step + 1}/5', style: textTheme.bodyMedium),
-                  const SizedBox(height: 6),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: LinearProgressIndicator(
-                      value: (_step + 1) / 5,
-                      minHeight: 6,
-                      backgroundColor: AppColors.lightMint,
-                    ),
+                  // 5 vạch, mỗi bước một vạch: thấy ngay còn bao nhiêu bước.
+                  Row(
+                    children: [
+                      for (var i = 0; i < 5; i++) ...[
+                        if (i > 0) const SizedBox(width: 6),
+                        Expanded(
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: i <= _step
+                                  ? AppColors.primaryGreen
+                                  : AppColors.lightMint,
+                              borderRadius: BorderRadius.circular(3),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
+                  const SizedBox(height: 8),
+                  Text('Bước ${_step + 1}/5', style: textTheme.labelMedium),
                 ],
               ),
             ),
@@ -134,14 +146,15 @@ class _SurveyScreenState extends State<SurveyScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
-                  Text(
-                    title,
-                    style: textTheme.headlineMedium?.copyWith(fontSize: 22),
-                  ),
+                  Text(title, style: textTheme.headlineMedium),
                   const SizedBox(height: 6),
                   Text(hint, style: textTheme.bodyMedium),
                   const SizedBox(height: 18),
-                  body,
+                  // Các lựa chọn gom trong một khối nền mint như các màn khác.
+                  SectionGroup(
+                    padding: const EdgeInsets.fromLTRB(10, 10, 10, 2),
+                    children: [body],
+                  ),
                 ],
               ),
             ),
