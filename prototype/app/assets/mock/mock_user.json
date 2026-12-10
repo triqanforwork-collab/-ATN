@@ -1,16 +1,33 @@
 {
+  "email": "quan.ha@example.com",
+  "consent_date": "2026-12-01",
   "survey": {
     "level": "A2",
     "goal": "travel",
     "field": "Công nghệ thông tin",
     "minutes_per_day": 15,
-    "self_weaknesses": ["tense", "preposition"]
+    "self_weaknesses": [
+      "tense",
+      "preposition"
+    ]
   },
   "error_profile": [
-    { "type": "article", "count": 7 },
-    { "type": "tense", "count": 4 },
-    { "type": "preposition", "count": 3 },
-    { "type": "sva", "count": 1 }
+    {
+      "type": "article",
+      "count": 7
+    },
+    {
+      "type": "tense",
+      "count": 4
+    },
+    {
+      "type": "preposition",
+      "count": 3
+    },
+    {
+      "type": "sva",
+      "count": 1
+    }
   ],
   "recommendations": [
     {
@@ -23,7 +40,34 @@
     }
   ],
   "history": [
-    { "scenario_id": "restaurant_order", "date": "2026-11-25", "mode": "practice", "avg_score": 68 },
-    { "scenario_id": "job_interview", "date": "2026-11-23", "mode": "simulation", "avg_score": 61 }
+    {
+      "scenario_id": "restaurant_order",
+      "date": "2026-11-25",
+      "mode": "practice",
+      "avg_score": 68
+    },
+    {
+      "scenario_id": "job_interview",
+      "date": "2026-11-23",
+      "mode": "simulation",
+      "avg_score": 61
+    }
+  ],
+  "error_trend": [
+    {
+      "type": "article",
+      "from": 7,
+      "to": 4
+    },
+    {
+      "type": "tense",
+      "from": 4,
+      "to": 4
+    },
+    {
+      "type": "preposition",
+      "from": 3,
+      "to": 1
+    }
   ]
 }

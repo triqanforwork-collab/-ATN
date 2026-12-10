@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/mock_repository.dart';
 import '../../../models/auth_session.dart';
-import '../../../screens/home_screen.dart';
+import '../../../screens/main_shell.dart';
 import '../../../screens/survey_screen.dart';
 import '../animations/mascot_animation.dart';
 import '../widgets/auth_scaffold.dart';
@@ -23,11 +23,11 @@ class WelcomeScreen extends StatelessWidget {
   void _continue(BuildContext context) {
     // Chưa làm khảo sát đầu vào thì đi tới khảo sát thay vì trang chủ.
     final Widget next = session.surveyCompleted
-        ? HomeScreen(repository: repository)
+        ? MainShell(repository: repository)
         : SurveyScreen(repository: repository);
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => next),
-    );
+    Navigator.of(
+      context,
+    ).pushReplacement(MaterialPageRoute(builder: (_) => next));
   }
 
   void _logout(BuildContext context) {

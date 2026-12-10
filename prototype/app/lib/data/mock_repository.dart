@@ -24,6 +24,26 @@ class MockRepository {
   void markSurveyCompleted() =>
       _session = _session?.copyWith(surveyCompleted: true);
 
+  // --- Trạng thái giả lập trong bộ nhớ (backend sẽ lưu thật) ---
+
+  /// Kết quả khảo sát vừa làm; null thì dùng khảo sát mẫu trong mock_user.json.
+  SurveyResult? survey;
+
+  /// Vừa xong khảo sát, chưa luyện phiên nào: trang chủ HOME-01a, lịch sử rỗng.
+  bool isNewUser = false;
+
+  /// Đã đồng ý xử lý dữ liệu (PRAC-02) và đã cấp quyền micro (PRAC-03c).
+  bool consentGiven = false;
+  bool micGranted = false;
+
+  /// Bật sau một phiên luyện để demo hộp thoại gợi ý lên trình độ (HOME-02).
+  /// ponytail: luật thật là "điểm cao ổn định 3 phiên", backend sẽ tính.
+  bool levelUpPending = false;
+
+  /// Khảo sát đang dùng: bản vừa làm hoặc bản mẫu.
+  Future<SurveyResult> getSurvey() async =>
+      survey ?? (await getUserProfile()).survey;
+
   List<Scenario>? _scenariosCache;
   MockSession? _sessionCache;
   UserProfile? _userProfileCache;
