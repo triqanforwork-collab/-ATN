@@ -24,7 +24,7 @@ Cột "Agent" là phân công đề xuất; sinh viên chốt trong cột "Agent
 | PB-08 | Tìm hiểu LLM, prompting, structured output | Chờ duyệt | Claude | Đã viết mục 1.1.2 trong `Docs/Bao_cao_DATN.docx` (23 tài liệu tham khảo) |
 | PB-09 | Thử Whisper qua Groq API với 1 file ghi âm | Treo | Codex | Chưa cần làm. Đã có `.gitignore` gốc chặn `.env`. Khi làm: script trong `experiments/`, lấy văn bản + timestamps từng từ |
 | PB-10 | Học FastAPI cơ bản | Đang làm | Sinh viên | Tài liệu đọc: `Docs/Tu_hoc_FastAPI_PB10.docx` (mục 10 có 5 bài tập, gửi Claude chấm) |
-| PB-12 | Yêu cầu chức năng và phi chức năng | Đang làm (Sprint 2) | Claude | Đã có URD v1.1 (UR-01..UR-27, NFR, EXT-01..EXT-07); chờ SRS kỹ thuật |
+| PB-12 | Yêu cầu chức năng và phi chức năng | Đang làm (Sprint 2) | Claude | Đã có URD v1.3 (UR-01..UR-27, NFR, EXT-01..EXT-07); chờ SRS kỹ thuật |
 
 ## Vướng mắc / đề xuất
 
@@ -32,7 +32,7 @@ Cột "Agent" là phân công đề xuất; sinh viên chốt trong cột "Agent
 - Antigravity tạm dừng từ 10/12/2026 (hết gói). Việc giao diện tạm giao cho Claude Code.
 - UR-27 (màn chào mừng) đã làm xong trong prototype (Claude). Phiên đăng nhập chỉ lưu trong bộ nhớ của `MockRepository`, nên tắt app là mất; lưu bền (JWT + secure storage) làm cùng backend.
 - Codex: review `prototype/app/test/welcome_screen_test.dart` (Claude viết thay vì Antigravity đang dừng, nằm trong vùng `test/` của Codex).
-- Giao diện xác thực đã Việt hóa toàn bộ (10/12/2026, sinh viên chốt). Codex: review chuỗi tiếng Việt trong `prototype/app/test/widget_test.dart` và `welcome_screen_test.dart` (Claude sửa theo, thêm `ensureVisible` cho test "Invalid email" vì nút bị đẩy khỏi khung 800×600). URD mục 3.3 còn ghi "Việt hóa khi làm MVP", cần sửa lại.
+- Giao diện xác thực đã Việt hóa toàn bộ (10/12/2026, sinh viên chốt). Codex: review chuỗi tiếng Việt trong `prototype/app/test/widget_test.dart` và `welcome_screen_test.dart` (Claude sửa theo, thêm `ensureVisible` cho test "Invalid email" vì nút bị đẩy khỏi khung 800×600). URD đã cập nhật theo (v1.3).
 
 ## Nhật ký agent
 
@@ -43,3 +43,4 @@ Mỗi phiên thêm một dòng ở cuối: ngày | agent | mã PB | đã làm | 
 - 10/12/2026 | Claude Code | PB-05, PB-06, PB-07, PB-08, PB-09, PB-10, UR-27 | `.gitignore` gốc; URD v1.2 (bên liên quan); `Bao_cao_DATN.docx` mục 1.1.2 và 1.1.5; bản nháp form khảo sát Excel; tài liệu tự học FastAPI; màn chào mừng UR-27 + 5 widget test (14/14 pass) | xem `git log`
 - 10/12/2026 | Claude Code | PB-12 | Wireframe low-fi 13 màn app người học trên Figma (6 màn xác thực, 7 màn luồng luyện nói, mũi tên luồng, mã UR): https://www.figma.com/design/TSfKMIgJf5YuuRQGrnnFB5 . Ghi chú: 5 màn chính trong code còn rỗng nên vẽ theo spec; chữ cụm xác thực đang tiếng Anh, lệch yêu cầu "giao diện tiếng Việt" | commit này
 - 10/12/2026 | Claude Code | PB-12 | Việt hóa chữ cụm xác thực trong code Flutter + test (14/14 pass, analyze sạch) và trên wireframe Figma | commit này
+- 10/12/2026 | Claude Code | PB-12 | URD v1.3: sửa quy chuẩn ngôn ngữ (mục 3.3), trạng thái UR-01..04/UR-27 trong ma trận truy vết, bỏ lưu ý Việt hóa ở MVP; thêm dòng 1.2, 1.3 vào bảng kiểm soát, đổi số phiên bản ở đầu trang và bìa. Còn mở: ma trận ghi "Đã có UI prototype" cho UR-07..UR-19 trong khi 5 màn chính còn là khung rỗng | commit này
