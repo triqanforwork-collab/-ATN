@@ -89,17 +89,20 @@ class _MainShellState extends State<MainShell> {
             onDestinationSelected: (i) => setState(() => _tab = i),
             destinations: const [
               NavigationDestination(
-                icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home, color: AppColors.primaryGreen),
-                label: 'Trang chủ',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.menu_book_outlined),
+                icon: Icon(Icons.mic_none_rounded),
                 selectedIcon: Icon(
-                  Icons.menu_book,
+                  Icons.mic_rounded,
                   color: AppColors.primaryGreen,
                 ),
-                label: 'Lộ trình',
+                label: 'Luyện nói',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.lightbulb_outline_rounded),
+                selectedIcon: Icon(
+                  Icons.lightbulb_rounded,
+                  color: AppColors.primaryGreen,
+                ),
+                label: 'Củng cố',
               ),
               NavigationDestination(
                 icon: Icon(Icons.history),

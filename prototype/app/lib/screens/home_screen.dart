@@ -199,18 +199,35 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
         ],
-        SectionGroup(
-          title: 'Tất cả tình huống (${data.scenarios.length})',
-          children: [
-            for (final s in data.scenarios)
-              GroupTile(
-                leading: _ScenarioIcon(s),
-                title: s.titleVi,
-                subtitle: '${s.level} · ${s.targetVocab.length} từ mục tiêu',
-                onTap: () => _openScenario(s),
+        // Tối đa 3 viên; "Tất cả" mở danh sách đủ, để trang không dài ra khi
+        // thêm tình huống.
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 0, 0, 8),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Tình huống luyện nói',
+                  style: textTheme.titleLarge,
+                ),
               ),
-          ],
+              TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => _AllScenariosScreen(
+                      scenarios: data.scenarios,
+                      onOpen: _openScenario,
+                    ),
+                  ),
+                ),
+                child: Text('Tất cả (${data.scenarios.length})'),
+              ),
+            ],
+          ),
         ),
+        for (final s in data.scenarios.take(3))
+          ScenarioPill(s, onTap: () => _openScenario(s)),
+        const SizedBox(height: 8),
         Text(
           'Gợi ý dựa trên trình độ, mục tiêu và lỗi bạn hay mắc.',
           textAlign: TextAlign.center,
@@ -305,16 +322,33 @@ class _StatsRow extends StatelessWidget {
   }
 }
 
-/// Ô biểu tượng theo mục tiêu của tình huống.
+/// Biểu tượng theo chủ đề tình huống; chưa khớp thì theo mục tiêu.
+IconData _scenarioIcon(Scenario s) {
+  const byTopic = {
+    'restaurant': Icons.restaurant_menu,
+    'hotel': Icons.hotel_outlined,
+    'airport': Icons.flight_takeoff,
+    'interview': Icons.badge_outlined,
+    'meeting': Icons.groups_outlined,
+    'shopping': Icons.shopping_bag_outlined,
+    'doctor': Icons.medical_services_outlined,
+    'phone': Icons.phone_in_talk_outlined,
+  };
+  for (final e in byTopic.entries) {
+    if (s.id.contains(e.key)) return e.value;
+  }
+  return switch (s.goal) {
+    'travel' => Icons.flight_takeoff,
+    'interview' => Icons.badge_outlined,
+    'work' => Icons.business_center_outlined,
+    _ => Icons.chat_bubble_outline,
+  };
+}
+
+/// Ô biểu tượng trắng nhỏ cho dòng "Gợi ý khác".
 class _ScenarioIcon extends StatelessWidget {
   final Scenario scenario;
   const _ScenarioIcon(this.scenario);
-
-  static const _icons = {
-    'travel': Icons.flight_takeoff,
-    'interview': Icons.badge_outlined,
-    'work': Icons.business_center_outlined,
-  };
 
   @override
   Widget build(BuildContext context) {
@@ -326,9 +360,50 @@ class _ScenarioIcon extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Icon(
-        _icons[scenario.goal] ?? Icons.chat_bubble_outline,
+        _scenarioIcon(scenario),
         color: AppColors.primaryGreen,
         size: 22,
+      ),
+    );
+  }
+}
+
+/// Một tình huống dạng viên thuốc: màu theo trình độ, biểu tượng theo chủ đề.
+class ScenarioPill extends StatelessWidget {
+  final Scenario scenario;
+  final VoidCallback onTap;
+  const ScenarioPill(this.scenario, {super.key, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = scenario;
+    return LevelPill(
+      level: s.level,
+      icon: _scenarioIcon(s),
+      title: s.titleVi,
+      subtitle:
+          '${s.level} · ${s.milestones.length} mốc · '
+          '${s.targetVocab.length} từ mục tiêu',
+      onTap: onTap,
+    );
+  }
+}
+
+/// Danh sách đủ các tình huống, mở từ nút "Tất cả".
+class _AllScenariosScreen extends StatelessWidget {
+  final List<Scenario> scenarios;
+  final void Function(Scenario) onOpen;
+  const _AllScenariosScreen({required this.scenarios, required this.onOpen});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Tất cả tình huống')),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+        children: [
+          for (final s in scenarios) ScenarioPill(s, onTap: () => onOpen(s)),
+        ],
       ),
     );
   }

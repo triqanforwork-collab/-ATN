@@ -68,13 +68,13 @@ class ProfileScreen extends StatelessWidget {
           children: [
             SectionTitle('Cách dùng WeeSay'),
             Text(
-              '1. Chọn một tình huống ở Trang chủ rồi bấm micro để nói với AI '
+              '1. Chọn một tình huống ở tab Luyện nói rồi bấm micro để nói với AI '
               'nhập vai.\n\n'
               '2. Chế độ luyện tập: sau mỗi câu có chấm xanh (tốt) hoặc vàng '
               '(cần sửa), bấm vào để xem góp ý chi tiết.\n\n'
               '3. Chế độ mô phỏng thực tế: không hiện góp ý trong lúc nói, '
               'xem tất cả ở màn tổng kết.\n\n'
-              '4. Tab Lộ trình có thẻ từ vựng, ngữ pháp A1–C2 và bảng IPA để '
+              '4. Tab Củng cố có thẻ từ vựng, ngữ pháp A1–C2 và bảng IPA để '
               'ôn thêm. Chủ điểm ngữ pháp bạn hay sai được đánh dấu.\n\n'
               '5. Học mỗi ngày (một phiên nói hoặc một bài ôn) để giữ chuỗi.',
             ),

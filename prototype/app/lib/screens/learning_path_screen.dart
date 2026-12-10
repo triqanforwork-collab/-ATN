@@ -57,7 +57,7 @@ class _LearningPathScreenState extends State<LearningPathScreen> {
           children: [
             const Padding(
               padding: EdgeInsets.fromLTRB(20, 16, 20, 0),
-              child: ScreenHeader('Lộ trình ôn tập'),
+              child: ScreenHeader('Củng cố kiến thức'),
             ),
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 20),
@@ -254,117 +254,6 @@ class _LearningPathScreenState extends State<LearningPathScreen> {
             ),
           ),
       ],
-    );
-  }
-}
-
-/// Viên thuốc một trình độ / nhóm: ô minh họa màu pastel, tiêu đề, phụ đề,
-/// thanh tiến độ mảnh, mũi tên. Bấm để mở danh sách bên trong.
-class LevelPill extends StatelessWidget {
-  final String level;
-  final IconData? icon;
-  final String title;
-  final String subtitle;
-  final bool highlight;
-  final int? done;
-  final int? total;
-  final VoidCallback onTap;
-
-  const LevelPill({
-    super.key,
-    required this.level,
-    this.icon,
-    required this.title,
-    required this.subtitle,
-    this.highlight = false,
-    this.done,
-    this.total,
-    required this.onTap,
-  });
-
-  static const order = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-
-  // Nền pastel nhạt + biểu tượng đậm cùng tông (tương phản biểu tượng ≥ 3:1).
-  static const _style = {
-    'A1': (Color(0xFFE3F6E8), Color(0xFF1E7E47), Icons.abc),
-    'A2': (Color(0xFFEDE7FB), Color(0xFF5B3FA8), Icons.chat_bubble_outline),
-    'B1': (Color(0xFFFFF3D6), Color(0xFF8A5A00), Icons.work_outline),
-    'B2': (Color(0xFFFFE6DA), Color(0xFFA6431A), Icons.public),
-    'C1': (Color(0xFFDDEFFC), Color(0xFF1D5F99), Icons.school_outlined),
-    'C2': (Color(0xFFFCE4EC), Color(0xFF9C2A55), Icons.workspace_premium),
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    final (bg, fg, defaultIcon) = _style[level] ?? _style['A1']!;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Material(
-        color: AppColors.lightMint,
-        borderRadius: BorderRadius.circular(24),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(24),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              children: [
-                Container(
-                  width: 64,
-                  height: 64,
-                  decoration: BoxDecoration(
-                    color: bg,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: AppColors.white, width: 2),
-                  ),
-                  child: Icon(icon ?? defaultIcon, color: fg, size: 30),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(title, style: t.titleMedium),
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: t.bodySmall?.copyWith(
-                          color: highlight ? AppColors.primaryGreen : null,
-                          fontWeight: highlight ? FontWeight.w700 : null,
-                        ),
-                      ),
-                      if (total != null && total! > 0) ...[
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(4),
-                                child: LinearProgressIndicator(
-                                  value: (done ?? 0) / total!,
-                                  minHeight: 5,
-                                  backgroundColor: AppColors.white,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text('${done ?? 0}/$total', style: t.labelMedium),
-                          ],
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                const Icon(Icons.chevron_right, color: AppColors.textMuted),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

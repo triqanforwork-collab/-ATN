@@ -233,7 +233,7 @@ class _ReviewHistoryState extends State<_ReviewHistory> {
             padding: EdgeInsets.only(top: 40),
             child: EmptyState(
               title: 'Chưa có bài ôn tập',
-              message: 'Mở tab Lộ trình để bắt đầu học từ vựng, ngữ pháp.',
+              message: 'Mở tab Củng cố để bắt đầu học từ vựng, ngữ pháp.',
             ),
           );
         }
