@@ -5,6 +5,7 @@ import '../data/mock_repository.dart';
 import '../models/labels.dart';
 import '../models/user_profile.dart';
 import 'common_widgets.dart';
+import 'consent_screen.dart';
 import 'main_shell.dart';
 
 /// Khảo sát đầu vào 5 bước (ONB-01 → ONB-05, UR-07).
@@ -70,7 +71,7 @@ class _SurveyScreenState extends State<SurveyScreen> {
     _ => _selectedWeaknesses.isNotEmpty,
   };
 
-  void _next() {
+  Future<void> _next() async {
     if (_step < 4) {
       setState(() => _step++);
       return;
@@ -83,10 +84,20 @@ class _SurveyScreenState extends State<SurveyScreen> {
       minutesPerDay: _minutesPerDay!,
       selfWeaknesses: _selectedWeaknesses.toList(),
     );
+    final firstTime = repo.savedSession?.surveyCompleted != true;
     // Lần đầu làm khảo sát mới là người mới; làm lại từ Hồ sơ thì giữ lịch sử.
-    if (repo.savedSession?.surveyCompleted != true) repo.isNewUser = true;
+    if (firstTime) repo.isNewUser = true;
     repo.markSurveyCompleted();
-    Navigator.of(context).pushAndRemoveUntil(
+    final nav = Navigator.of(context);
+    // Đồng ý xử lý dữ liệu chỉ hỏi một lần, ngay sau khảo sát lần đầu. Chọn
+    // "Để sau" thì vẫn vào trang chủ; khi bấm luyện sẽ hỏi lại, vì chưa đồng ý
+    // thì không được gửi giọng nói đi (UR-05).
+    if (firstTime && !repo.consentGiven) {
+      await nav.push<bool>(
+        MaterialPageRoute(builder: (_) => ConsentScreen(repository: repo)),
+      );
+    }
+    nav.pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => MainShell(repository: repo)),
       (_) => false,
     );

@@ -11,7 +11,12 @@ import '../models/user_profile.dart';
 /// Đầu mối duy nhất đọc dữ liệu mock từ assets/mock/ cho toàn bộ ứng dụng.
 class MockRepository {
   /// [savedSession] giả lập phiên đăng nhập đã lưu từ lần mở app trước.
-  MockRepository({AuthSession? savedSession}) : _session = savedSession;
+  ///
+  /// Màn đồng ý xử lý dữ liệu nằm cuối luồng khảo sát lần đầu, nên phiên đã
+  /// lưu có `surveyCompleted` coi như đã đồng ý (backend sẽ lưu ngày đồng ý).
+  MockRepository({AuthSession? savedSession})
+    : _session = savedSession,
+      consentGiven = savedSession?.surveyCompleted ?? false;
 
   AuthSession? _session;
 
@@ -34,7 +39,7 @@ class MockRepository {
   bool isNewUser = false;
 
   /// Đã đồng ý xử lý dữ liệu (PRAC-02) và đã cấp quyền micro (PRAC-03c).
-  bool consentGiven = false;
+  bool consentGiven;
   bool micGranted = false;
 
   /// Bật sau một phiên luyện để demo hộp thoại gợi ý lên trình độ (HOME-02).
