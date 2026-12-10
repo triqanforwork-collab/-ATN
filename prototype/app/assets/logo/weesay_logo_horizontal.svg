@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 100" width="990" height="300">
+  <!-- WeeSay logo ngang: mark + chữ. Font Fredoka (Google Fonts); file dùng ngoài trình duyệt nên đổi chữ thành path. -->
+  <style>@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@600&amp;display=swap'); text{font-family:'Fredoka','Nunito',sans-serif;font-weight:600}</style>
+  <g transform="translate(50 52) scale(1.14) translate(-50 -45.7)" stroke="#1E6B3F" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- tai -->
+    <path d="M27.5 44 Q19 27 22.5 16.5 Q26.5 13 32.5 17 L44 29 Z" fill="#fff"/>
+    <path d="M72.5 44 Q81 27 77.5 16.5 Q73.5 13 67.5 17 L56 29 Z" fill="#fff"/>
+    <path d="M26.5 37 Q22.5 25 26.5 19.5 L37 27.5 Z" fill="#A3E4B5" stroke="none"/>
+    <path d="M73.5 37 Q77.5 25 73.5 19.5 L63 27.5 Z" fill="#A3E4B5" stroke="none"/>
+    <!-- đầu + đuôi bong bóng thoại -->
+    <path fill="#fff" d="M50 23 C67 23 76 34 76.5 46 Q80.5 48.5 77.5 52.5 Q80 56 76 58.5 Q72 68.5 50 69 Q44 69 40 68.4 Q34 75 25.5 78 Q29.5 72.5 30 66 Q26 63 24 58.5 Q20 56 22.5 52.5 Q19.5 48.5 23.5 46 C24 34 33 23 50 23 Z"/>
+    <!-- má -->
+    <ellipse cx="30.5" cy="56" rx="4.1" ry="2.4" fill="#FFBFCB" stroke="none"/>
+    <ellipse cx="69.5" cy="56" rx="4.1" ry="2.4" fill="#FFBFCB" stroke="none"/>
+    <!-- mắt -->
+    <g stroke="none">
+      <circle cx="39" cy="46" r="4.8" fill="#193B2B"/>
+      <circle cx="61" cy="46" r="4.8" fill="#193B2B"/>
+      <circle cx="37.6" cy="44.6" r="1.6" fill="#fff"/>
+      <circle cx="59.6" cy="44.6" r="1.6" fill="#fff"/>
+      <circle cx="40.2" cy="47.2" r="0.7" fill="#fff"/>
+      <circle cx="62.2" cy="47.2" r="0.7" fill="#fff"/>
+      <!-- mũi -->
+      <path d="M48.3 51.4 L51.7 51.4 L50 53.8 Z" fill="#1E6B3F"/>
+    </g>
+    <!-- miệng đang nói -->
+    <path d="M44.5 56 Q50 57.8 55.5 56 Q54.5 64.6 50 64.6 Q45.5 64.6 44.5 56 Z" fill="#E86B6B" stroke-width="2"/>
+  </g>
+  <!-- lấp lánh -->
+  <path d="M88 8 Q88.8 12.2 93 13 Q88.8 13.8 88 18 Q87.2 13.8 83 13 Q87.2 12.2 88 8 Z" fill="#F5B73B"/>
+  <text x="104" y="68" font-size="54" letter-spacing="-0.5"><tspan fill="#269B59">Wee</tspan><tspan fill="#193B2B">Say</tspan></text>
+</svg>
