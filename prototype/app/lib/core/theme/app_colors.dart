@@ -20,4 +20,10 @@ abstract final class AppColors {
 
   // Chấm "có góp ý" trong chế độ luyện tập: đủ 3:1 với nền trắng (đo 3,64:1).
   static const Color feedbackAmber = Color(0xFFB7791F);
+
+  // Nền thẻ chính (HeroCard): đậm hơn khối nhóm lightMint một bậc để tách lớp.
+  static const Color heroMint = Color(0xFFCDEFD6);
+
+  // Lửa chuỗi ngày học (dùng chung trang chủ, hồ sơ, bảng chuỗi).
+  static const Color streakOrange = Color(0xFFE8590C);
 }

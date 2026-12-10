@@ -267,3 +267,358 @@ class CardBox extends StatelessWidget {
 final dialogButtonStyle = FilledButton.styleFrom(
   minimumSize: const Size(0, 44),
 );
+
+// ---------------------------------------------------------------------------
+// Bố cục gọn (10/12/2026): khối nhóm lồng nhau, thẻ chính có linh vật, viên
+// thông số, tab viên thuốc. Màu theo bảng tham khảo WS (xanh lá – trắng).
+// ---------------------------------------------------------------------------
+
+/// Tiêu đề màn ở đầu tab (Hồ sơ, Lộ trình...) với một nút tùy chọn bên phải.
+class ScreenHeader extends StatelessWidget {
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+
+  const ScreenHeader(this.title, {super.key, this.subtitle, this.trailing});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (subtitle != null) Text(subtitle!, style: t.labelMedium),
+                Text(title, style: t.headlineMedium),
+              ],
+            ),
+          ),
+          ?trailing,
+        ],
+      ),
+    );
+  }
+}
+
+/// Khối nhóm: nhãn nhỏ phía trên, các dòng nằm chung một nền mint bo góc.
+class SectionGroup extends StatelessWidget {
+  final String? title;
+  final Widget? titleTrailing;
+  final List<Widget> children;
+  final EdgeInsetsGeometry padding;
+
+  const SectionGroup({
+    super.key,
+    this.title,
+    this.titleTrailing,
+    required this.children,
+    this.padding = const EdgeInsets.all(6),
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (title != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      title!,
+                      style: Theme.of(context).textTheme.labelMedium,
+                    ),
+                  ),
+                  ?titleTrailing,
+                ],
+              ),
+            ),
+          Container(
+            width: double.infinity,
+            padding: padding,
+            decoration: BoxDecoration(
+              color: AppColors.lightMint,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: children,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Một dòng trong [SectionGroup]: ô biểu tượng trắng, tiêu đề, phụ đề,
+/// mũi tên khi bấm được. Cao tối thiểu 56 (vùng chạm đủ 44).
+class GroupTile extends StatelessWidget {
+  final IconData? icon;
+  final Color iconColor;
+  final Widget? leading;
+  final String title;
+  final String? subtitle;
+  final Color? subtitleColor;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+
+  const GroupTile({
+    super.key,
+    this.icon,
+    this.iconColor = AppColors.primaryGreen,
+    this.leading,
+    required this.title,
+    this.subtitle,
+    this.subtitleColor,
+    this.trailing,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final lead =
+        leading ??
+        (icon == null
+            ? null
+            : Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: AppColors.white,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: iconColor, size: 22),
+              ));
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 56),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            child: Row(
+              children: [
+                if (lead != null) ...[lead, const SizedBox(width: 12)],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(title, style: t.titleMedium),
+                      if (subtitle != null)
+                        Text(
+                          subtitle!,
+                          style: t.bodySmall?.copyWith(color: subtitleColor),
+                        ),
+                    ],
+                  ),
+                ),
+                if (trailing != null)
+                  trailing!
+                else if (onTap != null)
+                  const Icon(Icons.chevron_right, color: AppColors.textMuted),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Thẻ chính của màn: nhãn viết hoa, tiêu đề lớn, nội dung, nút; linh vật WS
+/// ngồi góc phải, nhô lên khỏi mép thẻ như bảng tham khảo.
+class HeroCard extends StatelessWidget {
+  final String eyebrow;
+  final String title;
+  final String? body;
+  final Widget? extra;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+  final double mascotSize;
+
+  const HeroCard({
+    super.key,
+    required this.eyebrow,
+    required this.title,
+    this.body,
+    this.extra,
+    this.actionLabel,
+    this.onAction,
+    this.mascotSize = 92,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(top: 18, bottom: 20),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: AppColors.heroMint,
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Chừa chỗ bên phải cho linh vật.
+                Padding(
+                  padding: EdgeInsets.only(right: mascotSize - 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        eyebrow.toUpperCase(),
+                        style: t.labelMedium?.copyWith(
+                          color: AppColors.darkGreen,
+                          letterSpacing: 0.8,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(title, style: t.titleLarge),
+                    ],
+                  ),
+                ),
+                if (body != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    body!,
+                    style: t.bodySmall?.copyWith(color: AppColors.darkGreen),
+                  ),
+                ],
+                ?extra,
+                if (actionLabel != null) ...[
+                  const SizedBox(height: 14),
+                  FilledButton(onPressed: onAction, child: Text(actionLabel!)),
+                ],
+              ],
+            ),
+          ),
+          Positioned(
+            top: -22,
+            right: 8,
+            child: ExcludeSemantics(child: MascotImage(size: mascotSize)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Viên thông số nhỏ: "A2", "15 phút/ngày", "🔥 3". Bấm được nếu có [onTap].
+class StatPill extends StatelessWidget {
+  final String label;
+  final IconData? icon;
+  final Color iconColor;
+  final Color color;
+  final VoidCallback? onTap;
+  final String? tooltip;
+
+  const StatPill(
+    this.label, {
+    super.key,
+    this.icon,
+    this.iconColor = AppColors.primaryGreen,
+    this.color = AppColors.lightMint,
+    this.onTap,
+    this.tooltip,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final pill = Material(
+      color: color,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 40),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (icon != null) ...[
+                  Icon(icon, size: 18, color: iconColor),
+                  const SizedBox(width: 6),
+                ],
+                Text(
+                  label,
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    color: AppColors.darkGreen,
+                    fontSize: 14,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    return tooltip == null ? pill : Tooltip(message: tooltip!, child: pill);
+  }
+}
+
+/// Thanh tab dạng viên thuốc: nền mint, tab đang chọn là viên trắng.
+/// Dùng trong [DefaultTabController] như TabBar thường.
+class PillTabs extends StatelessWidget implements PreferredSizeWidget {
+  final List<String> tabs;
+  const PillTabs(this.tabs, {super.key});
+
+  @override
+  Size get preferredSize => const Size.fromHeight(52);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 52,
+      padding: const EdgeInsets.all(5),
+      decoration: BoxDecoration(
+        color: AppColors.lightMint,
+        borderRadius: BorderRadius.circular(26),
+      ),
+      child: TabBar(
+        dividerColor: Colors.transparent,
+        indicatorSize: TabBarIndicatorSize.tab,
+        indicator: BoxDecoration(
+          color: AppColors.white,
+          borderRadius: BorderRadius.circular(22),
+          boxShadow: const [
+            BoxShadow(
+              color: AppColors.cardShadow,
+              blurRadius: 6,
+              offset: Offset(0, 2),
+            ),
+          ],
+        ),
+        labelColor: AppColors.darkGreen,
+        unselectedLabelColor: AppColors.textMuted,
+        labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+        unselectedLabelStyle: const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+        ),
+        splashBorderRadius: BorderRadius.circular(22),
+        tabs: [for (final t in tabs) Tab(text: t)],
+      ),
+    );
+  }
+}

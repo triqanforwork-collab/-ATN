@@ -86,7 +86,6 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
     final name = repository.savedSession?.displayName ?? 'Người học';
 
     return SafeArea(
@@ -97,77 +96,101 @@ class ProfileScreen extends StatelessWidget {
             return const Center(child: CircularProgressIndicator());
           }
           final (profile, survey, streak) = snapshot.data!;
-          Widget row(
-            IconData icon,
-            String label, {
-            String? value,
-            VoidCallback? onTap,
-          }) => ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(icon, color: AppColors.primaryGreen),
-            title: Text(label),
-            subtitle: value == null ? null : Text(value),
-            onTap: onTap,
-            trailing: onTap == null ? null : const Icon(Icons.chevron_right),
-          );
+          final t = Theme.of(context).textTheme;
 
           return ListView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
             children: [
-              Text(
-                'Hồ sơ',
-                style: textTheme.headlineMedium?.copyWith(fontSize: 24),
+              const ScreenHeader('Hồ sơ'),
+              // Thẻ người dùng: linh vật làm ảnh đại diện.
+              SectionGroup(
+                padding: const EdgeInsets.all(14),
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        decoration: const BoxDecoration(
+                          color: AppColors.white,
+                          shape: BoxShape.circle,
+                        ),
+                        padding: const EdgeInsets.all(4),
+                        child: const MascotImage(size: 56),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(name, style: t.titleLarge),
+                            Text(profile.email, style: t.bodySmall),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-              const SizedBox(height: 16),
-              CardBox(
-                child: Row(
-                  children: [
-                    const MascotImage(size: 56),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(name, style: textTheme.titleMedium),
-                          Text(profile.email, style: textTheme.bodyMedium),
-                        ],
+              SectionGroup(
+                title: 'Tiến độ học',
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        StatPill(
+                          'Trình độ ${survey.level}',
+                          icon: Icons.school_outlined,
+                          color: AppColors.white,
+                        ),
+                        StatPill(
+                          '${survey.minutesPerDay} phút/ngày',
+                          icon: Icons.timer_outlined,
+                          color: AppColors.white,
+                        ),
+                      ],
+                    ),
+                  ),
+                  GroupTile(
+                    icon: Icons.local_fire_department,
+                    iconColor: AppColors.streakOrange,
+                    title: 'Chuỗi ngày học',
+                    subtitle: '$streak ngày',
+                    onTap: () => showStreakSheet(context, repository),
+                  ),
+                  GroupTile(
+                    icon: Icons.flag_outlined,
+                    title: 'Mục tiêu',
+                    subtitle: Labels.goal(survey.goal),
+                  ),
+                ],
+              ),
+              SectionGroup(
+                title: 'Giao diện và trải nghiệm',
+                children: [
+                  GroupTile(
+                    icon: Icons.settings_outlined,
+                    title: 'Cài đặt',
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => SettingsScreen(repository: repository),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                  GroupTile(
+                    icon: Icons.menu_book_outlined,
+                    title: 'Cách dùng',
+                    onTap: () => _showGuide(context),
+                  ),
+                ],
               ),
-              const SectionTitle('Tiến độ học'),
-              row(
-                Icons.local_fire_department,
-                'Chuỗi ngày học',
-                value: '$streak ngày',
-                onTap: () => showStreakSheet(context, repository),
-              ),
-              row(Icons.school_outlined, 'Trình độ', value: survey.level),
-              row(
-                Icons.flag_outlined,
-                'Mục tiêu',
-                value:
-                    '${Labels.goal(survey.goal)} · '
-                    '${survey.minutesPerDay} phút/ngày',
-              ),
-              const SectionTitle('Giao diện và trải nghiệm'),
-              row(
-                Icons.settings_outlined,
-                'Cài đặt',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => SettingsScreen(repository: repository),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(26),
                   ),
                 ),
-              ),
-              row(
-                Icons.menu_book_outlined,
-                'Cách dùng',
-                onTap: () => _showGuide(context),
-              ),
-              const SizedBox(height: 24),
-              OutlinedButton.icon(
                 onPressed: () => _confirmLogout(context),
                 icon: const Icon(Icons.logout),
                 label: const Text('Đăng xuất'),

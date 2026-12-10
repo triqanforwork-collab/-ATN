@@ -38,6 +38,9 @@ abstract final class AppTheme {
         scrolledUnderElevation: 0,
         centerTitle: true,
       ),
+      // Thang chữ 6 bậc: 26 tiêu đề màn · 20 tiêu đề thẻ chính · 16 tiêu đề
+      // dòng · 15 nội dung · 13 phụ/nhãn. Màn hình dùng các style này thay vì
+      // viết thẳng fontSize.
       textTheme: const TextTheme(
         headlineMedium: TextStyle(
           fontSize: 26,
@@ -45,9 +48,20 @@ abstract final class AppTheme {
           color: AppColors.darkGreen,
           letterSpacing: -0.4,
         ),
+        titleLarge: TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.w800,
+          color: AppColors.darkGreen,
+          letterSpacing: -0.2,
+        ),
         titleMedium: TextStyle(
           fontSize: 16,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w700,
+          color: AppColors.darkGreen,
+        ),
+        bodyLarge: TextStyle(
+          fontSize: 15,
+          height: 1.45,
           color: AppColors.darkGreen,
         ),
         bodyMedium: TextStyle(
@@ -55,10 +69,28 @@ abstract final class AppTheme {
           height: 1.45,
           color: AppColors.textMuted,
         ),
+        bodySmall: TextStyle(
+          fontSize: 13,
+          height: 1.4,
+          color: AppColors.textMuted,
+        ),
         labelLarge: TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w700,
           letterSpacing: 0.1,
+        ),
+        labelMedium: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+          color: AppColors.textMuted,
+          letterSpacing: 0.2,
+        ),
+      ),
+      dialogTheme: const DialogThemeData(
+        titleTextStyle: TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.w800,
+          color: AppColors.darkGreen,
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
