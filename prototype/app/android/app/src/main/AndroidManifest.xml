@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="speaking_practice_prototype"
+        android:label="WeeSay"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

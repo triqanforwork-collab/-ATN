@@ -1,11 +1,11 @@
 {
-    "name": "speaking_practice_prototype",
-    "short_name": "speaking_practice_prototype",
+    "name": "WeeSay",
+    "short_name": "WeeSay",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#EAF8ED",
+    "theme_color": "#269B59",
+    "description": "Luyện hội thoại tiếng Anh với AI.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

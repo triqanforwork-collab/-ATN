@@ -45,6 +45,7 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -58,6 +59,7 @@ flutter:
   uses-material-design: true
 
   assets:
+    - assets/logo/
     - assets/mock/
 
   # To add assets to your application, add an assets section, like this:
@@ -90,3 +92,16 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# Sinh icon launcher từ logo: chạy `dart run flutter_launcher_icons` sau khi đổi ảnh trong assets/launcher/.
+flutter_launcher_icons:
+  image_path: "assets/launcher/icon_square.png"
+  android: true
+  adaptive_icon_background: "#EAF8ED"
+  adaptive_icon_foreground: "assets/launcher/icon_foreground.png"
+  ios: true
+  remove_alpha_ios: true
+  web:
+    generate: true
+    background_color: "#EAF8ED"
+    theme_color: "#269B59"

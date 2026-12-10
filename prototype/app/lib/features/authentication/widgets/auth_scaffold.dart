@@ -159,23 +159,14 @@ class _WeeSayBrandHeader extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-          decoration: BoxDecoration(
-            color: AppColors.primaryGreen,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: const Text(
-            'WS',
-            style: TextStyle(
-              color: AppColors.white,
-              fontSize: 15,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 0.8,
-            ),
-          ),
+        // Logo WeeSay (mèo đội mũ, khăn WS); PNG vì Flutter không đọc SVG nếu không thêm gói.
+        Image.asset(
+          'assets/logo/weesay_mark_512.png',
+          width: 40,
+          height: 40,
+          semanticLabel: 'Logo WeeSay',
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 6),
         const Text(
           'WeeSay',
           style: TextStyle(
