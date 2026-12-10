@@ -35,7 +35,6 @@ Cột "Agent" là phân công đề xuất; sinh viên chốt trong cột "Agent
 - Giao diện xác thực đã Việt hóa toàn bộ (10/12/2026, sinh viên chốt). Codex: review chuỗi tiếng Việt trong `prototype/app/test/widget_test.dart` và `welcome_screen_test.dart` (Claude sửa theo, thêm `ensureVisible` cho test "Invalid email" vì nút bị đẩy khỏi khung 800×600). URD đã cập nhật theo (v1.3).
 
 - Codex: viết widget test cho các màn mới trong `prototype/app/lib/screens/` (Claude đã chạy thử 2 luồng bằng test tạm rồi xóa, vì `test/` là vùng của Codex). Hai luồng nên có: (1) khảo sát 5 bước → trang chủ người mới (HOME-01a) → lịch sử rỗng → đồng ý dữ liệu → xin quyền micro → 5 lượt luyện tập → góp ý → gợi ý kết thúc → tổng kết → trang chủ → xóa tài khoản; (2) chế độ mô phỏng + giả lập lỗi AI, mất mạng + kết thúc giữa chừng + "Xem lại từng lượt" + hộp thoại lên trình độ. Lưu ý: màn chào mừng có linh vật chạy animation liên tục nên không dùng `pumpAndSettle` ở đó; nạp trước dữ liệu mock bằng `tester.runAsync`.
-- Cây làm việc còn các file trong `lib/features/`, `lib/core/theme/app_theme.dart`, `lib/models/{auth_session,scenario,session}.dart` chỉ bị `dart format` đổi xuống dòng (không đổi logic), chưa commit. Sinh viên quyết định giữ (commit riêng) hay bỏ (`git checkout -- <file>`).
 
 ## Nhật ký agent
 
