@@ -75,3 +75,11 @@ Giao diện sạch, nhất quán màu xanh lá – trắng, linh vật mèo tạ
 1. **Đổi màu xanh chủ đạo sang tông đậm** (một dòng trong `app_colors.dart`, ảnh hưởng toàn app): sửa được lỗi tương phản lớn nhất. Cần cập nhật cả trang `01 Thiết kế hệ thống` trên Figma cho khớp.
 2. **Chấm xanh/vàng thêm hình khác nhau và đậm màu vàng**: đây là tín hiệu chính của chế độ luyện tập, hiện người mù màu đỏ – lục và người nhìn kém khó phân biệt.
 3. **Gắn `Semantics` cho nút micro, chấm màu và bong bóng bấm được**: không có thì người dùng trình đọc màn hình không luyện được.
+
+## Đã sửa (10/12/2026)
+
+- Lỗi 1: `AppColors.primaryGreen` đổi `#269B59` → `#1E7E47` (5,08:1 với trắng). Linh vật giữ màu riêng.
+- Lỗi 2: chấm trạng thái 22×22 có biểu tượng ✓ / !, vàng đổi sang `AppColors.feedbackAmber` `#B7791F` (3,64:1), vùng chạm 36×36. Chú thích dưới hội thoại ghi rõ "✓ xanh = ổn, ! vàng = có góp ý".
+- Lỗi 3: nút micro có `Semantics` (nút, nhãn "Micro", gợi ý "Giữ để nói", nhấp đúp gửi một lượt); mỗi bong bóng đọc "Câu của bạn, ổn / có góp ý", có hành động chạm để xem góp ý.
+- Kiểm tra: `flutter analyze` sạch, 14/14 test cũ đạt, test tạm cho nhãn trình đọc màn hình đạt (đã xóa, đề xuất Codex viết lại trong `test/`), xem trên bản web khung 375×812.
+- Chưa sửa: các mục mức vừa và nhẹ ở trên; chưa cập nhật màu trên Figma.

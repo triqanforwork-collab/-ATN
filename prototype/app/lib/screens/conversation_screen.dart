@@ -314,7 +314,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                   const Padding(
                     padding: EdgeInsets.only(top: 8),
                     child: Text(
-                      'Chấm cạnh câu: xanh = ổn, vàng = có góp ý. '
+                      'Chấm cạnh câu: ✓ xanh = ổn, ! vàng = có góp ý. '
                       'Bấm vào câu để xem góp ý.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
@@ -456,20 +456,39 @@ class _ConversationScreenState extends State<ConversationScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             // Nhấn giữ = ghi âm, thả ra = gửi (đúng thao tác của bản thật).
-            GestureDetector(
-              key: const ValueKey('mic'),
-              onTapDown: (_) => _onMicDown(),
-              onTapUp: (_) => _onMicUp(),
-              onTapCancel: _onMicUp,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 150),
-                width: _recording ? 84 : 72,
-                height: _recording ? 84 : 72,
-                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-                child: Icon(
-                  offline ? Icons.mic_off : Icons.mic,
-                  color: AppColors.white,
-                  size: 34,
+            // Semantics: GestureDetector trần không có nhãn, trình đọc màn hình
+            // không nhận ra đây là nút (WCAG 4.1.2). Nhấp đúp trong TalkBack /
+            // VoiceOver gửi onTap: ghi âm rồi gửi ngay như một lần giữ-thả.
+            Semantics(
+              button: true,
+              enabled: !offline && !busy,
+              label: offline ? 'Micro, đang mất mạng' : 'Micro',
+              hint: _recording ? 'Đang nghe' : 'Giữ để nói',
+              onTap: offline || busy
+                  ? null
+                  : () {
+                      _onMicDown();
+                      _onMicUp();
+                    },
+              excludeSemantics: true,
+              child: GestureDetector(
+                key: const ValueKey('mic'),
+                onTapDown: (_) => _onMicDown(),
+                onTapUp: (_) => _onMicUp(),
+                onTapCancel: _onMicUp,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 150),
+                  width: _recording ? 84 : 72,
+                  height: _recording ? 84 : 72,
+                  decoration: BoxDecoration(
+                    color: color,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    offline ? Icons.mic_off : Icons.mic,
+                    color: AppColors.white,
+                    size: 34,
+                  ),
                 ),
               ),
             ),
@@ -543,36 +562,60 @@ class _Bubble extends StatelessWidget {
       ),
     );
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        mainAxisAlignment: fromUser
-            ? MainAxisAlignment.end
-            : MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          if (fromUser) const SizedBox(width: 40),
-          if (status != null)
-            GestureDetector(
-              onTap: onTap,
-              child: Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: Container(
-                  key: ValueKey('dot-$status'),
-                  width: 14,
-                  height: 14,
-                  decoration: BoxDecoration(
-                    color: status == 'green'
-                        ? AppColors.primaryGreen
-                        : const Color(0xFFF2B43A),
-                    shape: BoxShape.circle,
+    final ok = status == 'green';
+    // Trình đọc màn hình đọc cả dòng như một nút: ai nói, trạng thái, nội dung.
+    final speaker = fromUser ? 'Câu của bạn' : 'Lời đáp';
+    final statusText = status == null ? '' : (ok ? ', ổn' : ', có góp ý');
+
+    return Semantics(
+      container: true,
+      button: onTap != null,
+      label: '$speaker$statusText',
+      hint: onTap != null ? 'Chạm để xem góp ý' : null,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          mainAxisAlignment: fromUser
+              ? MainAxisAlignment.end
+              : MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            if (fromUser) const SizedBox(width: 40),
+            if (status != null)
+              // Chấm phân biệt bằng cả màu lẫn biểu tượng (✓ / !), không chỉ
+              // màu (WCAG 1.4.1). Vùng chạm 36×36 dù chấm chỉ 22.
+              ExcludeSemantics(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onTap,
+                  child: SizedBox(
+                    width: 36,
+                    height: 36,
+                    child: Center(
+                      child: Container(
+                        key: ValueKey('dot-$status'),
+                        width: 22,
+                        height: 22,
+                        decoration: BoxDecoration(
+                          color: ok
+                              ? AppColors.primaryGreen
+                              : AppColors.feedbackAmber,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          ok ? Icons.check : Icons.priority_high,
+                          size: 15,
+                          color: AppColors.white,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
-          bubble,
-          if (!fromUser) const SizedBox(width: 40),
-        ],
+            bubble,
+            if (!fromUser) const SizedBox(width: 40),
+          ],
+        ),
       ),
     );
   }

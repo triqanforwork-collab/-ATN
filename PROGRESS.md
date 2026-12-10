@@ -38,6 +38,8 @@ Cột "Agent" là phân công đề xuất; sinh viên chốt trong cột "Agent
 - Yêu cầu thay đổi 10/12/2026 (sinh viên chốt "làm đủ A1–C2"): bộ đếm chuỗi ở trang chủ, tab Lộ trình ôn tập (từ vựng A1–B2, ngữ pháp A1–C2, IPA), lịch sử 2 tab, hồ sơ có cài đặt và đăng xuất. Đã có trong prototype và backlog (`PB-61..PB-68`, sinh viên chốt không cần cô duyệt). URD v1.5 (UR-28..UR-34) và SRS v0.2 (FR-AUTH-12, FR-ACC-05..08, FR-STRK, FR-LRN, bảng `learning_items`, `learning_progress`) đã cập nhật. Còn: vẽ thêm khung Figma (`LEARN-01..04`, `ACC-04`); soạn đủ nội dung lộ trình (`PB-68`). Luật chuỗi: một ngày có ít nhất một phiên luyện hoặc một bài ôn; hôm nay chưa học thì chuỗi chưa mất.
 
 - Codex: viết widget test cho các màn mới trong `prototype/app/lib/screens/` (Claude đã chạy thử 2 luồng bằng test tạm rồi xóa, vì `test/` là vùng của Codex). Hai luồng nên có: (1) khảo sát 5 bước → trang chủ người mới (HOME-01a) → lịch sử rỗng → đồng ý dữ liệu → xin quyền micro → 5 lượt luyện tập → góp ý → gợi ý kết thúc → tổng kết → trang chủ → xóa tài khoản; (2) chế độ mô phỏng + giả lập lỗi AI, mất mạng + kết thúc giữa chừng + "Xem lại từng lượt" + hộp thoại lên trình độ. Lưu ý: màn chào mừng có linh vật chạy animation liên tục nên không dùng `pumpAndSettle` ở đó; nạp trước dữ liệu mock bằng `tester.runAsync`.
+- Codex: viết widget test khả năng tiếp cận cho `conversation_screen.dart`: `find.bySemanticsLabel('Micro')` có hành động tap, gửi lượt qua `tester.semantics.tap`, bong bóng có nhãn `Câu của bạn, ổn|có góp ý` (Claude đã chạy bằng test tạm rồi xóa). Cần `tester.ensureSemantics()` và nạp mock bằng `runAsync`.
+- Figma: đổi màu primary trên trang `01 Thiết kế hệ thống` sang `#1E7E47` và chấm trạng thái có ✓/! cho khớp code (rà soát 10/12/2026).
 
 ## Nhật ký agent
 
@@ -61,3 +63,4 @@ Mỗi phiên thêm một dòng ở cuối: ngày | agent | mã PB | đã làm | 
 - 10/12/2026 | Claude Code | PB-12, PB-61..PB-68 | URD v1.5: UR-28..UR-34, nhóm F (5.6), quy trình 6 (4.6), phạm vi V1, thuật ngữ, EXT-04/06, truy vết. SRS v0.2: FR-AUTH-12, FR-ACC-05..08, mục 3.11 FR-STRK, 3.12 FR-LRN, 2 bảng dữ liệu mới, 6.1, truy vết. Đã xuất PDF kiểm tra bố cục | xem `git log`
 - 10/12/2026 | Claude Code | – | Trình bày lại tab Nhật ký trên Sheet: mỗi việc một dòng, ngày chỉ ở dòng đầu, kẻ ngăn giữa các ngày; đồng bộ PROGRESS.md với Sheet (điểm dự án, PB-12, PB-61..PB-68) | xem `git log`
 - 10/12/2026 | Claude Code | – | Rà soát giao diện prototype bằng skill design-critique + accessibility-review (WCAG 2.1 AA), kết quả ở `Docs/Ra_soat_giao_dien_WeeSay.md`; chưa sửa code | xem `git log`
+- 10/12/2026 | Claude Code | – | Sửa 3 lỗi nặng từ rà soát giao diện: màu primary `#1E7E47`, chấm ✓/! + vàng đậm, Semantics cho micro và bong bóng | xem `git log`
