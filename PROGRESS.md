@@ -41,6 +41,8 @@ Cột "Agent" là phân công đề xuất; sinh viên chốt trong cột "Agent
 - Codex: viết widget test khả năng tiếp cận cho `conversation_screen.dart`: `find.bySemanticsLabel('Micro')` có hành động tap, gửi lượt qua `tester.semantics.tap`, bong bóng có nhãn `Câu của bạn, ổn|có góp ý` (Claude đã chạy bằng test tạm rồi xóa). Cần `tester.ensureSemantics()` và nạp mock bằng `runAsync`.
 - Figma: đổi màu primary trên trang `01 Thiết kế hệ thống` sang `#1E7E47` và chấm trạng thái có ✓/! cho khớp code (rà soát 10/12/2026).
 
+- **Việc ngày 11/12/2026 (sinh viên giao):** dựng lại toàn bộ mockup độ trung thực cao trên Figma trang `03 Mockup`, theo bố cục gọn mới trong code (khối nhóm `SectionGroup`/`GroupTile`, thẻ chính `HeroCard` có linh vật, `StatPill`, `PillTabs`, thanh điều hướng nổi; màu primary `#1E7E47`, `heroMint #CDEFD6`, `streakOrange #E8590C`, chấm ✓/!). Cập nhật luôn component ở trang `01 Thiết kế hệ thống`. Nguồn: các màn trong `prototype/app/lib/screens/` và `Docs/superpowers/specs/2026-12-10-bo-cuc-gon-design.md`. Lưu ý giới hạn lượt MCP gói Starter: gộp lệnh lớn.
+
 ## Nhật ký agent
 
 Mỗi phiên thêm một dòng ở cuối: ngày | agent | mã PB | đã làm | commit.
@@ -64,3 +66,4 @@ Mỗi phiên thêm một dòng ở cuối: ngày | agent | mã PB | đã làm | 
 - 10/12/2026 | Claude Code | – | Trình bày lại tab Nhật ký trên Sheet: mỗi việc một dòng, ngày chỉ ở dòng đầu, kẻ ngăn giữa các ngày; đồng bộ PROGRESS.md với Sheet (điểm dự án, PB-12, PB-61..PB-68) | xem `git log`
 - 10/12/2026 | Claude Code | – | Rà soát giao diện prototype bằng skill design-critique + accessibility-review (WCAG 2.1 AA), kết quả ở `Docs/Ra_soat_giao_dien_WeeSay.md`; chưa sửa code | xem `git log`
 - 10/12/2026 | Claude Code | – | Sửa 3 lỗi nặng từ rà soát giao diện: màu primary `#1E7E47`, chấm ✓/! + vàng đậm, Semantics cho micro và bong bóng | xem `git log`
+- 10/12/2026 | Claude Code | – | Thiết kế lại bố cục gọn (học cách sắp xếp từ ảnh mẫu, màu theo bảng tham khảo WS): widget chung, thanh điều hướng nổi, Hồ sơ, Trang chủ, Lộ trình, Lịch sử, Chi tiết tình huống, Tổng kết; thang chữ 6 bậc, tiêu đề hộp thoại đậm | xem `git log`

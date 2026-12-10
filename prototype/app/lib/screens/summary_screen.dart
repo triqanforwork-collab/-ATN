@@ -92,9 +92,10 @@ class _SummaryScreenState extends State<SummaryScreen> {
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
             children: [
               HeroCard(
-                eyebrow: '${s.titleVi} · ${Labels.mode(widget.mode.name)}',
+                eyebrow: Labels.mode(widget.mode.name),
                 title: 'Điểm trung bình $avg/100',
-                body: 'Hoàn thành $done/${s.milestones.length} mốc',
+                body:
+                    '${s.titleVi} · hoàn thành $done/${s.milestones.length} mốc',
                 extra: Padding(
                   padding: const EdgeInsets.only(top: 14),
                   child: Column(

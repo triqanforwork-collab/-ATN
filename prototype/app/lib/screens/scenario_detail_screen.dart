@@ -66,9 +66,9 @@ class _ScenarioDetailScreenState extends State<ScenarioDetailScreen> {
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
         children: [
           HeroCard(
-            eyebrow: '${s.level} · ${s.titleEn}',
+            eyebrow: 'Tình huống · ${s.level}',
             title: s.titleVi,
-            body: s.descriptionVi,
+            body: '${s.titleEn}. ${s.descriptionVi}',
             extra: Padding(
               padding: const EdgeInsets.only(top: 14),
               child: Row(

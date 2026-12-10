@@ -422,6 +422,8 @@ class GroupTile extends StatelessWidget {
                       if (subtitle != null)
                         Text(
                           subtitle!,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           style: t.bodySmall?.copyWith(color: subtitleColor),
                         ),
                     ],
@@ -618,6 +620,7 @@ class PillTabs extends StatelessWidget implements PreferredSizeWidget {
           fontSize: 14,
           fontWeight: FontWeight.w600,
         ),
+        labelPadding: const EdgeInsets.symmetric(horizontal: 4),
         splashBorderRadius: BorderRadius.circular(22),
         tabs: [for (final t in tabs) Tab(text: t)],
       ),

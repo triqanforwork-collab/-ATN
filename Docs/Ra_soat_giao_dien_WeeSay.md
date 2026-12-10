@@ -83,3 +83,13 @@ Giao diện sạch, nhất quán màu xanh lá – trắng, linh vật mèo tạ
 - Lỗi 3: nút micro có `Semantics` (nút, nhãn "Micro", gợi ý "Giữ để nói", nhấp đúp gửi một lượt); mỗi bong bóng đọc "Câu của bạn, ổn / có góp ý", có hành động chạm để xem góp ý.
 - Kiểm tra: `flutter analyze` sạch, 14/14 test cũ đạt, test tạm cho nhãn trình đọc màn hình đạt (đã xóa, đề xuất Codex viết lại trong `test/`), xem trên bản web khung 375×812.
 - Chưa sửa: các mục mức vừa và nhẹ ở trên; chưa cập nhật màu trên Figma.
+
+## Đã sửa thêm khi làm lại bố cục (10/12/2026)
+
+- Tiêu đề "3 lỗi lặp lại nhiều nhất" đổi thành "Lỗi lặp lại nhiều nhất".
+- Nút "Bắt đầu" ở chi tiết tình huống ghim ở đáy màn.
+- Lửa chuỗi ngày học cùng một màu `streakOrange #E8590C` (3,58:1) ở trang chủ, hồ sơ, bảng chuỗi.
+- Tiêu đề hộp thoại đậm w800 qua `dialogTheme`.
+- Viên "Đã học" ở Lộ trình thay bằng ô biểu tượng ✓ / ▶ và chữ nhỏ.
+- Thang chữ 6 bậc trong `textTheme`; các màn đã làm lại không còn viết thẳng `fontSize`.
+- Màu mới: `heroMint #CDEFD6` (chữ `darkGreen` trên nền này 9,94:1).
