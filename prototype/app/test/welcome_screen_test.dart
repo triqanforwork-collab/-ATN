@@ -24,7 +24,7 @@ void main() {
     );
     expect(find.text('Hà Anh Quân'), findsOneWidget);
     expect(find.text('Vào trang chủ'), findsOneWidget);
-    expect(find.text('Log In'), findsNothing);
+    expect(find.text('Đăng nhập'), findsNothing);
   });
 
   testWidgets('Bấm "Vào trang chủ" đi tới trang chủ', (tester) async {
@@ -51,13 +51,13 @@ void main() {
     await tester.tap(find.text('Không phải bạn? Đăng xuất'));
     await tester.pumpAndSettle();
     expect(repo.savedSession, isNull);
-    expect(find.text('Log In'), findsOneWidget);
+    expect(find.text('Đăng nhập'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 1500));
   });
 
   testWidgets('Chưa có phiên: mở app vào màn đăng nhập', (tester) async {
     await tester.pumpWidget(SpeakingPracticeApp(repository: MockRepository()));
-    expect(find.text('Log In'), findsOneWidget);
+    expect(find.text('Đăng nhập'), findsOneWidget);
     expect(find.byType(FilledButton), findsWidgets);
     await tester.pump(const Duration(milliseconds: 1500));
   });

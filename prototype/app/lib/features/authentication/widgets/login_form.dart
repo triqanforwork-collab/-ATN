@@ -56,7 +56,7 @@ class LoginForm extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Welcome back!',
+              'Mừng bạn quay lại!',
               textAlign: TextAlign.center,
               style: textTheme.headlineMedium?.copyWith(
                 fontSize: 27,
@@ -65,7 +65,7 @@ class LoginForm extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'Continue your English journey.',
+              'Tiếp tục hành trình tiếng Anh của bạn.',
               textAlign: TextAlign.center,
               style: textTheme.bodyMedium?.copyWith(fontSize: 15),
             ),
@@ -89,7 +89,7 @@ class LoginForm extends StatelessWidget {
             WeeSayTextField(
               controller: passwordController,
               focusNode: passwordFocusNode,
-              hintText: 'Password',
+              hintText: 'Mật khẩu',
               prefixIcon: Icons.lock_outline_rounded,
               obscureText: obscurePassword,
               textInputAction: TextInputAction.done,
@@ -97,7 +97,7 @@ class LoginForm extends StatelessWidget {
               onFieldSubmitted: (_) => onLogin(),
               suffixIcon: IconButton(
                 onPressed: isLoading ? null : onTogglePasswordVisibility,
-                tooltip: obscurePassword ? 'Show password' : 'Hide password',
+                tooltip: obscurePassword ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
                 icon: Icon(
                   obscurePassword
                       ? Icons.visibility_off_outlined
@@ -108,10 +108,10 @@ class LoginForm extends StatelessWidget {
               ),
               validator: (value) {
                 if ((value ?? '').isEmpty) {
-                  return 'Please enter your password.';
+                  return 'Hãy nhập mật khẩu.';
                 }
                 if ((value ?? '').length < 6) {
-                  return 'Password should be at least 6 characters.';
+                  return 'Mật khẩu cần ít nhất 6 ký tự.';
                 }
                 return null;
               },
@@ -129,7 +129,7 @@ class LoginForm extends StatelessWidget {
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
-                child: const Text('Forgot password?'),
+                child: const Text('Quên mật khẩu?'),
               ),
             ),
             const SizedBox(height: 12),
@@ -154,7 +154,7 @@ class LoginForm extends StatelessWidget {
                         ),
                       )
                     : const Text(
-                        'Log In',
+                        'Đăng nhập',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
@@ -169,7 +169,7 @@ class LoginForm extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   child: Text(
-                    'or',
+                    'hoặc',
                     style: textTheme.bodyMedium?.copyWith(fontSize: 13),
                   ),
                 ),
@@ -187,12 +187,12 @@ class LoginForm extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
-                  "Don't have an account?",
+                  'Chưa có tài khoản?',
                   style: textTheme.bodyMedium?.copyWith(fontSize: 14),
                 ),
                 TextButton(
                   onPressed: isLoading ? null : onRegister,
-                  child: const Text('Register'),
+                  child: const Text('Đăng ký'),
                 ),
               ],
             ),

@@ -66,7 +66,7 @@ class RegisterForm extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Create account',
+              'Tạo tài khoản',
               textAlign: TextAlign.center,
               style: textTheme.headlineMedium?.copyWith(
                 fontSize: 27,
@@ -75,7 +75,7 @@ class RegisterForm extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'Start your English journey.',
+              'Bắt đầu hành trình tiếng Anh của bạn.',
               textAlign: TextAlign.center,
               style: textTheme.bodyMedium?.copyWith(fontSize: 15),
             ),
@@ -89,7 +89,7 @@ class RegisterForm extends StatelessWidget {
             WeeSayTextField(
               controller: nameController,
               focusNode: nameFocusNode,
-              hintText: 'Full name',
+              hintText: 'Họ và tên',
               prefixIcon: Icons.person_outline_rounded,
               keyboardType: TextInputType.name,
               textInputAction: TextInputAction.next,
@@ -97,10 +97,10 @@ class RegisterForm extends StatelessWidget {
               validator: (value) {
                 final text = value?.trim() ?? '';
                 if (text.isEmpty) {
-                  return 'Please enter your full name.';
+                  return 'Hãy nhập họ và tên.';
                 }
                 if (text.length < 2) {
-                  return 'Name should be at least 2 characters.';
+                  return 'Họ tên cần ít nhất 2 ký tự.';
                 }
                 return null;
               },
@@ -119,14 +119,14 @@ class RegisterForm extends StatelessWidget {
             WeeSayTextField(
               controller: passwordController,
               focusNode: passwordFocusNode,
-              hintText: 'Password',
+              hintText: 'Mật khẩu',
               prefixIcon: Icons.lock_outline_rounded,
               obscureText: obscurePassword,
               textInputAction: TextInputAction.next,
               enabled: !isLoading,
               suffixIcon: IconButton(
                 onPressed: isLoading ? null : onTogglePasswordVisibility,
-                tooltip: obscurePassword ? 'Show password' : 'Hide password',
+                tooltip: obscurePassword ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
                 icon: Icon(
                   obscurePassword
                       ? Icons.visibility_off_outlined
@@ -137,10 +137,10 @@ class RegisterForm extends StatelessWidget {
               ),
               validator: (value) {
                 if ((value ?? '').isEmpty) {
-                  return 'Please enter a password.';
+                  return 'Hãy nhập mật khẩu.';
                 }
                 if ((value ?? '').length < 6) {
-                  return 'Password should be at least 6 characters.';
+                  return 'Mật khẩu cần ít nhất 6 ký tự.';
                 }
                 return null;
               },
@@ -149,7 +149,7 @@ class RegisterForm extends StatelessWidget {
             WeeSayTextField(
               controller: confirmPasswordController,
               focusNode: confirmPasswordFocusNode,
-              hintText: 'Confirm password',
+              hintText: 'Nhập lại mật khẩu',
               prefixIcon: Icons.lock_outline_rounded,
               obscureText: obscureConfirmPassword,
               textInputAction: TextInputAction.done,
@@ -158,8 +158,8 @@ class RegisterForm extends StatelessWidget {
               suffixIcon: IconButton(
                 onPressed: isLoading ? null : onToggleConfirmPasswordVisibility,
                 tooltip: obscureConfirmPassword
-                    ? 'Show confirm password'
-                    : 'Hide confirm password',
+                    ? 'Hiện mật khẩu nhập lại'
+                    : 'Ẩn mật khẩu nhập lại',
                 icon: Icon(
                   obscureConfirmPassword
                       ? Icons.visibility_off_outlined
@@ -170,10 +170,10 @@ class RegisterForm extends StatelessWidget {
               ),
               validator: (value) {
                 if ((value ?? '').isEmpty) {
-                  return 'Please confirm your password.';
+                  return 'Hãy nhập lại mật khẩu.';
                 }
                 if (value != passwordController.text) {
-                  return 'Passwords do not match.';
+                  return 'Mật khẩu nhập lại không khớp.';
                 }
                 return null;
               },
@@ -200,7 +200,7 @@ class RegisterForm extends StatelessWidget {
                         ),
                       )
                     : const Text(
-                        'Register',
+                        'Đăng ký',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
@@ -215,7 +215,7 @@ class RegisterForm extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   child: Text(
-                    'or',
+                    'hoặc',
                     style: textTheme.bodyMedium?.copyWith(fontSize: 13),
                   ),
                 ),
@@ -233,12 +233,12 @@ class RegisterForm extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
-                  'Already have an account?',
+                  'Đã có tài khoản?',
                   style: textTheme.bodyMedium?.copyWith(fontSize: 14),
                 ),
                 TextButton(
                   onPressed: isLoading ? null : onBackToLogin,
-                  child: const Text('Log In'),
+                  child: const Text('Đăng nhập'),
                 ),
               ],
             ),

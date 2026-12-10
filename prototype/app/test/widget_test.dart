@@ -13,10 +13,10 @@ void main() {
     );
 
     expect(find.text('WeeSay'), findsOneWidget);
-    expect(find.text('Welcome back!'), findsOneWidget);
-    expect(find.text('Continue your English journey.'), findsOneWidget);
-    expect(find.text('Log In'), findsOneWidget);
-    expect(find.text('Continue with Google'), findsOneWidget);
+    expect(find.text('Mừng bạn quay lại!'), findsOneWidget);
+    expect(find.text('Tiếp tục hành trình tiếng Anh của bạn.'), findsOneWidget);
+    expect(find.text('Đăng nhập'), findsOneWidget);
+    expect(find.text('Tiếp tục với Google'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 1500));
   });
@@ -59,11 +59,12 @@ void main() {
     );
 
     await tester.enterText(find.byType(TextFormField).first, 'invalid');
-    await tester.tap(find.text('Log In'));
+    await tester.ensureVisible(find.text('Đăng nhập'));
+    await tester.tap(find.text('Đăng nhập'));
     await tester.pump();
 
     expect(
-      find.text('That does not look like a valid email.'),
+      find.text('Email chưa đúng định dạng.'),
       findsOneWidget,
     );
 
@@ -78,12 +79,12 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 1500));
 
-    await tester.ensureVisible(find.text('Register'));
-    await tester.tap(find.text('Register'));
+    await tester.ensureVisible(find.text('Đăng ký'));
+    await tester.tap(find.text('Đăng ký'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Create account'), findsOneWidget);
-    expect(find.text('Start your English journey.'), findsOneWidget);
+    expect(find.text('Tạo tài khoản'), findsOneWidget);
+    expect(find.text('Bắt đầu hành trình tiếng Anh của bạn.'), findsOneWidget);
     expect(find.byType(TextFormField), findsNWidgets(4));
 
     final fields = find.byType(TextFormField);
@@ -92,17 +93,17 @@ void main() {
     await tester.enterText(fields.at(2), '123456');
     await tester.enterText(fields.at(3), '654321');
 
-    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Register'));
-    await tester.tap(find.widgetWithText(FilledButton, 'Register'));
+    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Đăng ký'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Đăng ký'));
     await tester.pump();
 
-    expect(find.text('Passwords do not match.'), findsOneWidget);
+    expect(find.text('Mật khẩu nhập lại không khớp.'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Log In'));
-    await tester.tap(find.text('Log In'));
+    await tester.ensureVisible(find.text('Đăng nhập'));
+    await tester.tap(find.text('Đăng nhập'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Welcome back!'), findsOneWidget);
+    expect(find.text('Mừng bạn quay lại!'), findsOneWidget);
   });
 
   testWidgets(
@@ -113,66 +114,66 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 1500));
 
-      await tester.ensureVisible(find.text('Forgot password?'));
-      await tester.tap(find.text('Forgot password?'));
+      await tester.ensureVisible(find.text('Quên mật khẩu?'));
+      await tester.tap(find.text('Quên mật khẩu?'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Forgot password?'), findsOneWidget);
-      expect(find.text('Send code'), findsOneWidget);
+      expect(find.text('Quên mật khẩu?'), findsOneWidget);
+      expect(find.text('Gửi mã'), findsOneWidget);
 
       await tester.enterText(
         find.byType(TextFormField).first,
         'quan.ha@example.com',
       );
-      await tester.ensureVisible(find.text('Send code'));
-      await tester.tap(find.text('Send code'));
+      await tester.ensureVisible(find.text('Gửi mã'));
+      await tester.tap(find.text('Gửi mã'));
       await tester.pump(const Duration(milliseconds: 600));
       await tester.pumpAndSettle();
 
-      expect(find.text('Enter 6-digit code'), findsOneWidget);
-      expect(find.text('03:00 (180s)'), findsOneWidget);
+      expect(find.text('Nhập mã 6 số'), findsOneWidget);
+      expect(find.text('03:00 (180 giây)'), findsOneWidget);
       for (int i = 0; i < 6; i++) {
         expect(find.byKey(ValueKey('otp_box_$i')), findsOneWidget);
       }
 
       // Đếm ngược sau 1 giây -> 02:59 (179s).
       await tester.pump(const Duration(seconds: 1));
-      expect(find.text('02:59 (179s)'), findsOneWidget);
+      expect(find.text('02:59 (179 giây)'), findsOneWidget);
 
       // Nhập sai mã -> báo lỗi và bắt nhập lại.
       final otpField = find.byKey(const ValueKey('otp_input_field'));
       await tester.enterText(otpField, '999999');
-      await tester.ensureVisible(find.text('Verify code'));
-      await tester.tap(find.text('Verify code'));
+      await tester.ensureVisible(find.text('Xác minh mã'));
+      await tester.tap(find.text('Xác minh mã'));
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(
-        find.text('Incorrect code. Please enter it again.'),
+        find.text('Mã chưa đúng. Hãy nhập lại.'),
         findsOneWidget,
       );
 
       // Nhập đúng mã mẫu 123456 -> sang màn Đổi mật khẩu.
       await tester.enterText(otpField, '123456');
-      await tester.ensureVisible(find.text('Verify code'));
-      await tester.tap(find.text('Verify code'));
+      await tester.ensureVisible(find.text('Xác minh mã'));
+      await tester.tap(find.text('Xác minh mã'));
       await tester.pump(const Duration(milliseconds: 550));
       await tester.pump(const Duration(milliseconds: 800));
       await tester.pumpAndSettle();
 
-      expect(find.text('Create new password'), findsOneWidget);
-      expect(find.text('Reset password'), findsOneWidget);
+      expect(find.text('Tạo mật khẩu mới'), findsOneWidget);
+      expect(find.text('Đặt lại mật khẩu'), findsOneWidget);
 
       // Nhập mật khẩu mới khớp nhau -> quay lại LoginScreen.
       final pwFields = find.byType(TextFormField);
       await tester.enterText(pwFields.at(0), 'newpass123');
       await tester.enterText(pwFields.at(1), 'newpass123');
-      await tester.ensureVisible(find.text('Reset password'));
-      await tester.tap(find.text('Reset password'));
+      await tester.ensureVisible(find.text('Đặt lại mật khẩu'));
+      await tester.tap(find.text('Đặt lại mật khẩu'));
       await tester.pump(const Duration(milliseconds: 700));
       await tester.pump(const Duration(milliseconds: 900));
       await tester.pumpAndSettle();
 
-      expect(find.text('Welcome back!'), findsOneWidget);
+      expect(find.text('Mừng bạn quay lại!'), findsOneWidget);
       await tester.pump(const Duration(milliseconds: 1500));
     },
   );
@@ -190,7 +191,7 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 1500));
 
-    expect(find.text('Welcome back!'), findsOneWidget);
+    expect(find.text('Mừng bạn quay lại!'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     // Chuyển sang tab Phone trên màn hình nhỏ 320x568 vẫn không tràn giao diện.
@@ -219,11 +220,11 @@ void main() {
       find.byKey(const ValueKey('identity_field_phone')),
       '12345',
     );
-    await tester.ensureVisible(find.text('Log In'));
-    await tester.tap(find.text('Log In'));
+    await tester.ensureVisible(find.text('Đăng nhập'));
+    await tester.tap(find.text('Đăng nhập'));
     await tester.pump();
     expect(
-      find.text('Enter a valid 9-11 digit phone number.'),
+      find.text('Số điện thoại cần có 9–11 chữ số.'),
       findsOneWidget,
     );
     await tester.pump(const Duration(milliseconds: 1300));
@@ -239,13 +240,13 @@ void main() {
       find.byKey(const ValueKey('identity_field_phone')),
       '0987654321',
     );
-    await tester.ensureVisible(find.text('Log In'));
-    await tester.tap(find.text('Log In'));
+    await tester.ensureVisible(find.text('Đăng nhập'));
+    await tester.tap(find.text('Đăng nhập'));
     await tester.pump(const Duration(milliseconds: 700));
     await tester.pump(const Duration(milliseconds: 900));
     await tester.pumpAndSettle();
 
-    expect(find.text('Welcome back!'), findsNothing);
+    expect(find.text('Mừng bạn quay lại!'), findsNothing);
   });
 
   testWidgets('Register supports Phone tab switching and phone validation', (
@@ -256,8 +257,8 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 1500));
 
-    await tester.ensureVisible(find.text('Register'));
-    await tester.tap(find.text('Register'));
+    await tester.ensureVisible(find.text('Đăng ký'));
+    await tester.tap(find.text('Đăng ký'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const ValueKey('auth_mode_tab_phone')));
@@ -270,12 +271,12 @@ void main() {
     await tester.enterText(fields.at(2), '123456');
     await tester.enterText(fields.at(3), '123456');
 
-    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Register'));
-    await tester.tap(find.widgetWithText(FilledButton, 'Register'));
+    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Đăng ký'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Đăng ký'));
     await tester.pump();
 
     expect(
-      find.text('Enter a valid 9-11 digit phone number.'),
+      find.text('Số điện thoại cần có 9–11 chữ số.'),
       findsOneWidget,
     );
     await tester.pump(const Duration(milliseconds: 1300));
@@ -296,48 +297,48 @@ void main() {
       '0987654321',
     );
 
-    await tester.ensureVisible(find.text('Forgot password?'));
-    await tester.tap(find.text('Forgot password?'));
+    await tester.ensureVisible(find.text('Quên mật khẩu?'));
+    await tester.tap(find.text('Quên mật khẩu?'));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('identity_field_phone')), findsOneWidget);
     expect(
-      find.text("Enter your phone number and we'll send a 6-digit SMS code."),
+      find.text('Nhập số điện thoại, WeeSay sẽ gửi mã SMS 6 số.'),
       findsOneWidget,
     );
 
-    await tester.ensureVisible(find.text('Send code'));
-    await tester.tap(find.text('Send code'));
+    await tester.ensureVisible(find.text('Gửi mã'));
+    await tester.tap(find.text('Gửi mã'));
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
 
-    expect(find.text('Sent to +84 987654321'), findsOneWidget);
-    expect(find.text('Prototype SMS demo code: 123456'), findsOneWidget);
-    expect(find.text('Change phone'), findsOneWidget);
-    expect(find.text('03:00 (180s)'), findsOneWidget);
+    expect(find.text('Đã gửi đến +84 987654321'), findsOneWidget);
+    expect(find.text('Mã SMS demo của prototype: 123456'), findsOneWidget);
+    expect(find.text('Đổi số điện thoại'), findsOneWidget);
+    expect(find.text('03:00 (180 giây)'), findsOneWidget);
 
     await tester.enterText(
       find.byKey(const ValueKey('otp_input_field')),
       '123456',
     );
-    await tester.ensureVisible(find.text('Verify code'));
-    await tester.tap(find.text('Verify code'));
+    await tester.ensureVisible(find.text('Xác minh mã'));
+    await tester.tap(find.text('Xác minh mã'));
     await tester.pump(const Duration(milliseconds: 550));
     await tester.pump(const Duration(milliseconds: 800));
     await tester.pumpAndSettle();
 
-    expect(find.text('Set a new password for +84 987654321'), findsOneWidget);
+    expect(find.text('Đặt mật khẩu mới cho +84 987654321'), findsOneWidget);
 
     final pwFields = find.byType(TextFormField);
     await tester.enterText(pwFields.at(0), 'newpass123');
     await tester.enterText(pwFields.at(1), 'newpass123');
-    await tester.ensureVisible(find.text('Reset password'));
-    await tester.tap(find.text('Reset password'));
+    await tester.ensureVisible(find.text('Đặt lại mật khẩu'));
+    await tester.tap(find.text('Đặt lại mật khẩu'));
     await tester.pump(const Duration(milliseconds: 700));
     await tester.pump(const Duration(milliseconds: 900));
     await tester.pumpAndSettle();
 
-    expect(find.text('Welcome back!'), findsOneWidget);
+    expect(find.text('Mừng bạn quay lại!'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 1500));
   });
 }

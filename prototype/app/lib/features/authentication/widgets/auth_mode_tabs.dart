@@ -20,10 +20,10 @@ String formatVietnamPhone(String rawPhone) {
 String? validateAuthEmail(String? value) {
   final text = value?.trim() ?? '';
   if (text.isEmpty) {
-    return 'Please enter your email address.';
+    return 'Hãy nhập địa chỉ email.';
   }
   if (!text.contains('@') || !text.contains('.')) {
-    return 'That does not look like a valid email.';
+    return 'Email chưa đúng định dạng.';
   }
   return null;
 }
@@ -32,10 +32,10 @@ String? validateAuthEmail(String? value) {
 String? validateAuthPhone(String? value) {
   final text = value?.trim() ?? '';
   if (text.isEmpty) {
-    return 'Please enter your phone number.';
+    return 'Hãy nhập số điện thoại.';
   }
   if (!RegExp(r'^[0-9]{9,11}$').hasMatch(text)) {
-    return 'Enter a valid 9-11 digit phone number.';
+    return 'Số điện thoại cần có 9–11 chữ số.';
   }
   return null;
 }
@@ -78,7 +78,7 @@ class AuthModeTabs extends StatelessWidget {
           Expanded(
             child: _ModeTabItem(
               key: const ValueKey('auth_mode_tab_phone'),
-              label: 'Phone',
+              label: 'Điện thoại',
               icon: Icons.phone_outlined,
               selected: selectedMode == AuthIdentityMode.phone,
               enabled: enabled,
@@ -184,7 +184,7 @@ class AuthIdentityField extends StatelessWidget {
               key: const ValueKey('identity_field_email'),
               controller: emailController,
               focusNode: emailFocusNode,
-              hintText: 'Email address',
+              hintText: 'Địa chỉ email',
               prefixIcon: Icons.mail_outline_rounded,
               keyboardType: TextInputType.emailAddress,
               textInputAction: textInputAction,
@@ -197,7 +197,7 @@ class AuthIdentityField extends StatelessWidget {
               key: const ValueKey('identity_field_phone'),
               controller: phoneController,
               focusNode: phoneFocusNode,
-              hintText: 'Phone number',
+              hintText: 'Số điện thoại',
               prefixIcon: Icons.phone_outlined,
               // shortcut: hardcode +84, nâng cấp khi hỗ trợ nhiều quốc gia.
               prefixText: '+84 ',

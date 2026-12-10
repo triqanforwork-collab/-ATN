@@ -125,8 +125,8 @@ class _IdentityRequestView extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final subtitle = recoveryMode == AuthIdentityMode.phone
-        ? "Enter your phone number and we'll send a 6-digit SMS code."
-        : "Enter your email and we'll send a 6-digit code.";
+        ? 'Nhập số điện thoại, WeeSay sẽ gửi mã SMS 6 số.'
+        : 'Nhập email, WeeSay sẽ gửi mã 6 số.';
 
     return Form(
       key: formKey,
@@ -134,7 +134,7 @@ class _IdentityRequestView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Forgot password?',
+            'Quên mật khẩu?',
             textAlign: TextAlign.center,
             style: textTheme.headlineMedium?.copyWith(
               fontSize: 27,
@@ -186,7 +186,7 @@ class _IdentityRequestView extends StatelessWidget {
                       ),
                     )
                   : const Text(
-                      'Send code',
+                      'Gửi mã',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
@@ -200,12 +200,12 @@ class _IdentityRequestView extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(
-                'Remember your password?',
+                'Đã nhớ mật khẩu?',
                 style: textTheme.bodyMedium?.copyWith(fontSize: 14),
               ),
               TextButton(
                 onPressed: isLoading ? null : onBackToLogin,
-                child: const Text('Log In'),
+                child: const Text('Đăng nhập'),
               ),
             ],
           ),
@@ -248,7 +248,7 @@ class _OtpVerificationView extends StatelessWidget {
   String _formatTimer(int totalSeconds) {
     final minutes = (totalSeconds ~/ 60).toString().padLeft(2, '0');
     final seconds = (totalSeconds % 60).toString().padLeft(2, '0');
-    return '$minutes:$seconds (${totalSeconds}s)';
+    return '$minutes:$seconds ($totalSeconds giây)';
   }
 
   @override
@@ -262,7 +262,7 @@ class _OtpVerificationView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Enter 6-digit code',
+          'Nhập mã 6 số',
           textAlign: TextAlign.center,
           style: textTheme.headlineMedium?.copyWith(
             fontSize: 25,
@@ -271,7 +271,7 @@ class _OtpVerificationView extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          'Sent to $destination',
+          'Đã gửi đến $destination',
           textAlign: TextAlign.center,
           style: textTheme.bodyMedium?.copyWith(fontSize: 14),
         ),
@@ -285,7 +285,7 @@ class _OtpVerificationView extends StatelessWidget {
           runSpacing: 6,
           children: [
             const Text(
-              'Verification code',
+              'Mã xác minh',
               style: TextStyle(
                 color: AppColors.darkGreen,
                 fontSize: 13,
@@ -312,7 +312,7 @@ class _OtpVerificationView extends StatelessWidget {
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    isExpired ? 'Expired (0s)' : _formatTimer(secondsLeft),
+                    isExpired ? 'Hết hạn (0 giây)' : _formatTimer(secondsLeft),
                     style: TextStyle(
                       color: isExpired
                           ? AppColors.errorRed
@@ -436,8 +436,8 @@ class _OtpVerificationView extends StatelessWidget {
         const SizedBox(height: 10),
         Text(
           isPhone
-              ? 'Prototype SMS demo code: $demoOtp'
-              : 'Prototype demo code: $demoOtp',
+              ? 'Mã SMS demo của prototype: $demoOtp'
+              : 'Mã demo của prototype: $demoOtp',
           textAlign: TextAlign.center,
           style: const TextStyle(
             color: AppColors.textMuted,
@@ -468,7 +468,7 @@ class _OtpVerificationView extends StatelessWidget {
                     ),
                   )
                 : const Text(
-                    'Verify code',
+                    'Xác minh mã',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
@@ -484,7 +484,7 @@ class _OtpVerificationView extends StatelessWidget {
           children: [
             TextButton(
               onPressed: isLoading ? null : onResendCode,
-              child: const Text('Resend code'),
+              child: const Text('Gửi lại mã'),
             ),
             Text(
               '•',
@@ -492,7 +492,7 @@ class _OtpVerificationView extends StatelessWidget {
             ),
             TextButton(
               onPressed: isLoading ? null : onChangeIdentity,
-              child: Text(isPhone ? 'Change phone' : 'Change email'),
+              child: Text(isPhone ? 'Đổi số điện thoại' : 'Đổi email'),
             ),
           ],
         ),

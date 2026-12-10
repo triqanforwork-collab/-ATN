@@ -46,7 +46,7 @@ class ResetPasswordForm extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Create new password',
+              'Tạo mật khẩu mới',
               textAlign: TextAlign.center,
               style: textTheme.headlineMedium?.copyWith(
                 fontSize: 25,
@@ -55,7 +55,7 @@ class ResetPasswordForm extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'Set a new password for $email',
+              'Đặt mật khẩu mới cho $email',
               textAlign: TextAlign.center,
               style: textTheme.bodyMedium?.copyWith(fontSize: 14),
             ),
@@ -63,14 +63,14 @@ class ResetPasswordForm extends StatelessWidget {
             WeeSayTextField(
               controller: passwordController,
               focusNode: passwordFocusNode,
-              hintText: 'New password',
+              hintText: 'Mật khẩu mới',
               prefixIcon: Icons.lock_outline_rounded,
               obscureText: obscurePassword,
               textInputAction: TextInputAction.next,
               enabled: !isLoading,
               suffixIcon: IconButton(
                 onPressed: isLoading ? null : onTogglePasswordVisibility,
-                tooltip: obscurePassword ? 'Show password' : 'Hide password',
+                tooltip: obscurePassword ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
                 icon: Icon(
                   obscurePassword
                       ? Icons.visibility_off_outlined
@@ -81,10 +81,10 @@ class ResetPasswordForm extends StatelessWidget {
               ),
               validator: (value) {
                 if ((value ?? '').isEmpty) {
-                  return 'Please enter a new password.';
+                  return 'Hãy nhập mật khẩu mới.';
                 }
                 if ((value ?? '').length < 6) {
-                  return 'Password should be at least 6 characters.';
+                  return 'Mật khẩu cần ít nhất 6 ký tự.';
                 }
                 return null;
               },
@@ -93,7 +93,7 @@ class ResetPasswordForm extends StatelessWidget {
             WeeSayTextField(
               controller: confirmPasswordController,
               focusNode: confirmPasswordFocusNode,
-              hintText: 'Confirm new password',
+              hintText: 'Nhập lại mật khẩu mới',
               prefixIcon: Icons.lock_outline_rounded,
               obscureText: obscureConfirmPassword,
               textInputAction: TextInputAction.done,
@@ -102,8 +102,8 @@ class ResetPasswordForm extends StatelessWidget {
               suffixIcon: IconButton(
                 onPressed: isLoading ? null : onToggleConfirmPasswordVisibility,
                 tooltip: obscureConfirmPassword
-                    ? 'Show confirm password'
-                    : 'Hide confirm password',
+                    ? 'Hiện mật khẩu nhập lại'
+                    : 'Ẩn mật khẩu nhập lại',
                 icon: Icon(
                   obscureConfirmPassword
                       ? Icons.visibility_off_outlined
@@ -114,10 +114,10 @@ class ResetPasswordForm extends StatelessWidget {
               ),
               validator: (value) {
                 if ((value ?? '').isEmpty) {
-                  return 'Please confirm your new password.';
+                  return 'Hãy nhập lại mật khẩu mới.';
                 }
                 if (value != passwordController.text) {
-                  return 'Passwords do not match.';
+                  return 'Mật khẩu nhập lại không khớp.';
                 }
                 return null;
               },
@@ -144,7 +144,7 @@ class ResetPasswordForm extends StatelessWidget {
                         ),
                       )
                     : const Text(
-                        'Reset password',
+                        'Đặt lại mật khẩu',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,

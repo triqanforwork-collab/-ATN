@@ -172,7 +172,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         timer.cancel();
         setState(() {
           _secondsLeft = 0;
-          _otpError = 'Code expired. Please tap Resend code.';
+          _otpError = 'Mã đã hết hạn. Hãy bấm Gửi lại mã.';
         });
       } else {
         setState(() => _secondsLeft--);
@@ -230,8 +230,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         SnackBar(
           content: Text(
             _recoveryMode == AuthIdentityMode.phone
-                ? 'New 6-digit SMS code sent! (Demo: $_demoOtp)'
-                : 'New 6-digit code sent! (Demo: $_demoOtp)',
+                ? 'Đã gửi mã SMS 6 số mới! (Demo: $_demoOtp)'
+                : 'Đã gửi mã 6 số mới! (Demo: $_demoOtp)',
           ),
           backgroundColor: AppColors.darkGreen,
           behavior: SnackBarBehavior.floating,
@@ -247,14 +247,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   Future<void> _handleVerifyOtp() async {
     if (_secondsLeft <= 0) {
-      setState(() => _otpError = 'Code expired. Please tap Resend code.');
+      setState(() => _otpError = 'Mã đã hết hạn. Hãy bấm Gửi lại mã.');
       _triggerTransientExpression(MascotExpression.surprise);
       return;
     }
 
     final code = _otpController.text.trim();
     if (code.length < 6) {
-      setState(() => _otpError = 'Please enter all 6 digits.');
+      setState(() => _otpError = 'Hãy nhập đủ 6 số.');
       _triggerTransientExpression(MascotExpression.surprise);
       return;
     }
@@ -262,7 +262,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     if (code != _demoOtp) {
       _otpController.clear();
       setState(() {
-        _otpError = 'Incorrect code. Please enter it again.';
+        _otpError = 'Mã chưa đúng. Hãy nhập lại.';
       });
       _otpFocusNode.requestFocus();
       _triggerTransientExpression(MascotExpression.surprise);

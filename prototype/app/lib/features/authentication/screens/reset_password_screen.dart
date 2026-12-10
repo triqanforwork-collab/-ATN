@@ -127,7 +127,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         const SnackBar(
-          content: Text('Password updated! Please log in again.'),
+          content: Text('Đã đổi mật khẩu! Hãy đăng nhập lại.'),
           backgroundColor: AppColors.primaryGreen,
           behavior: SnackBarBehavior.floating,
         ),

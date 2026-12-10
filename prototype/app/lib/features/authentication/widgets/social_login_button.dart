@@ -12,7 +12,7 @@ class SocialLoginButton extends StatelessWidget {
     super.key,
     required this.onPressed,
     this.isLoading = false,
-    this.label = 'Continue with Google',
+    this.label = 'Tiếp tục với Google',
   });
 
   @override
