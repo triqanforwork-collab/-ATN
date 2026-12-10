@@ -8,7 +8,7 @@ https://docs.google.com/spreadsheets/d/1qoR48O5YfPbe9g1Nq3n3hfsmzd9y-R3H5yKsKuLv
 ## Sprint hiện tại
 
 - **Sprint 1** (01/12 – 14/12/2026), còn 4 ngày. Mục tiêu: khảo sát bên liên quan, sản phẩm tương tự, khảo sát người học; tìm hiểu công nghệ.
-- Cam kết 16 điểm, đã xong 0. Toàn dự án: 5/216 điểm (2%), tăng tổng điểm do thêm PB-61..PB-68 (28 điểm).
+- Cam kết 16 điểm, đã xong 2 (PB-05). Toàn dự án: 7/216 điểm (3%).
 - Sprint 0 đã đóng (5/7 điểm): prototype + cụm xác thực chạy trên Pixel 7, commit `96aa86a`.
 
 ## Việc đang làm
@@ -18,14 +18,14 @@ Cột "Agent" là phân công đề xuất; sinh viên chốt trong cột "Agent
 | Mã | Việc | Trạng thái | Agent | Ghi chú |
 |---|---|---|---|---|
 | PB-01 | Chốt các việc còn mở trong đề cương | Treo | Sinh viên | Đã gửi `Docs/Ha_Anh_Quan_15.docx` cho GVHD (10/12), đang chờ phản hồi |
-| PB-05 | Phân tích các bên liên quan | Chờ duyệt | Claude | URD v1.2 mục 2.1: thêm 4 bên liên quan + bảng ảnh hưởng – quan tâm – cách thu thập yêu cầu |
+| PB-05 | Phân tích các bên liên quan | Xong | Claude | URD v1.2 mục 2.1: thêm 4 bên liên quan + bảng ảnh hưởng – quan tâm – cách thu thập yêu cầu |
 | PB-06 | So sánh ELSA, Duolingo Max | Chờ duyệt | Claude | Đã viết mục 1.1.5 trong `Docs/Bao_cao_DATN.docx` (bảng 1.2). Sinh viên cần đối chiếu lại nguồn [24]–[27] |
 | PB-07 | Khảo sát người học bằng Google Form | Đang làm | Sinh viên | Bản nháp 21 câu: `Docs/Khao_sat_nguoi_hoc_PB07.xlsx`, chờ sinh viên duyệt rồi hỏi cô |
 | PB-08 | Tìm hiểu LLM, prompting, structured output | Chờ duyệt | Claude | Đã viết mục 1.1.2 trong `Docs/Bao_cao_DATN.docx` (23 tài liệu tham khảo) |
 | PB-09 | Thử Whisper qua Groq API với 1 file ghi âm | Treo | Codex | Chưa cần làm. Đã có `.gitignore` gốc chặn `.env`. Khi làm: script trong `experiments/`, lấy văn bản + timestamps từng từ |
 | PB-10 | Học FastAPI cơ bản | Đang làm | Sinh viên | Tài liệu đọc: `Docs/Tu_hoc_FastAPI_PB10.docx` (mục 10 có 5 bài tập, gửi Claude chấm) |
-| PB-12 | Yêu cầu chức năng và phi chức năng | Đang làm (Sprint 2) | Claude | URD v1.5 (UR-01..UR-34); SRS v0.2 (FR cho UR-01..UR-20, UR-27..UR-34, NFR-01..12; còn web quản trị, use case, ERD, API) |
-| PB-61..PB-67 | Chuỗi ngày học, lộ trình ôn tập (từ vựng, ngữ pháp, IPA), lịch sử bài ôn, cài đặt, đăng xuất | Đang làm | Claude | Prototype xong (commit `0c738ac`), URD/SRS đã có yêu cầu; backend làm ở sprint 6–8 |
+| PB-12 | Yêu cầu chức năng và phi chức năng | Đang làm (Sprint 2) | Claude | URD v1.5 (UR-01..UR-34); SRS v0.3 (đổi tên tab, đồng ý dữ liệu sau khảo sát) (FR cho UR-01..UR-20, UR-27..UR-34, NFR-01..12; còn web quản trị, use case, ERD, API) |
+| PB-61..PB-67 | Chuỗi ngày học, lộ trình ôn tập (từ vựng, ngữ pháp, IPA), lịch sử bài ôn, cài đặt, đăng xuất | Đang làm | Claude | Prototype xong (commit `0c738ac`), bố cục gọn + tab "Củng cố" (10/12, commit `a90fdf5`); URD/SRS đã có yêu cầu; backend làm ở sprint 6–8 |
 | PB-68 | Soạn đủ nội dung lộ trình ôn tập | Backlog (Sprint 7) | Sinh viên | Hiện có bản mẫu trong `prototype/app/assets/mock/learning_path.json` |
 
 ## Vướng mắc / đề xuất
@@ -41,7 +41,9 @@ Cột "Agent" là phân công đề xuất; sinh viên chốt trong cột "Agent
 - Codex: viết widget test khả năng tiếp cận cho `conversation_screen.dart`: `find.bySemanticsLabel('Micro')` có hành động tap, gửi lượt qua `tester.semantics.tap`, bong bóng có nhãn `Câu của bạn, ổn|có góp ý` (Claude đã chạy bằng test tạm rồi xóa). Cần `tester.ensureSemantics()` và nạp mock bằng `runAsync`.
 - Figma: đổi màu primary trên trang `01 Thiết kế hệ thống` sang `#1E7E47` và chấm trạng thái có ✓/! cho khớp code (rà soát 10/12/2026).
 
-- **Việc ngày 11/12/2026 (sinh viên giao):** dựng lại toàn bộ mockup độ trung thực cao trên Figma trang `03 Mockup`, theo bố cục gọn mới trong code (khối nhóm `SectionGroup`/`GroupTile`, thẻ chính `HeroCard` có linh vật, `StatPill`, `PillTabs`, thanh điều hướng nổi, `LevelPill` mỗi trình độ một viên ở tab Lộ trình + màn con danh sách chủ đề, linh vật ló đầu bám mép thẻ chính; màu primary `#1E7E47`, `heroMint #CDEFD6`, `streakOrange #E8590C`, chấm ✓/!). Cập nhật luôn component ở trang `01 Thiết kế hệ thống`. Nguồn: các màn trong `prototype/app/lib/screens/` và `Docs/superpowers/specs/2026-12-10-bo-cuc-gon-design.md`. Lưu ý giới hạn lượt MCP gói Starter: gộp lệnh lớn.
+- **Việc ngày 11/12/2026 (sinh viên giao):** dựng lại toàn bộ mockup độ trung thực cao trên Figma trang `03 Mockup`, theo bố cục gọn mới trong code (khối nhóm `SectionGroup`/`GroupTile`, thẻ chính `HeroCard` có linh vật, `StatPill`, `PillTabs`, thanh điều hướng nổi, `LevelPill` mỗi trình độ một viên ở tab Củng cố + màn con danh sách chủ đề, linh vật ló đầu bám mép thẻ chính; màu primary `#1E7E47`, `heroMint #CDEFD6`, `streakOrange #E8590C`, chấm ✓/!). Cập nhật luôn component ở trang `01 Thiết kế hệ thống`. Nguồn: các màn trong `prototype/app/lib/screens/` và `Docs/superpowers/specs/2026-12-10-bo-cuc-gon-design.md`. Lưu ý giới hạn lượt MCP gói Starter: gộp lệnh lớn.
+- Codex: thêm widget test cho luồng "khảo sát lần đầu → màn đồng ý → trang chủ" và "làm lại khảo sát không hỏi đồng ý" (cần cuộn tới ô tích vì font test to hơn).
+- Việc Figma 11/12 bổ sung: tên tab mới "Luyện nói", "Củng cố", tiêu đề "Củng cố kiến thức", khối tình huống dạng viên thuốc, màn Cài đặt và các màn còn lại theo bố cục gọn.
 
 ## Nhật ký agent
 
@@ -71,6 +73,5 @@ Mỗi phiên thêm một dòng ở cuối: ngày | agent | mã PB | đã làm | 
 - 10/12/2026 | Claude Code | – | Màn Cài đặt theo bố cục gọn: 5 khối nhóm (Luyện nói, Nhắc học, Học tập, Dữ liệu và quyền riêng tư, Tài khoản), xóa tài khoản tách khối riêng chữ đỏ | xem `git log`
 - 10/12/2026 | Claude Code | – | Bố cục gọn cho các màn còn lại: Đồng ý dữ liệu (thẻ chính + khối nhóm, nút ghim đáy), Góp ý chi tiết (khối theo 4 tiêu chí, lỗi ngữ pháp hiện đủ lời giải thích), Bộ từ / chủ điểm ngữ pháp (thẻ chính + khối nhóm), thẻ lật nền mint, Khảo sát (5 vạch bước, lựa chọn trong khối), Hội thoại (viên mốc tiếp theo, khu micro nổi). Cụm xác thực giữ nguyên vì đã theo bảng tham khảo | xem `git log`
 - 10/12/2026 | Claude Code | – | Màn đồng ý xử lý dữ liệu chuyển lên ngay sau khảo sát lần đầu, đồng ý rồi không hiện lại (làm lại khảo sát hay mở lại app đều không hỏi); chọn "Để sau" thì vẫn hỏi lại trước phiên luyện đầu vì chưa đồng ý không được gửi giọng nói (UR-05). Đã chạy thử bằng widget test tạm rồi xóa | xem `git log`
-- Đề xuất cho Codex: thêm widget test chính thức cho luồng "khảo sát lần đầu → màn đồng ý → trang chủ" và "làm lại khảo sát không hỏi đồng ý" (cần cuộn tới ô tích vì font test to hơn).
 - 10/12/2026 | Claude Code | – | Đổi tên tab: Trang chủ → "Luyện nói" (biểu tượng micro), Lộ trình → "Củng cố" (bóng đèn), tiêu đề "Củng cố kiến thức"; khối tình huống ở tab Luyện nói thành viên thuốc (tối đa 3, nút "Tất cả" mở danh sách đủ); `LevelPill` chuyển sang `common_widgets.dart` | xem `git log`
-- Việc Figma 11/12: dùng tên tab mới "Luyện nói", "Củng cố", tiêu đề "Củng cố kiến thức" và khối tình huống dạng viên thuốc.
+- 10/12/2026 | Claude Code | PB-12 | Chốt ngày: SRS v0.3 (FR-ACC-01 hỏi đồng ý một lần sau khảo sát, FR-LRN-01 tab "Củng cố", 6.1 tên 4 tab); cập nhật AGENTS.md (cấu trúc repo, bố cục gọn), đồng bộ PROGRESS với Sheet (Sprint 1: 2/16 điểm, dự án 7/216); ghi Nhật ký Sheet; push GitHub | xem `git log`
