@@ -141,65 +141,81 @@ class _HomeScreenState extends State<HomeScreen> {
     final name = (_repo.savedSession?.displayName ?? 'bạn').split(' ').last;
     final survey = data.survey;
     final byId = {for (final s in data.scenarios) s.id: s};
+    final recs = [
+      for (final r in data.profile.recommendations)
+        if (byId[r.scenarioId] != null) (byId[r.scenarioId]!, r.reasonVi),
+    ];
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Chào $name!',
-                    style: textTheme.headlineMedium?.copyWith(fontSize: 24),
-                  ),
-                  Text(
-                    'Mục tiêu: ${Labels.goal(survey.goal).toLowerCase()} · '
-                    '${survey.minutesPerDay} phút/ngày',
-                    style: textTheme.bodyMedium,
-                  ),
-                ],
-              ),
-            ),
-            // Bộ đếm chuỗi ngày học; bấm để xem lịch 7 ngày.
-            ActionChip(
-              avatar: const Icon(
-                Icons.local_fire_department,
-                color: Colors.deepOrange,
-              ),
-              label: Text(
-                '${data.streak}',
-                style: const TextStyle(fontWeight: FontWeight.w800),
-              ),
-              tooltip: 'Chuỗi ngày học',
-              onPressed: () => showStreakSheet(context, _repo),
-            ),
-          ],
+        ScreenHeader(
+          'Hôm nay luyện gì?',
+          subtitle: 'Chào $name!',
+          // Bộ đếm chuỗi ngày học; bấm để xem lịch 7 ngày.
+          trailing: StatPill(
+            '${data.streak}',
+            icon: Icons.local_fire_department,
+            iconColor: AppColors.streakOrange,
+            tooltip: 'Chuỗi ngày học',
+            onTap: () => showStreakSheet(context, _repo),
+          ),
         ),
         if (_repo.isNewUser)
           ..._newUserSections(data)
         else ...[
-          const SectionTitle('Gợi ý hôm nay'),
-          for (final r in data.profile.recommendations)
-            if (byId[r.scenarioId] != null)
-              _RecommendationCard(
-                scenario: byId[r.scenarioId]!,
-                reason: r.reasonVi,
-                onTap: () => _openScenario(byId[r.scenarioId]!),
-              ),
-          const SectionTitle('Lỗi bạn hay gặp'),
-          for (final e in data.profile.errorProfile.take(3))
-            ValueBar(
-              label: Labels.errorType(e.type),
-              value: e.count,
-              max: data.profile.errorProfile.first.count,
+          // Gợi ý số 1 thành thẻ chính, kèm lý do (cá nhân hóa có lý do).
+          if (recs.isNotEmpty)
+            _RecommendationHero(
+              scenario: recs.first.$1,
+              reason: recs.first.$2,
+              onTap: () => _openScenario(recs.first.$1),
             ),
+          _StatsRow(survey: survey, sessions: data.profile.history.length),
+          if (recs.length > 1)
+            SectionGroup(
+              title: 'Gợi ý khác',
+              children: [
+                for (final (s, reason) in recs.skip(1))
+                  GroupTile(
+                    leading: _ScenarioIcon(s),
+                    title: s.titleVi,
+                    subtitle: '${s.level} · $reason',
+                    onTap: () => _openScenario(s),
+                  ),
+              ],
+            ),
+          SectionGroup(
+            title: 'Lỗi bạn hay gặp',
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 4),
+            children: [
+              for (final e in data.profile.errorProfile.take(3))
+                ValueBar(
+                  label: Labels.errorType(e.type),
+                  value: e.count,
+                  max: data.profile.errorProfile.first.count,
+                  trackColor: AppColors.white,
+                ),
+            ],
+          ),
         ],
-        SectionTitle('Tất cả tình huống (${data.scenarios.length})'),
-        for (final s in data.scenarios)
-          _ScenarioRow(scenario: s, onTap: () => _openScenario(s)),
+        SectionGroup(
+          title: 'Tất cả tình huống (${data.scenarios.length})',
+          children: [
+            for (final s in data.scenarios)
+              GroupTile(
+                leading: _ScenarioIcon(s),
+                title: s.titleVi,
+                subtitle: '${s.level} · ${s.targetVocab.length} từ mục tiêu',
+                onTap: () => _openScenario(s),
+              ),
+          ],
+        ),
+        Text(
+          'Gợi ý dựa trên trình độ, mục tiêu và lỗi bạn hay mắc.',
+          textAlign: TextAlign.center,
+          style: textTheme.bodySmall,
+        ),
       ],
     );
   }
@@ -215,33 +231,36 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
     return [
-      const SectionTitle('Gợi ý cho bạn'),
-      _RecommendationCard(
+      _RecommendationHero(
         scenario: pick,
         reason:
             'Hợp mục tiêu ${Labels.goal(survey.goal).toLowerCase()} và '
             'trình độ ${survey.level} bạn chọn trong khảo sát.',
         onTap: () => _openScenario(pick),
       ),
-      const SectionTitle('Lỗi hay gặp'),
-      const CardBox(
-        child: EmptyState(
-          title: 'Chưa có hồ sơ lỗi',
-          message:
-              'Sau phiên luyện đầu tiên, WeeSay sẽ ghi lại các lỗi bạn '
-              'hay mắc để gợi ý bài phù hợp.',
-        ),
+      _StatsRow(survey: survey, sessions: 0),
+      const SectionGroup(
+        title: 'Lỗi hay gặp',
+        children: [
+          EmptyState(
+            title: 'Chưa có hồ sơ lỗi',
+            message:
+                'Sau phiên luyện đầu tiên, WeeSay sẽ ghi lại các lỗi bạn '
+                'hay mắc để gợi ý bài phù hợp.',
+          ),
+        ],
       ),
     ];
   }
 }
 
-class _RecommendationCard extends StatelessWidget {
+/// Thẻ chính trang chủ: tình huống gợi ý số 1, lý do và nút "Luyện ngay".
+class _RecommendationHero extends StatelessWidget {
   final Scenario scenario;
   final String reason;
   final VoidCallback onTap;
 
-  const _RecommendationCard({
+  const _RecommendationHero({
     required this.scenario,
     required this.reason,
     required this.onTap,
@@ -249,67 +268,47 @@ class _RecommendationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    return HeroCard(
+      eyebrow: 'Gợi ý cho bạn · ${scenario.level}',
+      title: scenario.titleVi,
+      body: 'Vì sao gợi ý: $reason',
+      actionLabel: 'Luyện ngay',
+      onAction: onTap,
+    );
+  }
+}
+
+/// Hàng viên thông số dưới thẻ chính.
+class _StatsRow extends StatelessWidget {
+  final SurveyResult survey;
+  final int sessions;
+
+  const _StatsRow({required this.survey, required this.sessions});
+
+  @override
+  Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: CardBox(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(scenario.titleVi, style: textTheme.titleMedium),
-                ),
-                TagChip(scenario.level),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: AppColors.lightMint,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Vì sao gợi ý',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.primaryGreen,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    reason,
-                    style: textTheme.bodyMedium?.copyWith(fontSize: 13),
-                  ),
-                ],
-              ),
-            ),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: onTap,
-                child: const Text('Luyện ngay →'),
-              ),
-            ),
-          ],
-        ),
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          StatPill(survey.level, icon: Icons.school_outlined),
+          StatPill(
+            '${survey.minutesPerDay} phút/ngày',
+            icon: Icons.timer_outlined,
+          ),
+          StatPill('$sessions phiên', icon: Icons.forum_outlined),
+        ],
       ),
     );
   }
 }
 
-class _ScenarioRow extends StatelessWidget {
+/// Ô biểu tượng theo mục tiêu của tình huống.
+class _ScenarioIcon extends StatelessWidget {
   final Scenario scenario;
-  final VoidCallback onTap;
-
-  const _ScenarioRow({required this.scenario, required this.onTap});
+  const _ScenarioIcon(this.scenario);
 
   static const _icons = {
     'travel': Icons.flight_takeoff,
@@ -319,26 +318,18 @@ class _ScenarioRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      onTap: onTap,
-      leading: Container(
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(
-          color: AppColors.lightMint,
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Icon(
-          _icons[scenario.goal] ?? Icons.chat_bubble_outline,
-          color: AppColors.primaryGreen,
-        ),
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(12),
       ),
-      title: Text(scenario.titleVi),
-      subtitle: Text(
-        '${scenario.level} · ${scenario.targetVocab.length} từ mục tiêu',
+      child: Icon(
+        _icons[scenario.goal] ?? Icons.chat_bubble_outline,
+        color: AppColors.primaryGreen,
+        size: 22,
       ),
-      trailing: const Icon(Icons.chevron_right),
     );
   }
 }
@@ -395,7 +386,7 @@ Future<void> showStreakSheet(BuildContext context, MockRepository repo) async {
           const Icon(
             Icons.local_fire_department,
             size: 48,
-            color: Colors.deepOrange,
+            color: AppColors.streakOrange,
           ),
           Text(
             '$streak ngày liên tiếp',

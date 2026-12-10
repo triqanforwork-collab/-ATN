@@ -130,12 +130,14 @@ class ValueBar extends StatelessWidget {
   final String label;
   final int value;
   final int max;
+  final Color trackColor;
 
   const ValueBar({
     super.key,
     required this.label,
     required this.value,
     required this.max,
+    this.trackColor = AppColors.lightMint,
   });
 
   @override
@@ -157,7 +159,7 @@ class ValueBar extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: max == 0 ? 0 : value / max,
                 minHeight: 10,
-                backgroundColor: AppColors.lightMint,
+                backgroundColor: trackColor,
                 color: AppColors.primaryGreen,
               ),
             ),
