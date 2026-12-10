@@ -34,18 +34,13 @@ class HistoryScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
-              child: Text(
-                'Lịch sử',
-                style: textTheme.headlineMedium?.copyWith(fontSize: 24),
-              ),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 16, 20, 0),
+              child: ScreenHeader('Lịch sử'),
             ),
-            const TabBar(
-              tabs: [
-                Tab(text: 'Phiên hội thoại'),
-                Tab(text: 'Bài ôn tập'),
-              ],
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
+              child: PillTabs(['Phiên hội thoại', 'Bài ôn tập']),
             ),
             Expanded(
               child: TabBarView(
@@ -86,73 +81,73 @@ class HistoryScreen extends StatelessWidget {
           );
         }
 
+        final avg = profile.history.isEmpty
+            ? 0
+            : profile.history.fold(0, (n, h) => n + h.avgScore) ~/
+                  profile.history.length;
         return ListView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
           children: [
-            const SectionTitle('Xu hướng lỗi · 4 tuần gần đây'),
-            for (final t in profile.errorTrend)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                dense: true,
-                title: Text(Labels.errorType(t.type)),
-                subtitle: Text('${t.from} → ${t.to}'),
-                trailing: Text(
-                  t.to < t.from
-                      ? 'giảm ${t.from - t.to}'
-                      : t.to > t.from
-                      ? 'tăng ${t.to - t.from}'
-                      : 'giữ nguyên',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: t.to < t.from
-                        ? AppColors.primaryGreen
+            HeroCard(
+              eyebrow: 'Tổng quan',
+              title: '${profile.history.length} phiên đã luyện',
+              body: 'Điểm trung bình $avg/100',
+            ),
+            SectionGroup(
+              title: 'Xu hướng lỗi · 4 tuần gần đây',
+              children: [
+                for (final t in profile.errorTrend)
+                  GroupTile(
+                    icon: t.to < t.from
+                        ? Icons.trending_down
                         : t.to > t.from
+                        ? Icons.trending_up
+                        : Icons.trending_flat,
+                    iconColor: t.to > t.from
                         ? AppColors.errorRed
-                        : AppColors.textMuted,
-                  ),
-                ),
-              ),
-            const SectionTitle('Các phiên đã luyện'),
-            for (final h in profile.history)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: CardBox(
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              titles[h.scenarioId] ?? h.scenarioId,
-                              style: textTheme.titleMedium,
-                            ),
-                            Text(
-                              '${Labels.date(h.date)} · ${Labels.mode(h.mode)}',
-                              style: textTheme.bodyMedium?.copyWith(
-                                fontSize: 13,
-                              ),
-                            ),
-                          ],
-                        ),
+                        : AppColors.primaryGreen,
+                    title: Labels.errorType(t.type),
+                    subtitle: '${t.from} → ${t.to} lỗi',
+                    trailing: Text(
+                      t.to < t.from
+                          ? 'giảm ${t.from - t.to}'
+                          : t.to > t.from
+                          ? 'tăng ${t.to - t.from}'
+                          : 'giữ nguyên',
+                      style: textTheme.labelMedium?.copyWith(
+                        color: t.to < t.from
+                            ? AppColors.primaryGreen
+                            : t.to > t.from
+                            ? AppColors.errorRed
+                            : AppColors.textMuted,
                       ),
-                      Column(
-                        children: [
-                          Text(
-                            '${h.avgScore}',
-                            style: const TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.primaryGreen,
-                            ),
+                    ),
+                  ),
+              ],
+            ),
+            SectionGroup(
+              title: 'Các phiên đã luyện',
+              children: [
+                for (final h in profile.history)
+                  GroupTile(
+                    icon: Icons.forum_outlined,
+                    title: titles[h.scenarioId] ?? h.scenarioId,
+                    subtitle: '${Labels.date(h.date)} · ${Labels.mode(h.mode)}',
+                    trailing: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '${h.avgScore}',
+                          style: textTheme.titleLarge?.copyWith(
+                            color: AppColors.primaryGreen,
                           ),
-                          const Text('điểm', style: TextStyle(fontSize: 12)),
-                        ],
-                      ),
-                    ],
+                        ),
+                        Text('điểm', style: textTheme.bodySmall),
+                      ],
+                    ),
                   ),
-                ),
-              ),
+              ],
+            ),
           ],
         );
       },
@@ -252,16 +247,18 @@ class _ReviewHistoryState extends State<_ReviewHistory> {
           onTap: () => _open(i.screen),
         );
         return ListView(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
           children: [
-            if (learning.isNotEmpty) ...[
-              SectionTitle('Đang học dở (${learning.length})'),
-              ...learning.map(card),
-            ],
-            if (finished.isNotEmpty) ...[
-              SectionTitle('Đã học (${finished.length})'),
-              ...finished.map(card),
-            ],
+            if (learning.isNotEmpty)
+              SectionGroup(
+                title: 'Đang học dở (${learning.length})',
+                children: learning.map(card).toList(),
+              ),
+            if (finished.isNotEmpty)
+              SectionGroup(
+                title: 'Đã học (${finished.length})',
+                children: finished.map(card).toList(),
+              ),
           ],
         );
       },
