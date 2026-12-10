@@ -3,12 +3,12 @@
 Bản chụp ngắn của Google Sheet "Tiến độ đồ án tốt nghiệp" cho agent không đọc được Sheet. Lệch nhau thì theo Sheet:
 https://docs.google.com/spreadsheets/d/1qoR48O5YfPbe9g1Nq3n3hfsmzd9y-R3H5yKsKuLvH9s/edit
 
-**Đồng bộ lần cuối:** 09/12/2026 (Claude Code). Cập nhật trạng thái theo chỉ đạo của sinh viên: 10/12/2026.
+**Đồng bộ lần cuối:** 10/12/2026 (Claude Code).
 
 ## Sprint hiện tại
 
 - **Sprint 1** (01/12 – 14/12/2026), còn 4 ngày. Mục tiêu: khảo sát bên liên quan, sản phẩm tương tự, khảo sát người học; tìm hiểu công nghệ.
-- Cam kết 16 điểm, đã xong 0. Toàn dự án: 5/188 điểm (3%).
+- Cam kết 16 điểm, đã xong 0. Toàn dự án: 5/216 điểm (2%), tăng tổng điểm do thêm PB-61..PB-68 (28 điểm).
 - Sprint 0 đã đóng (5/7 điểm): prototype + cụm xác thực chạy trên Pixel 7, commit `96aa86a`.
 
 ## Việc đang làm
@@ -24,7 +24,9 @@ Cột "Agent" là phân công đề xuất; sinh viên chốt trong cột "Agent
 | PB-08 | Tìm hiểu LLM, prompting, structured output | Chờ duyệt | Claude | Đã viết mục 1.1.2 trong `Docs/Bao_cao_DATN.docx` (23 tài liệu tham khảo) |
 | PB-09 | Thử Whisper qua Groq API với 1 file ghi âm | Treo | Codex | Chưa cần làm. Đã có `.gitignore` gốc chặn `.env`. Khi làm: script trong `experiments/`, lấy văn bản + timestamps từng từ |
 | PB-10 | Học FastAPI cơ bản | Đang làm | Sinh viên | Tài liệu đọc: `Docs/Tu_hoc_FastAPI_PB10.docx` (mục 10 có 5 bài tập, gửi Claude chấm) |
-| PB-12 | Yêu cầu chức năng và phi chức năng | Đang làm (Sprint 2) | Claude | URD v1.4 (UR-01..UR-27); SRS v0.1 (khung, đã điền FR cho UR-01..UR-20 và NFR-01..12; còn web quản trị, use case, ERD, API) |
+| PB-12 | Yêu cầu chức năng và phi chức năng | Đang làm (Sprint 2) | Claude | URD v1.5 (UR-01..UR-34); SRS v0.2 (FR cho UR-01..UR-20, UR-27..UR-34, NFR-01..12; còn web quản trị, use case, ERD, API) |
+| PB-61..PB-67 | Chuỗi ngày học, lộ trình ôn tập (từ vựng, ngữ pháp, IPA), lịch sử bài ôn, cài đặt, đăng xuất | Đang làm | Claude | Prototype xong (commit `0c738ac`), URD/SRS đã có yêu cầu; backend làm ở sprint 6–8 |
+| PB-68 | Soạn đủ nội dung lộ trình ôn tập | Backlog (Sprint 7) | Sinh viên | Hiện có bản mẫu trong `prototype/app/assets/mock/learning_path.json` |
 
 ## Vướng mắc / đề xuất
 
@@ -57,3 +59,4 @@ Mỗi phiên thêm một dòng ở cuối: ngày | agent | mã PB | đã làm | 
 - 10/12/2026 | Claude Code | PB-12 | Yêu cầu thay đổi: chuỗi ngày học (trang chủ + bottom sheet lịch 7 ngày), tab Lộ trình ôn tập 3 tab với thẻ từ vựng lật, chủ điểm ngữ pháp nối hồ sơ lỗi, bảng 44 âm IPA; lịch sử thêm tab Bài ôn tập (đang học dở/đã học); hồ sơ thêm Cài đặt, Cách dùng, Đăng xuất. Analyze sạch, 14/14 test pass, đã xem trên web | xem `git log`
 - 10/12/2026 | Claude Code | PB-61..PB-68 | Thêm 8 mục backlog mới vào Sheet (epic mới Lộ trình ôn tập, Tài khoản ở tab Tổng quan); ghi Nhật ký ngày 10/12 (sửa dòng ghi nhầm ngày 12/10/2026) | xem `git log`
 - 10/12/2026 | Claude Code | PB-12, PB-61..PB-68 | URD v1.5: UR-28..UR-34, nhóm F (5.6), quy trình 6 (4.6), phạm vi V1, thuật ngữ, EXT-04/06, truy vết. SRS v0.2: FR-AUTH-12, FR-ACC-05..08, mục 3.11 FR-STRK, 3.12 FR-LRN, 2 bảng dữ liệu mới, 6.1, truy vết. Đã xuất PDF kiểm tra bố cục | xem `git log`
+- 10/12/2026 | Claude Code | – | Trình bày lại tab Nhật ký trên Sheet: mỗi việc một dòng, ngày chỉ ở dòng đầu, kẻ ngăn giữa các ngày; đồng bộ PROGRESS.md với Sheet (điểm dự án, PB-12, PB-61..PB-68) | xem `git log`
