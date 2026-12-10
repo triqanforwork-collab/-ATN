@@ -255,96 +255,144 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(title: const Text('Cài đặt')),
       body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
-          const SectionTitle('Luyện nói'),
-          const Text('Chế độ phản hồi mặc định'),
-          const SizedBox(height: 8),
-          SegmentedButton<PracticeMode>(
-            segments: const [
-              ButtonSegment(
-                value: PracticeMode.practice,
-                label: Text('Luyện tập'),
+          SectionGroup(
+            title: 'Luyện nói',
+            padding: const EdgeInsets.fromLTRB(6, 6, 6, 10),
+            children: [
+              const GroupTile(
+                icon: Icons.tune,
+                title: 'Chế độ phản hồi mặc định',
+                subtitle: 'Vẫn đổi được ở từng tình huống',
               ),
-              ButtonSegment(
-                value: PracticeMode.simulation,
-                label: Text('Mô phỏng thực tế'),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
+                child: SegmentedButton<PracticeMode>(
+                  style: SegmentedButton.styleFrom(
+                    backgroundColor: AppColors.white,
+                    selectedBackgroundColor: AppColors.primaryGreen,
+                    selectedForegroundColor: AppColors.white,
+                    side: const BorderSide(color: AppColors.border),
+                  ),
+                  segments: const [
+                    ButtonSegment(
+                      value: PracticeMode.practice,
+                      label: Text('Luyện tập'),
+                    ),
+                    ButtonSegment(
+                      value: PracticeMode.simulation,
+                      label: Text('Mô phỏng thực tế'),
+                    ),
+                  ],
+                  selected: {_repo.defaultMode},
+                  onSelectionChanged: (v) =>
+                      setState(() => _repo.defaultMode = v.first),
+                ),
+              ),
+              GroupTile(
+                icon: Icons.record_voice_over_outlined,
+                title: 'Tốc độ giọng đọc AI',
+                trailing: Text(
+                  '${_repo.ttsSpeed.toStringAsFixed(2)}x',
+                  style: t.titleMedium,
+                ),
+              ),
+              Slider(
+                value: _repo.ttsSpeed,
+                min: 0.5,
+                max: 1.5,
+                divisions: 4,
+                label: '${_repo.ttsSpeed}x',
+                inactiveColor: AppColors.white,
+                onChanged: (v) => setState(() => _repo.ttsSpeed = v),
               ),
             ],
-            selected: {_repo.defaultMode},
-            onSelectionChanged: (v) =>
-                setState(() => _repo.defaultMode = v.first),
           ),
-          const SizedBox(height: 16),
-          Text('Tốc độ giọng đọc AI: ${_repo.ttsSpeed.toStringAsFixed(2)}x'),
-          Slider(
-            value: _repo.ttsSpeed,
-            min: 0.5,
-            max: 1.5,
-            divisions: 4,
-            label: '${_repo.ttsSpeed}x',
-            onChanged: (v) => setState(() => _repo.ttsSpeed = v),
-          ),
-          const SectionTitle('Nhắc học'),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Nhắc học hằng ngày'),
-            value: _repo.reminderOn,
-            onChanged: (v) => setState(() => _repo.reminderOn = v),
-          ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            enabled: _repo.reminderOn,
-            title: const Text('Giờ nhắc'),
-            trailing: Text(_repo.reminderTime),
-            onTap: _pickTime,
-          ),
-          const SectionTitle('Học tập'),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Làm lại khảo sát đầu vào'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => SurveyScreen(repository: _repo),
+          SectionGroup(
+            title: 'Nhắc học',
+            children: [
+              GroupTile(
+                icon: Icons.notifications_none,
+                title: 'Nhắc học hằng ngày',
+                subtitle: 'Giữ chuỗi ngày học',
+                trailing: Switch(
+                  value: _repo.reminderOn,
+                  onChanged: (v) => setState(() => _repo.reminderOn = v),
+                ),
+                onTap: () =>
+                    setState(() => _repo.reminderOn = !_repo.reminderOn),
               ),
-            ),
-          ),
-          const SectionTitle('Dữ liệu và quyền riêng tư'),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Chính sách dữ liệu'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Chính sách dữ liệu sẽ có ở bản sau.'),
+              Opacity(
+                opacity: _repo.reminderOn ? 1 : 0.5,
+                child: GroupTile(
+                  icon: Icons.schedule,
+                  title: 'Giờ nhắc',
+                  trailing: StatPill(
+                    _repo.reminderTime,
+                    color: AppColors.white,
+                  ),
+                  onTap: _repo.reminderOn ? _pickTime : null,
+                ),
               ),
-            ),
+            ],
           ),
-          FutureBuilder<UserProfile>(
-            future: _repo.getUserProfile(),
-            builder: (context, s) => ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Đã đồng ý xử lý dữ liệu'),
-              trailing: Text(
-                _repo.consentGiven && s.hasData
-                    ? Labels.date(s.data!.consentDate)
-                    : 'Chưa',
+          SectionGroup(
+            title: 'Học tập',
+            children: [
+              GroupTile(
+                icon: Icons.quiz_outlined,
+                title: 'Làm lại khảo sát đầu vào',
+                subtitle: 'Cập nhật trình độ, mục tiêu, thời gian học',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => SurveyScreen(repository: _repo),
+                  ),
+                ),
               ),
-            ),
+            ],
           ),
-          const SizedBox(height: 24),
-          OutlinedButton(
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.errorRed,
-            ),
-            onPressed: _confirmDelete,
-            child: const Text('Xóa tài khoản'),
+          SectionGroup(
+            title: 'Dữ liệu và quyền riêng tư',
+            children: [
+              GroupTile(
+                icon: Icons.privacy_tip_outlined,
+                title: 'Chính sách dữ liệu',
+                onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Chính sách dữ liệu sẽ có ở bản sau.'),
+                  ),
+                ),
+              ),
+              FutureBuilder<UserProfile>(
+                future: _repo.getUserProfile(),
+                builder: (context, s) => GroupTile(
+                  icon: Icons.verified_user_outlined,
+                  title: 'Đồng ý xử lý dữ liệu',
+                  subtitle: _repo.consentGiven && s.hasData
+                      ? 'Đã đồng ý ngày ${Labels.date(s.data!.consentDate)}'
+                      : 'Chưa đồng ý',
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 32),
+          // Vùng nguy hiểm tách riêng, chữ đỏ, mở hộp thoại xác nhận 2 bước.
+          SectionGroup(
+            title: 'Tài khoản',
+            children: [
+              GroupTile(
+                icon: Icons.delete_outline,
+                iconColor: AppColors.errorRed,
+                title: 'Xóa tài khoản',
+                subtitle: 'Xóa vĩnh viễn dữ liệu và bản ghi giọng nói',
+                onTap: _confirmDelete,
+              ),
+            ],
+          ),
         ],
       ),
     );

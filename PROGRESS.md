@@ -68,3 +68,4 @@ Mỗi phiên thêm một dòng ở cuối: ngày | agent | mã PB | đã làm | 
 - 10/12/2026 | Claude Code | – | Sửa 3 lỗi nặng từ rà soát giao diện: màu primary `#1E7E47`, chấm ✓/! + vàng đậm, Semantics cho micro và bong bóng | xem `git log`
 - 10/12/2026 | Claude Code | – | Thiết kế lại bố cục gọn (học cách sắp xếp từ ảnh mẫu, màu theo bảng tham khảo WS): widget chung, thanh điều hướng nổi, Hồ sơ, Trang chủ, Lộ trình, Lịch sử, Chi tiết tình huống, Tổng kết; thang chữ 6 bậc, tiêu đề hộp thoại đậm | xem `git log`
 - 10/12/2026 | Claude Code | – | Lộ trình gom theo trình độ (viên thuốc `LevelPill`, bấm mở màn con), IPA gom theo nhóm; thẻ chính dùng linh vật động ló đầu, vẫy tay một lần khi vào tab (TickerMode), tắt nháy mắt định kỳ, tôn trọng "giảm chuyển động" | xem `git log`
+- 10/12/2026 | Claude Code | – | Màn Cài đặt theo bố cục gọn: 5 khối nhóm (Luyện nói, Nhắc học, Học tập, Dữ liệu và quyền riêng tư, Tài khoản), xóa tài khoản tách khối riêng chữ đỏ | xem `git log`
