@@ -223,10 +223,7 @@ class RegisterForm extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 16),
-            SocialLoginButton(
-              isLoading: isLoading,
-              onPressed: onGoogleSignUp,
-            ),
+            SocialLoginButton(isLoading: isLoading, onPressed: onGoogleSignUp),
             const SizedBox(height: 14),
             Wrap(
               alignment: WrapAlignment.center,

@@ -73,7 +73,10 @@ class WeeSayTextField extends StatelessWidget {
           padding: const EdgeInsets.only(left: 16, right: 10),
           child: Icon(prefixIcon, color: AppColors.textMuted, size: 20),
         ),
-        prefixIconConstraints: const BoxConstraints(minWidth: 46, minHeight: 24),
+        prefixIconConstraints: const BoxConstraints(
+          minWidth: 46,
+          minHeight: 24,
+        ),
         prefixText: prefixText,
         prefixStyle: const TextStyle(
           color: AppColors.darkGreen,

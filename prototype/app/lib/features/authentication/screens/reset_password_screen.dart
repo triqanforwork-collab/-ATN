@@ -142,8 +142,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       expression: _expression,
       lookProgress: 0.0,
       typingEnergy: 0.0,
-      onMascotTap: () =>
-          _triggerTransientExpression(MascotExpression.greeting),
+      onMascotTap: () => _triggerTransientExpression(MascotExpression.greeting),
       card: ResetPasswordForm(
         formKey: _formKey,
         email: widget.email,

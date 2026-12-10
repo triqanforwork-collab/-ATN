@@ -30,6 +30,10 @@ class WeeSayMascotHead extends StatefulWidget {
   final double width;
   final VoidCallback? onTap;
 
+  /// Nháy mắt định kỳ khi đứng yên. Tắt ở thẻ chính các tab để linh vật chỉ
+  /// động một lần khi vào tab, không động liên tục.
+  final bool blink;
+
   const WeeSayMascotHead({
     super.key,
     required this.expression,
@@ -37,6 +41,7 @@ class WeeSayMascotHead extends StatefulWidget {
     this.emailTypingEnergy = 0.0,
     this.width = 230,
     this.onTap,
+    this.blink = true,
   });
 
   @override
@@ -95,6 +100,7 @@ class _WeeSayMascotHeadState extends State<WeeSayMascotHead>
 
   void _scheduleBlink() {
     _blinkTimer?.cancel();
+    if (!widget.blink) return;
     _blinkTimer = Timer.periodic(MascotAnimations.blinkInterval, (_) async {
       if (!mounted) return;
       if (widget.expression == MascotExpression.idle ||
@@ -208,15 +214,15 @@ class _WeeSayMascotHeadState extends State<WeeSayMascotHead>
           final bounceY = widget.expression == MascotExpression.success
               ? -6.0 * Curves.easeInOut.transform(_actionController.value)
               : widget.expression == MascotExpression.surprise
-                  ? -5.0 * math.sin(_actionController.value * math.pi)
-                  : 0.0;
+              ? -5.0 * math.sin(_actionController.value * math.pi)
+              : 0.0;
 
           final headTilt = lookX * 0.045;
           final capPopY = widget.expression == MascotExpression.success
               ? -3.0 * Curves.easeInOut.transform(_actionController.value)
               : widget.expression == MascotExpression.surprise
-                  ? -4.5 * math.sin(_actionController.value * math.pi)
-                  : 0.0;
+              ? -4.5 * math.sin(_actionController.value * math.pi)
+              : 0.0;
           final tasselSway =
               math.sin(_capTasselController.value * math.pi * 2) *
                   (1.0 - _capTasselController.value) *
@@ -258,10 +264,10 @@ class _WeeSayMascotHeadState extends State<WeeSayMascotHead>
                         child: CustomPaint(
                           painter: _GraduationCapPainter(
                             tasselSway: tasselSway,
-                            extraTilt: widget.expression ==
-                                    MascotExpression.greeting
+                            extraTilt:
+                                widget.expression == MascotExpression.greeting
                                 ? math.sin(_actionController.value * math.pi) *
-                                    0.025
+                                      0.025
                                 : 0.0,
                           ),
                         ),
@@ -294,8 +300,7 @@ class WeeSayMascotForeground extends StatefulWidget {
   });
 
   @override
-  State<WeeSayMascotForeground> createState() =>
-      _WeeSayMascotForegroundState();
+  State<WeeSayMascotForeground> createState() => _WeeSayMascotForegroundState();
 }
 
 class _WeeSayMascotForegroundState extends State<WeeSayMascotForeground>
@@ -349,7 +354,8 @@ class _WeeSayMascotForegroundState extends State<WeeSayMascotForeground>
 
     if (widget.expression == MascotExpression.greeting ||
         widget.expression == MascotExpression.success) {
-      _actionController.duration = widget.expression == MascotExpression.greeting
+      _actionController.duration =
+          widget.expression == MascotExpression.greeting
           ? MascotAnimations.waveDuration
           : MascotAnimations.celebrateDuration;
       _actionController.repeat(reverse: true);
@@ -928,10 +934,7 @@ class _GraduationCapPainter extends CustomPainter {
   final double tasselSway;
   final double extraTilt;
 
-  _GraduationCapPainter({
-    required this.tasselSway,
-    required this.extraTilt,
-  });
+  _GraduationCapPainter({required this.tasselSway, required this.extraTilt});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1144,10 +1147,7 @@ class _MascotForegroundPainter extends CustomPainter {
 
     wsPainter.paint(
       canvas,
-      Offset(
-        w * 0.50 - wsPainter.width / 2,
-        h * 0.755 - wsPainter.height / 2,
-      ),
+      Offset(w * 0.50 - wsPainter.width / 2, h * 0.755 - wsPainter.height / 2),
     );
   }
 
@@ -1249,9 +1249,11 @@ class _MascotForegroundPainter extends CustomPainter {
     final leftTarget = Offset.lerp(leftCover, leftPeek, peekProgress)!;
     final rightTarget = Offset.lerp(rightCover, rightPeek, peekProgress)!;
 
-    final leftHand = Offset.lerp(leftRest, leftTarget, coverProgress)! +
+    final leftHand =
+        Offset.lerp(leftRest, leftTarget, coverProgress)! +
         Offset(-w * arcSwing, 0);
-    final rightHand = Offset.lerp(rightRest, rightTarget, coverProgress)! +
+    final rightHand =
+        Offset.lerp(rightRest, rightTarget, coverProgress)! +
         Offset(w * arcSwing, 0);
 
     _drawCleanArmAndMittenPaw(
@@ -1362,11 +1364,7 @@ class _MascotForegroundPainter extends CustomPainter {
       padPaint,
     );
     canvas.drawCircle(Offset(0, -pawH * 0.24), pawW * 0.09, padPaint);
-    canvas.drawCircle(
-      Offset(pawW * 0.22, -pawH * 0.18),
-      pawW * 0.09,
-      padPaint,
-    );
+    canvas.drawCircle(Offset(pawW * 0.22, -pawH * 0.18), pawW * 0.09, padPaint);
     canvas.restore();
   }
 
@@ -1441,14 +1439,7 @@ class _MascotForegroundPainter extends CustomPainter {
     );
 
     canvas.drawPath(armPath, armFill);
-    _drawRotatedPawShape(
-      canvas,
-      handCenter,
-      pawW,
-      pawH,
-      pawAngle,
-      whiteFill,
-    );
+    _drawRotatedPawShape(canvas, handCenter, pawW, pawH, pawAngle, whiteFill);
 
     canvas.save();
     canvas.translate(handCenter.dx, handCenter.dy);

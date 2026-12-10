@@ -361,8 +361,8 @@ class _OtpVerificationView extends StatelessWidget {
                               color: hasError
                                   ? AppColors.errorRed
                                   : isCurrent
-                                      ? AppColors.primaryGreen
-                                      : AppColors.border,
+                                  ? AppColors.primaryGreen
+                                  : AppColors.border,
                               width: isCurrent ? 2.0 : 1.5,
                             ),
                           ),
@@ -469,10 +469,7 @@ class _OtpVerificationView extends StatelessWidget {
                   )
                 : const Text(
                     'Xác minh mã',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                   ),
           ),
         ),
@@ -486,10 +483,7 @@ class _OtpVerificationView extends StatelessWidget {
               onPressed: isLoading ? null : onResendCode,
               child: const Text('Gửi lại mã'),
             ),
-            Text(
-              '•',
-              style: textTheme.bodyMedium?.copyWith(fontSize: 14),
-            ),
+            Text('•', style: textTheme.bodyMedium?.copyWith(fontSize: 14)),
             TextButton(
               onPressed: isLoading ? null : onChangeIdentity,
               child: Text(isPhone ? 'Đổi số điện thoại' : 'Đổi email'),

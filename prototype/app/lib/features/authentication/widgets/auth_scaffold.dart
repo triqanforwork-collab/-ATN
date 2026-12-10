@@ -10,8 +10,9 @@ import 'mascot_widget.dart';
 ) {
   final text = controller.text;
   final selection = controller.selection;
-  final caretIndex =
-      selection.baseOffset >= 0 ? selection.baseOffset : text.length;
+  final caretIndex = selection.baseOffset >= 0
+      ? selection.baseOffset
+      : text.length;
   final normalized = ((caretIndex / 24.0) * 2.0 - 1.0).clamp(-1.0, 1.0);
   final energy = (text.length / 8.0).clamp(0.0, 1.0);
   return (lookProgress: normalized, typingEnergy: energy);

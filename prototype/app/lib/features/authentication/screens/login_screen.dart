@@ -215,8 +215,7 @@ class _LoginScreenState extends State<LoginScreen> {
       expression: _expression,
       lookProgress: _lookProgress,
       typingEnergy: _identityTypingEnergy,
-      onMascotTap: () =>
-          _triggerTransientExpression(MascotExpression.greeting),
+      onMascotTap: () => _triggerTransientExpression(MascotExpression.greeting),
       card: LoginForm(
         formKey: _formKey,
         authMode: _authMode,

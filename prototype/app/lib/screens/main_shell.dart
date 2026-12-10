@@ -36,24 +36,32 @@ class _MainShellState extends State<MainShell> {
   Widget build(BuildContext context) {
     final repo = widget.repository;
     return Scaffold(
+      // TickerMode tắt animation ở tab đang ẩn; bật lại khi chọn tab, linh vật
+      // trong thẻ chính nghe tín hiệu này để vẫy tay một lần.
       body: IndexedStack(
         index: _tab,
         children: [
-          HomeScreen(
-            key: ValueKey('home$_refresh'),
-            repository: repo,
-            onSessionFinished: _goHome,
-          ),
-          LearningPathScreen(key: ValueKey('path$_refresh'), repository: repo),
-          HistoryScreen(
-            key: ValueKey('history$_refresh-$_tab'),
-            repository: repo,
-            onStartPractice: () => setState(() => _tab = 0),
-          ),
-          ProfileScreen(
-            key: ValueKey('profile$_refresh-$_tab'),
-            repository: repo,
-          ),
+          for (final (i, page) in <Widget>[
+            HomeScreen(
+              key: ValueKey('home$_refresh'),
+              repository: repo,
+              onSessionFinished: _goHome,
+            ),
+            LearningPathScreen(
+              key: ValueKey('path$_refresh'),
+              repository: repo,
+            ),
+            HistoryScreen(
+              key: ValueKey('history$_refresh-$_tab'),
+              repository: repo,
+              onStartPractice: () => setState(() => _tab = 0),
+            ),
+            ProfileScreen(
+              key: ValueKey('profile$_refresh-$_tab'),
+              repository: repo,
+            ),
+          ].indexed)
+            TickerMode(enabled: i == _tab, child: page),
         ],
       ),
       // Thanh điều hướng nổi: viên bo tròn cách mép dưới, có bóng nhẹ.

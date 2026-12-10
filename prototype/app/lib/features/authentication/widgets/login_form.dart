@@ -177,10 +177,7 @@ class LoginForm extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 16),
-            SocialLoginButton(
-              isLoading: isLoading,
-              onPressed: onGoogleLogin,
-            ),
+            SocialLoginButton(isLoading: isLoading, onPressed: onGoogleLogin),
             const SizedBox(height: 14),
             Wrap(
               alignment: WrapAlignment.center,

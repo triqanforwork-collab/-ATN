@@ -1,6 +1,11 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
+import '../features/authentication/animations/mascot_animation.dart';
+import '../features/authentication/widgets/mascot_widget.dart';
 
 /// Các widget nhỏ dùng lại ở nhiều màn (tương ứng component `wf/...` trong Figma).
 
@@ -443,15 +448,20 @@ class GroupTile extends StatelessWidget {
 }
 
 /// Thẻ chính của màn: nhãn viết hoa, tiêu đề lớn, nội dung, nút; linh vật WS
-/// ngồi góc phải, nhô lên khỏi mép thẻ như bảng tham khảo.
-class HeroCard extends StatelessWidget {
+/// động ló đầu lên mép thẻ như bảng tham khảo (đầu nằm sau thẻ, hai tay bám
+/// lên mép thẻ).
+///
+/// Linh vật vẫy tay một lần (~1,5 giây) khi thẻ hiện ra hoặc khi quay lại tab
+/// chứa nó, rồi đứng yên. Không nháy mắt định kỳ. Người dùng bật "giảm chuyển
+/// động" trong máy thì linh vật đứng yên luôn.
+class HeroCard extends StatefulWidget {
   final String eyebrow;
   final String title;
   final String? body;
   final Widget? extra;
   final String? actionLabel;
   final VoidCallback? onAction;
-  final double mascotSize;
+  final double mascotWidth;
 
   const HeroCard({
     super.key,
@@ -461,64 +471,130 @@ class HeroCard extends StatelessWidget {
     this.extra,
     this.actionLabel,
     this.onAction,
-    this.mascotSize = 92,
+    this.mascotWidth = 104,
   });
+
+  @override
+  State<HeroCard> createState() => _HeroCardState();
+}
+
+class _HeroCardState extends State<HeroCard> {
+  static const _waveTime = Duration(milliseconds: 1500);
+
+  MascotExpression _expression = MascotExpression.idle;
+  Timer? _timer;
+  ValueListenable<TickerModeData>? _tickerMode;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // TickerMode bật lại = tab chứa thẻ vừa được chọn (xem MainShell).
+    final notifier = TickerMode.getValuesNotifier(context);
+    if (notifier != _tickerMode) {
+      _tickerMode?.removeListener(_onTickerMode);
+      _tickerMode = notifier..addListener(_onTickerMode);
+      if (notifier.value.enabled) _wave();
+    }
+  }
+
+  void _onTickerMode() {
+    if (_tickerMode!.value.enabled) _wave();
+  }
+
+  void _wave() {
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return;
+    _timer?.cancel();
+    setState(() => _expression = MascotExpression.greeting);
+    _timer = Timer(_waveTime, () {
+      if (mounted) setState(() => _expression = MascotExpression.idle);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _tickerMode?.removeListener(_onTickerMode);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    final w = widget.mascotWidth;
+    // Cùng tỉ lệ với cụm màn xác thực: mép thẻ ở 76% chiều cao linh vật.
+    final cardTop = w * kMascotAspectRatio * 0.76;
+
     return Padding(
-      padding: const EdgeInsets.only(top: 18, bottom: 20),
+      padding: const EdgeInsets.only(bottom: 20),
       child: Stack(
-        clipBehavior: Clip.none,
         children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: AppColors.heroMint,
-              borderRadius: BorderRadius.circular(24),
+          Positioned(
+            top: 0,
+            right: 12,
+            child: ExcludeSemantics(
+              child: WeeSayMascotHead(
+                expression: _expression,
+                width: w,
+                blink: false,
+              ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Chừa chỗ bên phải cho linh vật.
-                Padding(
-                  padding: EdgeInsets.only(right: mascotSize - 8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        eyebrow.toUpperCase(),
-                        style: t.labelMedium?.copyWith(
-                          color: AppColors.darkGreen,
-                          letterSpacing: 0.8,
-                        ),
+          ),
+          Padding(
+            padding: EdgeInsets.only(top: cardTop),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: AppColors.heroMint,
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Chừa chỗ bên phải cho hai tay linh vật bám mép thẻ.
+                  Padding(
+                    padding: EdgeInsets.only(right: w * 0.7),
+                    child: Text(
+                      widget.eyebrow.toUpperCase(),
+                      style: t.labelMedium?.copyWith(
+                        color: AppColors.darkGreen,
+                        letterSpacing: 0.8,
                       ),
-                      const SizedBox(height: 6),
-                      Text(title, style: t.titleLarge),
-                    ],
+                    ),
                   ),
-                ),
-                if (body != null) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    body!,
-                    style: t.bodySmall?.copyWith(color: AppColors.darkGreen),
-                  ),
+                  const SizedBox(height: 6),
+                  Text(widget.title, style: t.titleLarge),
+                  if (widget.body != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      widget.body!,
+                      style: t.bodySmall?.copyWith(color: AppColors.darkGreen),
+                    ),
+                  ],
+                  ?widget.extra,
+                  if (widget.actionLabel != null) ...[
+                    const SizedBox(height: 14),
+                    FilledButton(
+                      onPressed: widget.onAction,
+                      child: Text(widget.actionLabel!),
+                    ),
+                  ],
                 ],
-                ?extra,
-                if (actionLabel != null) ...[
-                  const SizedBox(height: 14),
-                  FilledButton(onPressed: onAction, child: Text(actionLabel!)),
-                ],
-              ],
+              ),
             ),
           ),
           Positioned(
-            top: -22,
-            right: 8,
-            child: ExcludeSemantics(child: MascotImage(size: mascotSize)),
+            top: 0,
+            right: 12,
+            child: IgnorePointer(
+              child: ExcludeSemantics(
+                child: WeeSayMascotForeground(
+                  expression: _expression,
+                  width: w,
+                  cardTopOffset: cardTop,
+                ),
+              ),
+            ),
           ),
         ],
       ),

@@ -315,8 +315,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       expression: _expression,
       lookProgress: _lookProgress,
       typingEnergy: _typingEnergy,
-      onMascotTap: () =>
-          _triggerTransientExpression(MascotExpression.greeting),
+      onMascotTap: () => _triggerTransientExpression(MascotExpression.greeting),
       card: ForgotPasswordForm(
         formKey: _formKey,
         recoveryMode: _recoveryMode,

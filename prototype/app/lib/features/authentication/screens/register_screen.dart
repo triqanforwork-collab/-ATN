@@ -239,8 +239,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       expression: _expression,
       lookProgress: _lookProgress,
       typingEnergy: _typingEnergy,
-      onMascotTap: () =>
-          _triggerTransientExpression(MascotExpression.greeting),
+      onMascotTap: () => _triggerTransientExpression(MascotExpression.greeting),
       card: RegisterForm(
         formKey: _formKey,
         authMode: _authMode,
