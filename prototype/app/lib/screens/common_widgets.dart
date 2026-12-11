@@ -732,7 +732,7 @@ class LevelPill extends StatelessWidget {
   static const order = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
   // Nền pastel nhạt + biểu tượng đậm cùng tông (tương phản biểu tượng ≥ 3:1).
-  static const _style = {
+  static const styles = {
     'A1': (Color(0xFFE3F6E8), Color(0xFF1E7E47), Icons.abc),
     'A2': (Color(0xFFEDE7FB), Color(0xFF5B3FA8), Icons.chat_bubble_outline),
     'B1': (Color(0xFFFFF3D6), Color(0xFF8A5A00), Icons.work_outline),
@@ -744,7 +744,7 @@ class LevelPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final (bg, fg, defaultIcon) = _style[level] ?? _style['A1']!;
+    final (bg, fg, defaultIcon) = styles[level] ?? styles['A1']!;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Material(

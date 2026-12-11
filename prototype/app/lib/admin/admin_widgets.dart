@@ -1,0 +1,548 @@
+import 'package:flutter/material.dart';
+
+import '../core/theme/app_colors.dart';
+import '../screens/common_widgets.dart';
+
+/// Widget dùng chung cho các trang web quản trị. Cùng ngôn ngữ thiết kế với
+/// app người học (bảng tham khảo WS): thẻ trắng bo 20, viền xanh nhạt, viên
+/// thuốc nền mint; bảng số liệu giữ gọn để đọc nhanh trên màn hình rộng.
+
+/// Màu nền vùng nội dung: trắng ngả mint để thẻ trắng nổi lên.
+const adminCanvas = Color(0xFFF4FAF5);
+
+/// Màu thứ hai trong biểu đồ (chế độ mô phỏng); đã kiểm tra với
+/// primaryGreen: tách biệt được với người mù màu, tương phản ≥ 3:1 trên nền trắng.
+const chartPurple = Color(0xFF7A5FC9);
+
+String fmtDate(DateTime d) =>
+    '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+
+String fmtDateTime(DateTime d) =>
+    '${fmtDate(d)} ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+
+/// `1234567` → `1.234.567` (dấu chấm phân cách nghìn theo tiếng Việt).
+String fmtInt(int n) =>
+    n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => '.');
+
+/// Khung cuộn chung cho mọi trang: lề rộng, nội dung tối đa 1280px.
+class AdminPage extends StatelessWidget {
+  final List<Widget> children;
+  const AdminPage({super.key, required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(32, 28, 32, 40),
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1280),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: children,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Đầu trang: tiêu đề, mô tả ngắn, các nút hành động bên phải.
+class AdminPageHeader extends StatelessWidget {
+  final String title;
+  final String? subtitle;
+  final List<Widget> actions;
+  final VoidCallback? onBack;
+
+  const AdminPageHeader(
+    this.title, {
+    super.key,
+    this.subtitle,
+    this.actions = const [],
+    this.onBack,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Row(
+        children: [
+          if (onBack != null) ...[
+            IconButton(
+              tooltip: 'Quay lại',
+              onPressed: onBack,
+              icon: const Icon(Icons.arrow_back),
+            ),
+            const SizedBox(width: 4),
+          ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: t.headlineMedium),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 2),
+                  Text(subtitle!, style: t.bodyMedium),
+                ],
+              ],
+            ),
+          ),
+          for (final a in actions) ...[const SizedBox(width: 10), a],
+        ],
+      ),
+    );
+  }
+}
+
+/// Thẻ trắng chứa một khối nội dung, có tiêu đề tùy chọn.
+class AdminCard extends StatelessWidget {
+  final String? title;
+  final Widget? trailing;
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+
+  const AdminCard({
+    super.key,
+    this.title,
+    this.trailing,
+    required this.child,
+    this.padding = const EdgeInsets.all(20),
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border),
+      ),
+      padding: padding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (title != null) ...[
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title!,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                ?trailing,
+              ],
+            ),
+            const SizedBox(height: 14),
+          ],
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+/// Ô số liệu chính: biểu tượng trong ô mint, nhãn, con số lớn, ghi chú nhỏ.
+class StatTile extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+  final String? note;
+
+  const StatTile({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.value,
+    this.note,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return AdminCard(
+      padding: const EdgeInsets.all(18),
+      child: Row(
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: AppColors.lightMint,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Icon(icon, color: AppColors.primaryGreen),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: t.labelMedium),
+                Text(value, style: t.headlineMedium),
+                if (note != null) Text(note!, style: t.bodySmall),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Lưới tự xuống dòng: mỗi ô rộng tối thiểu [minWidth].
+class ResponsiveGrid extends StatelessWidget {
+  final List<Widget> children;
+  final double minWidth;
+  final double gap;
+
+  const ResponsiveGrid({
+    super.key,
+    required this.children,
+    this.minWidth = 240,
+    this.gap = 16,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, c) {
+        final cols = (c.maxWidth / minWidth).floor().clamp(1, children.length);
+        final w = (c.maxWidth - gap * (cols - 1)) / cols;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [for (final ch in children) SizedBox(width: w, child: ch)],
+        );
+      },
+    );
+  }
+}
+
+/// Nhãn trạng thái nhỏ dạng viên thuốc: luôn có chữ, không chỉ dựa vào màu.
+class StatusBadge extends StatelessWidget {
+  final String label;
+  final Color fg;
+  final Color bg;
+  final IconData? icon;
+
+  const StatusBadge(
+    this.label, {
+    super.key,
+    this.fg = AppColors.primaryGreen,
+    this.bg = AppColors.lightMint,
+    this.icon,
+  });
+
+  const StatusBadge.warn(String label, {Key? key, IconData? icon})
+    : this(
+        label,
+        key: key,
+        fg: const Color(0xFF8A5A00),
+        bg: const Color(0xFFFFF3D6),
+        icon: icon,
+      );
+
+  const StatusBadge.danger(String label, {Key? key, IconData? icon})
+    : this(
+        label,
+        key: key,
+        fg: AppColors.errorRed,
+        bg: const Color(0xFFFDECEC),
+        icon: icon,
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 14, color: fg),
+            const SizedBox(width: 4),
+          ],
+          Text(
+            label,
+            style: TextStyle(
+              color: fg,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Viên trình độ màu pastel lấy cùng bảng màu với [LevelPill] của app.
+class LevelBadge extends StatelessWidget {
+  final String level;
+  const LevelBadge(this.level, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final (bg, fg, _) = LevelPill.styles[level] ?? LevelPill.styles['A1']!;
+    return StatusBadge(level, fg: fg, bg: bg);
+  }
+}
+
+/// Bảng dữ liệu trong thẻ: tiêu đề cột nhỏ, dòng cao vừa, cuộn ngang khi hẹp.
+class AdminTable extends StatelessWidget {
+  final List<String> columns;
+  final List<DataRow> rows;
+  final Set<int> numericColumns;
+
+  const AdminTable({
+    super.key,
+    required this.columns,
+    required this.rows,
+    this.numericColumns = const {},
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, c) => SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minWidth: c.maxWidth),
+          child: DataTable(
+            headingRowHeight: 44,
+            dataRowMinHeight: 52,
+            dataRowMaxHeight: 64,
+            horizontalMargin: 12,
+            columnSpacing: 24,
+            showCheckboxColumn: false,
+            headingTextStyle: Theme.of(context).textTheme.labelMedium,
+            dataTextStyle: const TextStyle(
+              fontSize: 14,
+              color: AppColors.darkGreen,
+            ),
+            dividerThickness: 0.6,
+            columns: [
+              for (var i = 0; i < columns.length; i++)
+                DataColumn(
+                  label: Text(columns[i]),
+                  numeric: numericColumns.contains(i),
+                ),
+            ],
+            rows: rows,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Biểu đồ cột một chuỗi: mỗi cột có chú thích khi rê chuột, nhãn trục dưới
+/// thưa (đầu, giữa, cuối), giá trị lớn nhất ghi trực tiếp trên cột.
+class MiniBarChart extends StatelessWidget {
+  final List<int> values;
+  final List<String> labels;
+  final String unit;
+  final double height;
+
+  const MiniBarChart({
+    super.key,
+    required this.values,
+    required this.labels,
+    required this.unit,
+    this.height = 180,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final maxV = values.reduce((a, b) => a > b ? a : b);
+    final small = Theme.of(context).textTheme.bodySmall;
+    return Column(
+      children: [
+        SizedBox(
+          height: height,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              for (var i = 0; i < values.length; i++)
+                Expanded(
+                  child: Tooltip(
+                    message: '${labels[i]}: ${values[i]} $unit',
+                    child: Padding(
+                      // Khe 2px giữa các cột.
+                      padding: const EdgeInsets.symmetric(horizontal: 1),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          if (values[i] == maxV)
+                            Text('${values[i]}', style: small),
+                          Container(
+                            height: (height - 22) * values[i] / maxV,
+                            decoration: BoxDecoration(
+                              color: i == values.length - 1
+                                  ? AppColors.primaryGreen
+                                  : AppColors.primaryGreen.withValues(
+                                      alpha: 0.55,
+                                    ),
+                              borderRadius: const BorderRadius.vertical(
+                                top: Radius.circular(4),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const Divider(height: 1, color: AppColors.border),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            Text(labels.first, style: small),
+            const Spacer(),
+            Text(labels[labels.length ~/ 2], style: small),
+            const Spacer(),
+            Text(labels.last, style: small),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Thanh 100% hai phần có chú giải và số phần trăm ghi trực tiếp.
+class ShareBar extends StatelessWidget {
+  final String leftLabel;
+  final int left;
+  final String rightLabel;
+  final int right;
+
+  const ShareBar({
+    super.key,
+    required this.leftLabel,
+    required this.left,
+    required this.rightLabel,
+    required this.right,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    Widget legend(Color c, String label, int v) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 12,
+          height: 12,
+          decoration: BoxDecoration(
+            color: c,
+            borderRadius: BorderRadius.circular(3),
+          ),
+        ),
+        const SizedBox(width: 6),
+        Text('$label · $v%', style: const TextStyle(fontSize: 14)),
+      ],
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              flex: left,
+              child: Tooltip(
+                message: '$leftLabel: $left%',
+                child: Container(
+                  height: 18,
+                  decoration: const BoxDecoration(
+                    color: AppColors.primaryGreen,
+                    borderRadius: BorderRadius.horizontal(
+                      left: Radius.circular(6),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 2),
+            Expanded(
+              flex: right,
+              child: Tooltip(
+                message: '$rightLabel: $right%',
+                child: Container(
+                  height: 18,
+                  decoration: const BoxDecoration(
+                    color: chartPurple,
+                    borderRadius: BorderRadius.horizontal(
+                      right: Radius.circular(6),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 20,
+          runSpacing: 6,
+          children: [
+            legend(AppColors.primaryGreen, leftLabel, left),
+            legend(chartPurple, rightLabel, right),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Hộp thoại xác nhận hành động khó hoàn tác (xóa, khóa).
+Future<bool> confirmAction(
+  BuildContext context, {
+  required String title,
+  required String message,
+  required String confirmLabel,
+  bool danger = false,
+}) async {
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(title),
+      content: Text(message),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: const Text('Hủy'),
+        ),
+        FilledButton(
+          style: dialogButtonStyle.copyWith(
+            backgroundColor: danger
+                ? const WidgetStatePropertyAll(AppColors.errorRed)
+                : null,
+          ),
+          onPressed: () => Navigator.pop(ctx, true),
+          child: Text(confirmLabel),
+        ),
+      ],
+    ),
+  );
+  return ok ?? false;
+}
+
+void showToast(BuildContext context, String message) {
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text(message),
+      behavior: SnackBarBehavior.floating,
+      width: 420,
+    ),
+  );
+}

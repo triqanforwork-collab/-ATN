@@ -42,6 +42,9 @@ Cột "Agent" là phân công đề xuất; sinh viên chốt trong cột "Agent
 
 - Codex: thêm widget test cho luồng "khảo sát lần đầu → màn đồng ý → trang chủ" và "làm lại khảo sát không hỏi đồng ý" (cần cuộn tới ô tích vì font test to hơn).
 
+- Codex: viết widget test cho web quản trị (`lib/main_admin.dart`, `lib/admin/`): đăng nhập (email sai định dạng báo lỗi, mật khẩu trống báo lỗi) → Tổng quan; Tình huống: thêm mới qua form (thiếu trường bắt buộc / ít hơn 2 mốc thì báo lỗi), ẩn, xóa có xác nhận; Người dùng: lọc trình độ + trạng thái, khóa/mở khóa; Phiên luyện: mở chi tiết, đánh dấu và bỏ đánh dấu góp ý sai; Cấu hình mô hình: đổi mô hình chính thì mô hình cũ vào đầu danh sách dự phòng, nút Lưu chỉ bật khi có thay đổi. Cần `tester.view.physicalSize` rộng ≥ 1280 để thấy menu đầy đủ; màn đăng nhập có linh vật chạy animation nên không dùng `pumpAndSettle` ở đó.
+- Web quản trị: tiếp theo viết SRS mục 3.10 + use case admin, rồi mockup Figma (gói Starter có thể còn bị chặn lượt MCP).
+
 ## Nhật ký agent
 
 Mỗi phiên thêm một dòng ở cuối: ngày | agent | mã PB | đã làm | commit.
@@ -74,3 +77,4 @@ Mỗi phiên thêm một dòng ở cuối: ngày | agent | mã PB | đã làm | 
 - 10/12/2026 | Claude Code | PB-12 | Chốt ngày: SRS v0.3 (FR-ACC-01 hỏi đồng ý một lần sau khảo sát, FR-LRN-01 tab "Củng cố", 6.1 tên 4 tab); cập nhật AGENTS.md (cấu trúc repo, bố cục gọn), đồng bộ PROGRESS với Sheet (Sprint 1: 2/16 điểm, dự án 7/216); ghi Nhật ký Sheet; push GitHub | xem `git log`
 - 11/12/2026 | Claude Code | PB-12 | Mockup hi-fi trên Figma khớp code hiện tại: trang `01 Thiết kế hệ thống` có biến màu `Màu WeeSay` (AppColors, heroMint, streakOrange, màu 6 trình độ), 9 kiểu chữ theo TextTheme (Roboto), 45 biểu tượng, linh vật WS, component nút/ô nhập/chip/StatPill/GroupTile/thanh tiêu đề/thanh điều hướng nổi 4 tab/chấm ✓ !; trang `03 Mockup` có 42 màn chia 7 section (AUTH 7, ONB 5, HOME 5, PRAC 6, PRAC trạng thái 6, LEARN 7, ACC 9), mã mới HOME-03, PRAC-03f, LEARN-01..04a, ACC-01b, ACC-02a, ACC-04, ACC-05. Chưa có: web quản trị | commit này
 - 11/12/2026 | Claude Code | PB-12 | Gắn liên kết bấm thử trên trang `03 Mockup`: 165 liên kết (nút, dòng, viên tình huống, tab con, thanh điều hướng nổi 4 tab, nút quay lại); 2 điểm bắt đầu luồng: AUTH-01 (đã lưu phiên) và AUTH-02 (đăng nhập mới). Xem bằng nút Present trên Figma | commit này
+- 11/12/2026 | Claude Code | PB-12 | Prototype web quản trị Flutter (UR-20..UR-26): `lib/main_admin.dart` + `lib/admin/`, đăng nhập linh vật, menu trái, 7 trang dữ liệu mock; analyze sạch, 14/14 test, đã xem trên web 1440 và 1024px | commit này

@@ -4,8 +4,26 @@
     {
       "name": "weesay-web",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8765", "--directory", "prototype/app/build/web"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8765",
+        "--directory",
+        "prototype/app/build/web"
+      ],
       "port": 8765
+    },
+    {
+      "name": "weesay-admin-web",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8766",
+        "--directory",
+        "prototype/app/build/admin_web"
+      ],
+      "port": 8766
     }
   ]
 }
