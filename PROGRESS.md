@@ -24,7 +24,7 @@ Cột "Agent" là phân công đề xuất; sinh viên chốt trong cột "Agent
 | PB-08 | Tìm hiểu LLM, prompting, structured output | Chờ duyệt | Claude | Đã viết mục 1.1.2 trong `Docs/Bao_cao_DATN.docx` (23 tài liệu tham khảo) |
 | PB-09 | Thử Whisper qua Groq API với 1 file ghi âm | Treo | Claude | Chưa cần làm. Đã có `.gitignore` gốc chặn `.env`. Khi làm: script trong `experiments/`, lấy văn bản + timestamps từng từ |
 | PB-10 | Học FastAPI cơ bản | Đang làm | Sinh viên | Tài liệu đọc: `Docs/Tu_hoc_FastAPI_PB10.docx` (mục 10 có 5 bài tập, gửi Claude chấm) |
-| PB-12 | Yêu cầu chức năng và phi chức năng | Đang làm (Sprint 2) | Claude | URD v1.5 (UR-01..UR-34); SRS v0.3 (đổi tên tab, đồng ý dữ liệu sau khảo sát) (FR cho UR-01..UR-20, UR-27..UR-34, NFR-01..12; còn web quản trị, use case, ERD, API) |
+| PB-12 | Yêu cầu chức năng và phi chức năng | Đang làm (Sprint 2) | Claude | URD v1.5 (UR-01..UR-34); SRS v0.4 (FR cho UR-01..UR-34 gồm web quản trị FR-ADM, NFR-01..12, use case quản trị viên UC-A01..08; còn sơ đồ use case, use case người học, ERD, API) |
 | PB-61..PB-67 | Chuỗi ngày học, lộ trình ôn tập (từ vựng, ngữ pháp, IPA), lịch sử bài ôn, cài đặt, đăng xuất | Đang làm | Claude | Prototype xong (commit `0c738ac`), bố cục gọn + tab "Củng cố" (10/12, commit `a90fdf5`); URD/SRS đã có yêu cầu; backend làm ở sprint 6–8 |
 | PB-68 | Soạn đủ nội dung lộ trình ôn tập | Backlog (Sprint 7) | Sinh viên | Hiện có bản mẫu trong `prototype/app/assets/mock/learning_path.json` |
 
@@ -44,7 +44,7 @@ Cột "Agent" là phân công đề xuất; sinh viên chốt trong cột "Agent
 - Claude (nhận từ Codex): thêm widget test cho luồng "khảo sát lần đầu → màn đồng ý → trang chủ" và "làm lại khảo sát không hỏi đồng ý" (cần cuộn tới ô tích vì font test to hơn).
 
 - Claude (nhận từ Codex): viết widget test cho web quản trị (`lib/main_admin.dart`, `lib/admin/`): đăng nhập (email sai định dạng báo lỗi, mật khẩu trống báo lỗi) → Tổng quan; Tình huống: thêm mới qua form (thiếu trường bắt buộc / ít hơn 2 mốc thì báo lỗi), ẩn, xóa có xác nhận; Người dùng: lọc trình độ + trạng thái, khóa/mở khóa; Phiên luyện: mở chi tiết, đánh dấu và bỏ đánh dấu góp ý sai; Cấu hình mô hình: đổi mô hình chính thì mô hình cũ vào đầu danh sách dự phòng, nút Lưu chỉ bật khi có thay đổi. Cần `tester.view.physicalSize` rộng ≥ 1280 để thấy menu đầy đủ; màn đăng nhập có linh vật chạy animation nên không dùng `pumpAndSettle` ở đó.
-- Web quản trị: tiếp theo viết SRS mục 3.10 + use case admin, rồi mockup Figma (gói Starter có thể còn bị chặn lượt MCP).
+- Web quản trị: SRS v0.4 đã có mục 3.10 (FR-ADM-01..32) và use case UC-A01..08 (11/12). Còn: sơ đồ use case, mockup Figma (gói Starter có thể còn bị chặn lượt MCP). Prototype cần sửa cho khớp SRS khi làm backend: xóa mềm tình huống đã có phiên, nhật ký thao tác quản trị, xuất CSV thành tải tệp.
 
 ## Nhật ký agent
 
@@ -79,3 +79,5 @@ Mỗi phiên thêm một dòng ở cuối: ngày | agent | mã PB | đã làm | 
 - 11/12/2026 | Claude Code | PB-12 | Mockup hi-fi trên Figma khớp code hiện tại: trang `01 Thiết kế hệ thống` có biến màu `Màu WeeSay` (AppColors, heroMint, streakOrange, màu 6 trình độ), 9 kiểu chữ theo TextTheme (Roboto), 45 biểu tượng, linh vật WS, component nút/ô nhập/chip/StatPill/GroupTile/thanh tiêu đề/thanh điều hướng nổi 4 tab/chấm ✓ !; trang `03 Mockup` có 42 màn chia 7 section (AUTH 7, ONB 5, HOME 5, PRAC 6, PRAC trạng thái 6, LEARN 7, ACC 9), mã mới HOME-03, PRAC-03f, LEARN-01..04a, ACC-01b, ACC-02a, ACC-04, ACC-05. Chưa có: web quản trị | commit này
 - 11/12/2026 | Claude Code | PB-12 | Gắn liên kết bấm thử trên trang `03 Mockup`: 165 liên kết (nút, dòng, viên tình huống, tab con, thanh điều hướng nổi 4 tab, nút quay lại); 2 điểm bắt đầu luồng: AUTH-01 (đã lưu phiên) và AUTH-02 (đăng nhập mới). Xem bằng nút Present trên Figma | commit này
 - 11/12/2026 | Claude Code | PB-12 | Prototype web quản trị Flutter (UR-20..UR-26): `lib/main_admin.dart` + `lib/admin/`, đăng nhập linh vật, menu trái, 7 trang dữ liệu mock; analyze sạch, 14/14 test, đã xem trên web 1440 và 1024px | commit này
+- 11/12/2026 | Claude Code | – | Bỏ Codex khỏi nhóm agent (hết gói): việc test, review, script thử nghiệm chuyển cho Claude Code | 33e7022
+- 11/12/2026 | Claude Code | PB-12 | SRS v0.4: mục 3.10 web quản trị FR-ADM-01..32 (yêu cầu chung, tình huống, người dùng, thống kê, phiên luyện, theo dõi AI + CSV, cấu hình mô hình, prompt + đánh dấu góp ý sai); mục 4.3 đặc tả UC-A01..UC-A08; quy ước mã UC; 3 bảng dữ liệu mới; giao diện web quản trị (6.1); ma trận truy vết UR-20..26 → FR → UC. Đã xuất PDF bằng Word kiểm tra bố cục (30 trang) | commit này
