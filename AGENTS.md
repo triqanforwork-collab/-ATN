@@ -149,6 +149,13 @@ Lịch sprint chi tiết (12 sprint, 01/12/2026 – 09/05/2027) nằm ở tab Sp
 - Đã bổ sung mục Docker (`1.2.5` và `4.1.1–4.1.3`), đổi tên mục `3.3` thành `"Tích hợp các mô hình LLM và cơ chế dự phòng"`, sửa `"roleplay"` viết thường và đồng nhất ô chữ ký `"GIẢNG VIÊN HƯỚNG DẪN"` trong `Docs/Ha_Anh_Quan_15.docx`.
 - Còn chờ GVHD chốt giữ hay bỏ câu `"không huấn luyện hay tinh chỉnh mô hình"` và dòng `"Mã số: 748.02.01"` ở bìa, và duyệt bản đề cương cuối (`PB-01`).
 
+## Quản lý dữ liệu nội dung (chốt 11/12/2026)
+
+- **Tình huống:** soạn và sửa trên web quản trị (UR-20).
+- **Lộ trình ôn tập (từ vựng, ngữ pháp, IPA):** soạn trên Google Sheet "Nội dung lộ trình ôn tập WeeSay": https://docs.google.com/spreadsheets/d/1JVF0djZq_iGK9jow2_CDyd-4tOl56j7ohF_CCTEndgA/edit (7 tab: Hướng dẫn, Bộ từ vựng, Bài từ vựng, Từ vựng, Chủ điểm ngữ pháp, Ví dụ ngữ pháp, Âm IPA; bản đầu chuyển từ `learning_path.json`). Xuất CSV vào `backend/seed/`, script `import_learning.py` kiểm tra (thiếu trường, trùng mã, mã trỏ sai) rồi upsert theo mã vào `learning_items`. V1 không có màn quản trị cho nội dung này (FR-LRN-09).
+- Mã cố định, không đổi khi đã dùng (tiến độ người học trỏ tới mã); không xóa bộ/bài/chủ điểm, đổi trạng thái thành "Ngừng dùng"; thêm bài mới vào cuối bộ. Thay đổi chỉ áp dụng từ lúc nạp, không sửa tiến độ cũ.
+- Dữ liệu người dùng (phiên, lỗi, tiến độ) chỉ nằm trong CSDL; dữ liệu thử nghiệm chương 4 nằm trong `experiments/`.
+
 ## Quy tắc viết tài liệu
 
 - Chỉ viết hoa tên riêng và chữ đầu câu; tên chế độ, tính năng, thuật ngữ viết thường ("chế độ luyện tập", "roleplay", "video call").

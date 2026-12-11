@@ -26,7 +26,7 @@ Cột "Agent" là phân công đề xuất; sinh viên chốt trong cột "Agent
 | PB-10 | Học FastAPI cơ bản | Đang làm | Sinh viên | Tài liệu đọc: `Docs/Tu_hoc_FastAPI_PB10.docx` (mục 10 có 5 bài tập, gửi Claude chấm) |
 | PB-12 | Yêu cầu chức năng và phi chức năng | Đang làm (Sprint 2) | Claude | URD v1.5 (UR-01..UR-34); SRS v0.4 (FR cho UR-01..UR-34 gồm web quản trị FR-ADM, NFR-01..12, use case quản trị viên UC-A01..08; còn sơ đồ use case, use case người học, ERD, API) |
 | PB-61..PB-67 | Chuỗi ngày học, lộ trình ôn tập (từ vựng, ngữ pháp, IPA), lịch sử bài ôn, cài đặt, đăng xuất | Đang làm | Claude | Prototype xong (commit `0c738ac`), bố cục gọn + tab "Củng cố" (10/12, commit `a90fdf5`); URD/SRS đã có yêu cầu; backend làm ở sprint 6–8 |
-| PB-68 | Soạn đủ nội dung lộ trình ôn tập | Backlog (Sprint 7) | Sinh viên | Hiện có bản mẫu trong `prototype/app/assets/mock/learning_path.json` |
+| PB-68 | Soạn đủ nội dung lộ trình ôn tập | Backlog (Sprint 7) | Sinh viên | Soạn trên Google Sheet "Nội dung lộ trình ôn tập WeeSay" (link trong `AGENTS.md`, mục Quản lý dữ liệu nội dung); đã có sẵn bản mẫu từ `learning_path.json` |
 
 ## Vướng mắc / đề xuất
 
@@ -81,3 +81,4 @@ Mỗi phiên thêm một dòng ở cuối: ngày | agent | mã PB | đã làm | 
 - 11/12/2026 | Claude Code | PB-12 | Prototype web quản trị Flutter (UR-20..UR-26): `lib/main_admin.dart` + `lib/admin/`, đăng nhập linh vật, menu trái, 7 trang dữ liệu mock; analyze sạch, 14/14 test, đã xem trên web 1440 và 1024px | commit này
 - 11/12/2026 | Claude Code | – | Bỏ Codex khỏi nhóm agent (hết gói): việc test, review, script thử nghiệm chuyển cho Claude Code | 33e7022
 - 11/12/2026 | Claude Code | PB-12 | SRS v0.4: mục 3.10 web quản trị FR-ADM-01..32 (yêu cầu chung, tình huống, người dùng, thống kê, phiên luyện, theo dõi AI + CSV, cấu hình mô hình, prompt + đánh dấu góp ý sai); mục 4.3 đặc tả UC-A01..UC-A08; quy ước mã UC; 3 bảng dữ liệu mới; giao diện web quản trị (6.1); ma trận truy vết UR-20..26 → FR → UC. Đã xuất PDF bằng Word kiểm tra bố cục (30 trang) | commit này
+- 11/12/2026 | Claude Code | PB-68 | Tạo Google Sheet mẫu "Nội dung lộ trình ôn tập WeeSay" (7 tab, ô chọn sẵn cấp độ/trạng thái/loại lỗi/mã cha, dữ liệu từ `learning_path.json`: 8 bộ, 17 bài, 68 từ, 18 chủ điểm, 36 ví dụ, 44 âm); ghi quyết định quản lý dữ liệu nội dung vào `AGENTS.md` | commit này
