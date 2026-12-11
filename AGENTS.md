@@ -1,6 +1,6 @@
 # Đồ án tốt nghiệp – Đề tài số 15 (KMA)
 
-File này dùng chung cho mọi agent làm việc trên repo (Claude Code, Codex, Antigravity). Đọc hết trước khi làm. Tình hình hiện tại xem `PROGRESS.md`.
+File này dùng chung cho mọi agent làm việc trên repo (Claude Code, Antigravity). Đọc hết trước khi làm. Tình hình hiện tại xem `PROGRESS.md`.
 
 **Tên đề tài:** Xây dựng ứng dụng luyện hội thoại tiếng Anh sử dụng AI với cơ chế đánh giá và phản hồi cá nhân hóa.
 Sinh viên Hà Anh Quân (CT7C). GVHD: ThS. Thái Thị Thanh Vân. Thời gian: 01/12/2026 – 09/05/2027.
@@ -16,12 +16,13 @@ Mỗi việc trong Product Backlog có mã `PB-xx` và cột "Agent phụ trách
 
 | Agent | Vai trò | Được sửa |
 |---|---|---|
-| **Claude Code** | Trưởng nhóm kỹ thuật: kiến trúc, logic, backend, viết báo cáo, giữ `AGENTS.md` và `PROGRESS.md` cập nhật | `prototype/app/lib/models/`, `prototype/app/lib/data/`, `backend/` (khi có), `Docs/`, `AGENTS.md`, `CLAUDE.md`, `PROGRESS.md` |
+| **Claude Code** | Trưởng nhóm kỹ thuật: kiến trúc, logic, backend, viết báo cáo, giữ `AGENTS.md` và `PROGRESS.md` cập nhật; từ 11/12/2026 kiêm thực thi và kiểm tra (test, sửa bug, tự review, script thử nghiệm) | `prototype/app/lib/models/`, `prototype/app/lib/data/`, `prototype/app/lib/admin/`, `prototype/app/lib/main_admin.dart`, `prototype/app/test/`, `experiments/`, `backend/` (khi có), `Docs/`, `AGENTS.md`, `CLAUDE.md`, `PROGRESS.md` |
 | **Antigravity** | Giao diện Flutter: dựng màn hình từ spec/mockup, chạy app để xem trực tiếp | `prototype/app/lib/screens/`, `prototype/app/lib/features/`, `prototype/app/lib/core/theme/`, `prototype/app/assets/` |
-| **Codex** | Thực thi và kiểm tra: test, sửa bug được giao, review code của agent khác, script thử nghiệm nhỏ | `prototype/app/test/`, `experiments/` (script thử nghiệm), file bị lỗi trong việc sửa bug được giao |
 | **Sinh viên** | PO/BA: chốt yêu cầu, làm việc với GVHD, khảo sát người dùng, tự học (Python/FastAPI, Flutter) | Mọi thứ |
 
 Ngoài vùng của mình: chỉ đọc. Cần sửa file của agent khác thì ghi đề xuất vào `PROGRESS.md`.
+
+**Từ 11/12/2026:** Codex rời nhóm (hết gói). Việc test, review, sửa bug và script thử nghiệm do Claude Code làm; code tự viết thì chạy `flutter analyze`, `flutter test` và tự rà lại trước khi commit.
 
 **Tạm thời từ 10/12/2026:** Antigravity dừng (hết gói). Claude Code nhận thêm việc giao diện và được sửa vùng của Antigravity cho đến khi sinh viên báo Antigravity làm lại.
 
