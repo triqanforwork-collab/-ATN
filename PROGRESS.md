@@ -3,30 +3,32 @@
 Bản chụp ngắn của Google Sheet "Tiến độ đồ án tốt nghiệp" cho agent không đọc được Sheet. Lệch nhau thì theo Sheet:
 https://docs.google.com/spreadsheets/d/1qoR48O5YfPbe9g1Nq3n3hfsmzd9y-R3H5yKsKuLvH9s/edit
 
-**Đồng bộ lần cuối:** 10/12/2026 (Claude Code).
+**Đồng bộ lần cuối:** 11/12/2026 (Claude Code).
 
 ## Sprint hiện tại
 
-- **Sprint 1** (01/12 – 14/12/2026), còn 4 ngày. Mục tiêu: khảo sát bên liên quan, sản phẩm tương tự, khảo sát người học; tìm hiểu công nghệ.
-- Cam kết 16 điểm, đã xong 2 (PB-05). Toàn dự án: 7/216 điểm (3%).
-- Sprint 0 đã đóng (5/7 điểm): prototype + cụm xác thực chạy trên Pixel 7, commit `96aa86a`.
+- **Sprint 1** (01/12 – 14/12/2026), còn 3 ngày. Mục tiêu: khảo sát bên liên quan, sản phẩm tương tự, khảo sát người học; tìm hiểu công nghệ.
+- Cam kết 16 điểm, đã xong 2 (PB-05). Toàn dự án: 7/216 điểm (3%), vận tốc trung bình 5 điểm/sprint.
+- Sprint 0 đã đóng (5/7 điểm): prototype + cụm xác thực chạy trên Pixel 7, commit `96aa86a`. Còn PB-01 chờ GVHD.
+- Sprint 2 (15/12 – 28/12/2026): phân tích yêu cầu (BPMN, yêu cầu, use case, user story, kiểm chứng bằng prototype), cam kết 20 điểm.
 
 ## Việc đang làm
 
-Cột "Agent" là phân công đề xuất; sinh viên chốt trong cột "Agent phụ trách" của Sheet.
+Trạng thái theo Sheet. Cột "Agent" là phân công đề xuất (Sheet chưa có cột "Agent phụ trách"). Ghi chú gồm cả việc đã làm trong repo mà Sheet chưa ghi.
 
-| Mã | Việc | Trạng thái | Agent | Ghi chú |
+| Mã | Việc | Trạng thái (Sheet) | Agent | Ghi chú |
 |---|---|---|---|---|
-| PB-01 | Chốt các việc còn mở trong đề cương | Treo | Sinh viên | Đã gửi `Docs/Ha_Anh_Quan_15.docx` cho GVHD (10/12), đang chờ phản hồi |
-| PB-05 | Phân tích các bên liên quan | Xong | Claude | URD v1.2 mục 2.1: thêm 4 bên liên quan + bảng ảnh hưởng – quan tâm – cách thu thập yêu cầu |
-| PB-06 | So sánh ELSA, Duolingo Max | Chờ duyệt | Claude | Đã viết mục 1.1.5 trong `Docs/Bao_cao_DATN.docx` (bảng 1.2). Sinh viên cần đối chiếu lại nguồn [24]–[27] |
-| PB-07 | Khảo sát người học bằng Google Form | Đang làm | Sinh viên | Bản nháp 21 câu: `Docs/Khao_sat_nguoi_hoc_PB07.xlsx`, chờ sinh viên duyệt rồi hỏi cô |
-| PB-08 | Tìm hiểu LLM, prompting, structured output | Chờ duyệt | Claude | Đã viết mục 1.1.2 trong `Docs/Bao_cao_DATN.docx` (23 tài liệu tham khảo) |
-| PB-09 | Thử Whisper qua Groq API với 1 file ghi âm | Treo | Claude | Chưa cần làm. Đã có `.gitignore` gốc chặn `.env`. Khi làm: script trong `experiments/`, lấy văn bản + timestamps từng từ |
-| PB-10 | Học FastAPI cơ bản | Đang làm | Sinh viên | Tài liệu đọc: `Docs/Tu_hoc_FastAPI_PB10.docx` (mục 10 có 5 bài tập, gửi Claude chấm) |
-| PB-12 | Yêu cầu chức năng và phi chức năng | Đang làm (Sprint 2) | Claude | URD v1.5 (UR-01..UR-34); SRS v0.4 (FR cho UR-01..UR-34 gồm web quản trị FR-ADM, NFR-01..12, use case quản trị viên UC-A01..08; còn sơ đồ use case, use case người học, ERD, API) |
-| PB-61..PB-67 | Chuỗi ngày học, lộ trình ôn tập (từ vựng, ngữ pháp, IPA), lịch sử bài ôn, cài đặt, đăng xuất | Đang làm | Claude | Prototype xong (commit `0c738ac`), bố cục gọn + tab "Củng cố" (10/12, commit `a90fdf5`); URD/SRS đã có yêu cầu; backend làm ở sprint 6–8 |
-| PB-68 | Soạn đủ nội dung lộ trình ôn tập | Backlog (Sprint 7) | Sinh viên | Soạn trên Google Sheet "Nội dung lộ trình ôn tập WeeSay" (link trong `AGENTS.md`, mục Quản lý dữ liệu nội dung); đã có sẵn bản mẫu từ `learning_path.json` |
+| PB-01 | Chốt các việc còn mở trong đề cương | Đang làm | Sinh viên | Đã gửi `Docs/Ha_Anh_Quan_15.docx` cho GVHD (10/12), chờ phản hồi |
+| PB-05 | Phân tích các bên liên quan | Xong | Claude | URD mục 2.1 |
+| PB-06 | So sánh ELSA, Duolingo Max | Đang làm | Claude | Đã viết mục 1.1.5 trong `Docs/Bao_cao_DATN.docx` (bảng 1.2); sinh viên đối chiếu lại nguồn [24]–[27] |
+| PB-07 | Khảo sát người học bằng Google Form | Đang làm | Sinh viên | Bản nháp 21 câu `Docs/Khao_sat_nguoi_hoc_PB07.xlsx`, chờ duyệt rồi hỏi cô |
+| PB-08 | Tìm hiểu LLM, prompting, structured output | Đang làm | Claude | Đã viết mục 1.1.2 trong `Docs/Bao_cao_DATN.docx` (23 tài liệu tham khảo), chờ duyệt |
+| PB-09 | Thử Whisper qua Groq API với 1 file ghi âm | Đang làm | Claude | Chưa bắt đầu; đã có `.gitignore` chặn `.env`. Khi làm: script trong `experiments/` |
+| PB-10 | Học FastAPI cơ bản | Đang làm | Sinh viên | Tài liệu `Docs/Tu_hoc_FastAPI_PB10.docx` (mục 10 có 5 bài tập, gửi Claude chấm) |
+| PB-12 | Yêu cầu chức năng và phi chức năng | Đang làm (Sprint 2) | Claude | URD v1.5; SRS v0.4 (thêm FR-ADM-01..32, UC-A01..08, 11/12); Figma mockup + wireframe 12 màn web quản trị (commit `8d3b984`, `8fc52b4`). Còn sơ đồ use case, use case người học, ERD, API |
+| PB-14 | Rà soát user story, bổ sung tiêu chí chấp nhận | Đang làm (Sprint 2) | Claude | User story + tiêu chí chấp nhận đã có trong URD; chờ rà đồng bộ cả Product Backlog |
+| PB-61..PB-67 | Chuỗi ngày học, lộ trình ôn tập (từ vựng, ngữ pháp, IPA), lịch sử bài ôn, cài đặt, đăng xuất | Đang làm | Claude | Prototype xong (commit `0c738ac`), bố cục gọn (`a90fdf5`); backend làm ở sprint 6–8 |
+| PB-68 | Soạn đủ nội dung lộ trình ôn tập | Backlog (Sprint 7) | Sinh viên | Soạn trên Google Sheet "Nội dung lộ trình ôn tập WeeSay" (link trong `AGENTS.md`); đã có bản mẫu |
 
 ## Vướng mắc / đề xuất
 
