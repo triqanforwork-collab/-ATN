@@ -59,7 +59,7 @@ Nội dung lộ trình soạn trên Google Sheet "Nội dung lộ trình ôn t�
 
 ## 4. Việc tiếp theo
 
-- [ ] PB-20: chốt 15 tình huống
+- [x] PB-20: chốt 15 tình huống (`Docs/Tinh_huong_15.md`); đổi mã tình huống trong file nháp theo bảng ở đó
 - [ ] PB-22: hướng dẫn gán nhãn chính thức
 - [ ] PB-23: Google Form thu câu trả lời (hỏi cô trước)
 - [ ] Chạy script cài lỗi trên các câu đúng của file nháp, duyệt kết quả
