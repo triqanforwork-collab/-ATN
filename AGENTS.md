@@ -30,6 +30,7 @@ Ngoài vùng của mình: chỉ đọc. Cần sửa file của agent khác thì 
 
 - **Nguồn tiến độ chính là Google Sheet** "Tiến độ đồ án tốt nghiệp" (tab Tổng quan, Product Backlog, Sprint, Nhật ký): https://docs.google.com/spreadsheets/d/1qoR48O5YfPbe9g1Nq3n3hfsmzd9y-R3H5yKsKuLvH9s/edit
 - Mỗi lần chạy thử prompt/mô hình ghi vào tab "Thử nghiệm prompt" của Sheet tiến độ (1 dòng tổng kết + 1 dòng mỗi chỗ sai: câu nào, tiêu chí nào, nhãn đúng, mô hình trả, nguyên nhân, hướng xử lý, trạng thái). Sinh dòng bằng `experiments/pb21_prompt_v1/log_findings.py`.
+- Tab "Tài liệu" của Sheet tiến độ là danh mục tài liệu dự án (mã `TL-xx`, loại, trạng thái Chưa làm / Đang làm / Chờ duyệt / Xong / Tham khảo, phiên bản, mã PB, bản gốc, link xem). Bản gốc luôn ở repo; Drive chỉ là bản để xem, chỉ upload khi sinh viên yêu cầu, rồi dán link vào cột "Link xem".
 - `PROGRESS.md` là bản chụp ngắn của Sheet cho agent không đọc được Sheet. Không chép cả backlog vào đó. Sheet và `PROGRESS.md` lệch nhau thì theo Sheet.
 - Bắt đầu phiên: đọc `PROGRESS.md` và `git log --oneline -15` để biết agent khác vừa làm gì.
 - Commit nhỏ, mỗi commit một việc, thông điệp bắt đầu bằng mã việc: `PB-09: thử Whisper qua Groq với 1 file ghi âm`.
