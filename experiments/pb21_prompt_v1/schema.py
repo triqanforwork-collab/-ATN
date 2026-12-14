@@ -1,0 +1,79 @@
+"""PB-21: kiểu dữ liệu đầu ra của lời gọi phân tích (Pydantic).
+
+Một nguồn duy nhất: JSON Schema gửi cho LLM (structured output) được sinh từ
+chính các model này, nên schema và bước kiểm tra không thể lệch nhau.
+Bản chính thức sẽ chuyển vào backend ở PB-19.
+
+Những gì tính được bằng code thì không bắt LLM trả: có lỗi hay không
+(= errors rỗng), từ mục tiêu còn thiếu (= danh sách - used), độ trôi chảy
+(tính từ timestamps của Whisper).
+"""
+import re
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+ErrorType = Literal[
+    "tense", "article", "sva", "preposition", "word_order", "word_form", "plural", "other"
+]
+
+
+class GrammarError(BaseModel):
+    span: str = Field(description="Shortest wrong part, copied exactly from the learner turn")
+    correction: str = Field(description="Replacement for span only (minimal edit)")
+    type: ErrorType
+    needs_context: bool = Field(description="True if correct alone but wrong given the AI line")
+    affects_meaning: bool = Field(description="True if the error changes meaning or blocks understanding")
+    explanation_vi: str = Field(description="One short friendly sentence in Vietnamese")
+
+
+class Grammar(BaseModel):
+    errors: list[GrammarError] = Field(max_length=3)
+    corrected: str = Field(description="Learner turn with only the listed corrections applied")
+
+
+class Relevance(BaseModel):
+    label: Literal["relevant", "partially_relevant", "off_topic"]
+    reason_vi: str
+
+
+class Vocab(BaseModel):
+    used: list[str] = Field(description="Target items used, copied exactly as in the target list")
+
+
+class AnalysisResult(BaseModel):
+    grammar: Grammar
+    relevance: Relevance
+    vocab: Vocab
+    milestones_reached: list[str] = Field(description="Ids of milestones completed by this turn")
+    praise_vi: str = Field(description="One specific encouraging sentence in Vietnamese")
+
+
+def json_schema() -> dict:
+    """JSON Schema không có $ref/$defs/title, để mọi nhà cung cấp LLM đọc được."""
+    schema = AnalysisResult.model_json_schema()
+    defs = schema.pop("$defs", {})
+
+    def walk(node):
+        if isinstance(node, dict):
+            if "$ref" in node:
+                return walk(defs[node["$ref"].rsplit("/", 1)[-1]])
+            return {k: walk(v) for k, v in node.items() if k != "title"}
+        if isinstance(node, list):
+            return [walk(x) for x in node]
+        return node
+
+    return walk(schema)
+
+
+def check_against_input(r: AnalysisResult, turn: str, target_vocab: list[str], milestone_ids: list[str]) -> list[str]:
+    """Các lỗi 'bịa' mà schema không bắt được: đoạn sai không có trong câu, từ ngoài danh sách..."""
+    issues = []
+    low = turn.lower()
+    for e in r.grammar.errors:
+        # So khớp nguyên từ: "visit" không được tính là có trong "visits".
+        if not re.search(r"(?<!\w)" + re.escape(e.span.lower()) + r"(?!\w)", low):
+            issues.append(f"span không có trong câu: {e.span!r}")
+    issues += [f"từ ngoài danh sách: {w!r}" for w in r.vocab.used if w not in target_vocab]
+    issues += [f"mốc không tồn tại: {m!r}" for m in r.milestones_reached if m not in milestone_ids]
+    return issues

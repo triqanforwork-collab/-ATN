@@ -42,7 +42,8 @@
       "article",
       "plural",
       "preposition"
-    ]
+    ],
+    "ai_facts": "còn bàn trống; thực đơn: tomato soup £5, grilled chicken with rice £12, beef burger £11, vegetable pasta £10 (món chay), fish and chips £13; đồ uống: water, orange juice £3, coffee £2.5; món gợi ý: grilled chicken; nhận thẻ và tiền mặt."
   },
   {
     "id": "hotel_checkin",
@@ -83,7 +84,8 @@
       "sva",
       "preposition",
       "article"
-    ]
+    ],
+    "ai_facts": "phòng đơn tầng 5, 3 đêm; bữa sáng 6:30–10:00 ở tầng 1, đã gồm trong giá; wifi miễn phí, mật khẩu ghi trên thẻ phòng; trả phòng trước 12:00; có hồ bơi tầng 8, mở 7:00–21:00."
   },
   {
     "id": "asking_directions",
@@ -128,7 +130,8 @@
       "preposition",
       "word_order",
       "article"
-    ]
+    ],
+    "ai_facts": "ga tàu cách 800 m, đi bộ khoảng 10 phút: đi thẳng, rẽ trái ở ngân hàng, ga ở đối diện công viên, cạnh siêu thị; xe buýt số 12 từ bến bên kia đường, 5 phút một chuyến."
   },
   {
     "id": "lost_luggage",
@@ -173,7 +176,8 @@
       "tense",
       "word_order",
       "preposition"
-    ]
+    ],
+    "ai_facts": "chuyến bay VN55 từ Hà Nội; hệ thống chưa thấy vali; thường tìm được trong 24–48 giờ và giao miễn phí đến khách sạn; được hoàn tối đa $50 mỗi ngày cho đồ dùng thiết yếu nếu giữ hóa đơn; mã hồ sơ LH2731."
   },
   {
     "id": "hotel_complaint",
@@ -214,7 +218,8 @@
       "tense",
       "word_form",
       "sva"
-    ]
+    ],
+    "ai_facts": "phương án đầu: cử thợ sửa trong 2 giờ; phương án sau: đổi sang phòng phía sau yên tĩnh hơn hoặc nâng hạng phòng miễn phí; nếu khách vẫn chưa hài lòng: giảm 20% một đêm; không hoàn tiền toàn bộ."
   },
   {
     "id": "parttime_interview",
@@ -255,7 +260,8 @@
       "sva",
       "plural",
       "preposition"
-    ]
+    ],
+    "ai_facts": "cần người làm tối thứ Sáu và cả ngày cuối tuần; ca 4 tiếng; lương 30.000 đồng/giờ; có đào tạo pha chế tuần đầu; không cần kinh nghiệm."
   },
   {
     "id": "job_interview",
@@ -300,7 +306,8 @@
       "tense",
       "word_form",
       "article"
-    ]
+    ],
+    "ai_facts": "vị trí Office Assistant, nhóm 6 người; làm 8:30–17:30, thứ Hai đến thứ Sáu; có thử việc 2 tháng; kết quả báo trong 1 tuần."
   },
   {
     "id": "phone_screening",
@@ -341,7 +348,8 @@
       "preposition",
       "tense",
       "word_order"
-    ]
+    ],
+    "ai_facts": "vị trí Junior Marketing Executive; phỏng vấn trực tiếp tại văn phòng tầng 12; khung giờ trống: thứ Ba 10:00, thứ Tư 14:00, thứ Năm 9:00; sẽ gửi email xác nhận; vòng 2 là bài kiểm tra viết."
   },
   {
     "id": "behavioral_interview",
@@ -386,7 +394,8 @@
       "tense",
       "article",
       "word_form"
-    ]
+    ],
+    "ai_facts": "không có thông tin cố định; AI hỏi đào sâu dựa trên câu chuyện của người học (ví dụ \"What would you do differently?\"), không tự kể thay."
   },
   {
     "id": "salary_negotiation",
@@ -427,7 +436,8 @@
       "word_form",
       "preposition",
       "plural"
-    ]
+    ],
+    "ai_facts": "mức đề nghị 15 triệu đồng/tháng; có thể tăng tối đa lên 17 triệu nếu ứng viên nêu được lý do; phúc lợi: bảo hiểm sức khỏe, 12 ngày phép, thưởng tháng 13, làm từ xa thứ Sáu; cần trả lời trong 3 ngày."
   },
   {
     "id": "weekend_smalltalk",
@@ -468,7 +478,8 @@
       "tense",
       "plural",
       "preposition"
-    ]
+    ],
+    "ai_facts": "cuối tuần của AI: thứ Bảy đi xem phim với gia đình, Chủ nhật ở nhà nấu ăn; tuần này AI có buổi họp lớn thứ Tư."
   },
   {
     "id": "phone_message",
@@ -509,7 +520,8 @@
       "preposition",
       "tense",
       "sva"
-    ]
+    ],
+    "ai_facts": "Mark đang họp, khoảng 15:00 rảnh; lễ tân ghi lại tên, số điện thoại và lời nhắn rồi đọc lại; có thể chuyển máy sang trợ lý của Mark nếu khách nói việc gấp."
   },
   {
     "id": "schedule_meeting",
@@ -550,7 +562,8 @@
       "preposition",
       "tense",
       "plural"
-    ]
+    ],
+    "ai_facts": "trưởng nhóm bận cả ngày thứ Ba và sáng thứ Tư; rảnh chiều thứ Tư sau 14:00 và sáng thứ Năm; phòng họp B còn trống; họp tối đa 30 phút."
   },
   {
     "id": "project_meeting",
@@ -591,7 +604,8 @@
       "other",
       "word_order",
       "sva"
-    ]
+    ],
+    "ai_facts": "bài thuyết trình 4 phần: nghiên cứu, số liệu, slide, luyện nói; AI muốn làm slide và đề xuất người học làm cả nghiên cứu lẫn số liệu (để người học phản đối); AI bận cuối tuần đầu."
   },
   {
     "id": "customer_complaint",
@@ -632,6 +646,7 @@
       "tense",
       "word_form",
       "article"
-    ]
+    ],
+    "ai_facts": "mã đơn #48213, giao hôm qua; máy bị nứt vỏ, không bật được; khách muốn nhận máy mới trước thứ Bảy vì làm quà; nếu không kịp thì khách muốn hoàn tiền."
   }
 ]
