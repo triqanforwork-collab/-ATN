@@ -1,0 +1,12 @@
+
+Mô hình gemini-3.1-flash-lite · prompt v1 · zeroshot_ctx · 14/12/2026 18:29
+Số câu dev: 57
+JSON hợp lệ (sau thử lại): 57/57; ngay lần đầu: 53/57
+Câu có chỗ bịa (span/từ/mốc không có trong đầu vào): 0/57
+Phát hiện có/không lỗi đúng nhãn: 56/57
+Mức độ phù hợp đúng nhãn: 49/57
+Loại lỗi 1 có trong dự đoán (câu có lỗi, mô hình báo lỗi): 17/18
+Độ trễ p50/p95: 1.38s / 9.18s; token vào/ra: 47848/9366
+Chi tiết: experiments\pb21_prompt_v1\results\20261214_1825_gemini-3.1-flash-lite_v1_zeroshot_ctx.jsonl
+Lưu ý: nhãn từ vựng mục tiêu trong file nháp theo danh sách từ cũ, cần gán lại theo Docs/Tinh_huong_15.md.
+Đính chính (đếm lại từ jsonl): JSON sai 0 lần; các lần thử lại đều do lỗi 429 quá giới hạn gói miễn phí (5 lần). 1 câu có chỗ bịa theo kiểm tra mới: S183 sửa 'discuss' thành 'discuss'.

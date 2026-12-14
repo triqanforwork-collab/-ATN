@@ -74,6 +74,8 @@ def check_against_input(r: AnalysisResult, turn: str, target_vocab: list[str], m
         # So khớp nguyên từ: "visit" không được tính là có trong "visits".
         if not re.search(r"(?<!\w)" + re.escape(e.span.lower()) + r"(?!\w)", low):
             issues.append(f"span không có trong câu: {e.span!r}")
+        if e.span.strip().lower() == e.correction.strip().lower():
+            issues.append(f"sửa mà không đổi gì: {e.span!r}")
     issues += [f"từ ngoài danh sách: {w!r}" for w in r.vocab.used if w not in target_vocab]
     issues += [f"mốc không tồn tại: {m!r}" for m in r.milestones_reached if m not in milestone_ids]
     return issues

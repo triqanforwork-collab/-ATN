@@ -19,6 +19,8 @@ assert "$ref" not in json.dumps(json_schema())
 # 3. Bắt được span bịa và từ ngoài danh sách.
 bad = AnalysisResult.model_validate({**FEW_SHOT[0]["output"], "vocab": {"used": ["pizza"]}})
 assert len(check_against_input(bad, "I visits the museum.", ["visited"], ["m1"])) == 2
+same = AnalysisResult.model_validate({**FEW_SHOT[0]["output"], "grammar": {"errors": [{**FEW_SHOT[0]["output"]["grammar"]["errors"][0], "correction": "visit"}], "corrected": "x"}})
+assert check_against_input(same, "I visit the museum.", ["visited"], ["m1"]) == ["sửa mà không đổi gì: 'visit'"]
 
 # 4. Prompt nhập vai: mốc đầu chưa xong là NEXT; xong hết thì bảo kết thúc.
 sc = scenarios["restaurant_order"]

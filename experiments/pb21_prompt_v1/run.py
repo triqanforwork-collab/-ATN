@@ -90,6 +90,8 @@ def analyze(messages: list[dict], temperature: float | None) -> dict:
         except (urllib.error.URLError, TimeoutError, KeyError) as e:
             detail = e.read().decode(errors="replace")[:300] if isinstance(e, urllib.error.HTTPError) else ""
             attempts.append({"error": f"{type(e).__name__}: {e} {detail}".strip()})
+            if getattr(e, "code", None) == 429:  # quá giới hạn lượt/phút của gói miễn phí: chờ rồi thử lại
+                time.sleep(30)
             continue
         try:
             result = AnalysisResult.model_validate_json(text)
@@ -138,7 +140,7 @@ def run_dev(args) -> None:
     out_dir = HERE / "results"
     out_dir.mkdir(exist_ok=True)
     out_path = out_dir / f"{datetime.now():%Y%m%d_%H%M}_{model}_{PROMPT_VERSION}_{config}.jsonl"
-    stats = {"n": 0, "valid": 0, "first_try": 0, "issues": 0, "has_err_ok": 0, "rel_ok": 0, "type_ok": 0, "type_n": 0}
+    stats = {"n": 0, "valid": 0, "json_err": 0, "http_err": 0, "issues": 0, "has_err_ok": 0, "rel_ok": 0, "type_ok": 0, "type_n": 0}
     latencies, tok_in, tok_out = [], 0, 0
     with out_path.open("w", encoding="utf-8") as f:
         for d in rows:
@@ -148,6 +150,8 @@ def run_dev(args) -> None:
             r = res["result"]
             stats["n"] += 1
             for a in res["attempts"]:
+                stats["json_err"] += "raw" in a and "error" in a
+                stats["http_err"] += "raw" not in a
                 if "latency" in a:
                     latencies.append(a["latency"])
                     tok_in += a["usage"].get("promptTokenCount", 0)
@@ -155,7 +159,6 @@ def run_dev(args) -> None:
             issues = []
             if r:
                 stats["valid"] += 1
-                stats["first_try"] += len(res["attempts"]) == 1
                 issues = check_against_input(r, turn, sc["target_vocab"], [m["id"] for m in sc["milestones"]])
                 stats["issues"] += bool(issues)
                 gold_err = d["Có lỗi ngữ pháp?"] == "có"
@@ -176,7 +179,8 @@ def run_dev(args) -> None:
     q = statistics.quantiles(latencies, n=20) if len(latencies) >= 2 else [0] * 19
     print(f"\nMô hình {model} · prompt {PROMPT_VERSION} · {config} · {datetime.now():%d/%m/%Y %H:%M}")
     print(f"Số câu dev: {n}")
-    print(f"JSON hợp lệ (sau thử lại): {stats['valid']}/{n}; ngay lần đầu: {stats['first_try']}/{n}")
+    print(f"JSON hợp lệ (sau thử lại): {stats['valid']}/{n}; số lần trả JSON sai: {stats['json_err']}; "
+          f"lỗi mạng/quá giới hạn (đã thử lại): {stats['http_err']}")
     print(f"Câu có chỗ bịa (span/từ/mốc không có trong đầu vào): {stats['issues']}/{v}")
     print(f"Phát hiện có/không lỗi đúng nhãn: {stats['has_err_ok']}/{v}")
     print(f"Mức độ phù hợp đúng nhãn: {stats['rel_ok']}/{v}")
