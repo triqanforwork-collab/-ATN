@@ -29,6 +29,7 @@ Ngoài vùng của mình: chỉ đọc. Cần sửa file của agent khác thì 
 ## Quy tắc phối hợp
 
 - **Nguồn tiến độ chính là Google Sheet** "Tiến độ đồ án tốt nghiệp" (tab Tổng quan, Product Backlog, Sprint, Nhật ký): https://docs.google.com/spreadsheets/d/1qoR48O5YfPbe9g1Nq3n3hfsmzd9y-R3H5yKsKuLvH9s/edit
+- Mỗi lần chạy thử prompt/mô hình ghi vào tab "Thử nghiệm prompt" của Sheet tiến độ (1 dòng tổng kết + 1 dòng mỗi chỗ sai: câu nào, tiêu chí nào, nhãn đúng, mô hình trả, nguyên nhân, hướng xử lý, trạng thái). Sinh dòng bằng `experiments/pb21_prompt_v1/log_findings.py`.
 - `PROGRESS.md` là bản chụp ngắn của Sheet cho agent không đọc được Sheet. Không chép cả backlog vào đó. Sheet và `PROGRESS.md` lệch nhau thì theo Sheet.
 - Bắt đầu phiên: đọc `PROGRESS.md` và `git log --oneline -15` để biết agent khác vừa làm gì.
 - Commit nhỏ, mỗi commit một việc, thông điệp bắt đầu bằng mã việc: `PB-09: thử Whisper qua Groq với 1 file ghi âm`.
@@ -61,7 +62,7 @@ Một việc chỉ chuyển sang Xong khi:
 | Backend | Python + FastAPI, Pydantic, JWT, bcrypt/argon2 |
 | CSDL | PostgreSQL 16 |
 | STT | Whisper large-v3-turbo qua Groq API (word timestamps) |
-| LLM chính | Gemini 3.1 Flash-Lite (Gemini API) |
+| LLM chính | Gemini 3.5 Flash-Lite (Gemini API, mã `gemini-3.5-flash-lite`; sinh viên chốt 14/12/2026 dùng bản Flash-Lite mới nhất, đề cương ghi 3.1) |
 | So sánh / dự phòng | GPT-6 Luna (OpenAI), Claude Haiku 5.5 (Anthropic): cùng phân khúc giá rẻ |
 | Baseline | LanguageTool (local), Sentence Transformers, spaCy |
 | Đo đạc | scikit-learn, jiwer |

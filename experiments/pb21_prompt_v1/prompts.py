@@ -14,7 +14,9 @@ mỗi nhà cung cấp (Gemini/GPT/Claude) tự chuyển sang định dạng củ
 """
 import json
 
-PROMPT_VERSION = "v1"
+PROMPT_VERSION = "v1.1"
+# v1.1 (14/12/2026): mức độ phù hợp chỉ chấm theo câu AI hỏi, không theo mốc;
+# lỗi nội dung không tính là lỗi ngữ pháp; cấm "sửa" mà không đổi gì.
 
 # --- Nhập vai ------------------------------------------------------------------
 
@@ -101,9 +103,14 @@ the given schema, with these parts: grammar, relevance, vocab, milestones_reache
 - needs_context = true when the sentence would be correct on its own but is wrong given the AI line
   (for example present tense when the AI asked about last weekend).
 - explanation_vi: one short, friendly sentence in Vietnamese that explains the rule for this case.
+- "correction" must differ from "span". If nothing needs to change, it is not an error.
+- Grammar means form only. A wrong idea or content (for example talking about a weakness when asked
+  about strengths) is not a grammar error; it is handled by relevance.
 - corrected: the whole learner turn with only the listed corrections applied (same text if no errors).
 
 # Relevance rules (judge meaning only; grammar errors never lower relevance)
+- Judge ONLY against the AI line. Milestones that are not done yet, information the AI did not ask for,
+  and not asking a question back never lower relevance. A short answer that fully answers the AI line is relevant.
 - relevant: answers or reacts appropriately to the AI line, within the scenario.
 - partially_relevant: stays on the scenario topic but does not answer the AI line, or answers only part of it.
 - off_topic: unrelated to both the AI line and the scenario.
