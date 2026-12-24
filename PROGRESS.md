@@ -21,7 +21,7 @@ Trạng thái theo Sheet. Cột "Agent" là phân công đề xuất (Sheet chư
 | PB-01 | Chốt các việc còn mở trong đề cương | Đang làm | Sinh viên | Đã gửi `Docs/Ha_Anh_Quan_15.docx` cho GVHD (10/12), chờ phản hồi |
 | PB-05 | Phân tích các bên liên quan | Xong | Claude | URD mục 2.1 |
 | PB-06 | So sánh ELSA, Duolingo Max | Đang làm | Claude | Đã viết mục 1.1.5 trong `Docs/Bao_cao_DATN.docx` (bảng 1.2); sinh viên đối chiếu lại nguồn [24]–[27] |
-| PB-07 | Khảo sát người học bằng Google Form | Đang làm | Sinh viên | Bản nháp 21 câu `Docs/Khao_sat_nguoi_hoc_PB07.xlsx`, chờ duyệt rồi hỏi cô |
+| PB-07 | Khảo sát người học bằng Google Form | Đang làm | Sinh viên | Google Form đã dựng đủ 21 câu, **chưa xuất bản**, chờ cô duyệt: https://docs.google.com/forms/d/1tXWloA7-yhHZIPoiFh4VVNgvRaGs5meYnwM4VUDkWdQ/edit (nội dung gốc `Docs/Khao_sat_nguoi_hoc_PB07.xlsx`) |
 | PB-08 | Tìm hiểu LLM, prompting, structured output | Đang làm | Claude | Đã viết mục 1.1.2 trong `Docs/Bao_cao_DATN.docx` (23 tài liệu tham khảo), chờ duyệt |
 | PB-09 | Thử Whisper qua Groq API với 1 file ghi âm | Đang làm | Claude | Script `experiments/pb09_whisper_groq/try_whisper.py` xong (14/12), có file thử giọng máy; chờ sinh viên tạo khóa Groq trong `.env` để chạy thật |
 | PB-10 | Học FastAPI cơ bản | Đang làm | Sinh viên | Tài liệu `Docs/Tu_hoc_FastAPI_PB10.docx` (mục 10 có 5 bài tập, gửi Claude chấm) |
@@ -99,3 +99,4 @@ Mỗi phiên thêm một dòng ở cuối: ngày | agent | mã PB | đã làm | 
 - 14/12/2026 | Claude Code | — | Cấp quyền sửa thư mục Drive tài liệu cho triqan.forwork (sinh viên chốt dùng tài khoản này cho đồ án, ghi vào `AGENTS.md`); tô màu tab Tài liệu (dải màu xen kẽ, màu theo trạng thái, cố định 2 cột đầu) | commit này
 - 14/12/2026 | Claude Code | — | Ghi nhật ký ngày 14/12/2026 lên tab "Nhật ký" của Sheet tiến độ (đã làm, việc tiếp theo, vướng mắc); kết thúc phiên | commit này
 - 24/12/2026 | Claude Code | PB-03 | Đối chiếu Figma với code: đủ 44 khung app và 12 khung web quản trị. Lịch sử: bấm phiên cũ mở lại tổng kết (UR-19, FR-SUM-05), phiên mô phỏng xem lại được từng lượt; thêm 2 test (16/16 đạt). Sửa mã màn trong code theo Figma (LEARN-02..04a, HOME-03, ACC-01b, ACC-02a, ACC-05). Chưa có trên Figma: chính sách dữ liệu (code cũng chưa có), chi tiết chủ điểm ngữ pháp, chi tiết âm IPA, cách dùng, hộp thoại đánh dấu góp ý sai | commit này
+- 24/12/2026 | Claude Code | PB-07 | Dựng Google Form khảo sát từ file Excel (8 phần, 21 câu; không đồng ý thì kết thúc luôn; giới hạn số ý ở câu 4, 9, 10, 14; không thu email). Đối chiếu dữ liệu form trên máy chủ với file: khớp 21/21 câu. Cấp quyền sửa cho triqan.forwork. Chưa xuất bản, chờ GVHD duyệt | commit này
