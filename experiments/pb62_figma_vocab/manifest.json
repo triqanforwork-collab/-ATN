@@ -1,0 +1,9 @@
+{
+  "name": "WeeSay – mockup lộ trình từ vựng",
+  "id": "weesay-pb62-vocab",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": { "allowedDomains": ["none"] }
+}
