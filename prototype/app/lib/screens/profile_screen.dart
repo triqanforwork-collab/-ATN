@@ -224,7 +224,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (_) => const _DeleteAccountDialog(),
     );
     if (confirmed != true) return;
-    // Prototype: chỉ xóa phiên trong bộ nhớ. Bản thật gọi API xóa dữ liệu.
+    // Prototype: xóa phiên và tiến độ trên máy. Bản thật gọi API xóa dữ liệu.
+    await _repo.resetLearning();
     _repo
       ..clearSession()
       ..survey = null

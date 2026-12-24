@@ -249,7 +249,7 @@ class _LearningPathScreenState extends State<LearningPathScreen> {
                 eyebrow: 'Phát âm IPA',
                 title: g.nameVi,
                 body: '${g.sounds.length} âm',
-                rows: (_, _) => [_IpaGrid(g)],
+                rows: (_, _) => [_IpaGrid(g, _repo.ttsSpeed)],
               ),
             ),
           ),
@@ -327,7 +327,8 @@ class _LevelScreenState extends State<_LevelScreen> {
 /// Lưới âm IPA của một nhóm.
 class _IpaGrid extends StatelessWidget {
   final IpaGroup group;
-  const _IpaGrid(this.group);
+  final double speed;
+  const _IpaGrid(this.group, this.speed);
 
   @override
   Widget build(BuildContext context) {
@@ -346,7 +347,7 @@ class _IpaGrid extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
             child: InkWell(
               borderRadius: BorderRadius.circular(14),
-              onTap: () => showIpaSheet(context, s),
+              onTap: () => showIpaSheet(context, s, speed),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [

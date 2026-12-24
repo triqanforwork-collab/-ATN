@@ -86,9 +86,12 @@ class _SurveyScreenState extends State<SurveyScreen> {
     );
     final firstTime = repo.savedSession?.surveyCompleted != true;
     // Lần đầu làm khảo sát mới là người mới; làm lại từ Hồ sơ thì giữ lịch sử.
-    if (firstTime) repo.isNewUser = true;
-    repo.markSurveyCompleted();
     final nav = Navigator.of(context);
+    if (firstTime) {
+      repo.isNewUser = true;
+      await repo.resetLearning();
+    }
+    repo.markSurveyCompleted();
     // Đồng ý xử lý dữ liệu chỉ hỏi một lần, ngay sau khảo sát lần đầu. Chọn
     // "Để sau" thì vẫn vào trang chủ; khi bấm luyện sẽ hỏi lại, vì chưa đồng ý
     // thì không được gửi giọng nói đi (UR-05).

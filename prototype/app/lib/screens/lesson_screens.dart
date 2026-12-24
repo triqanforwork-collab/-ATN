@@ -2,19 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
 import '../data/mock_repository.dart';
+import '../data/tts.dart';
 import '../models/labels.dart';
 import '../models/learning.dart';
 import 'common_widgets.dart';
-
-/// Nút nghe. Prototype chưa có thư viện TTS nên chỉ báo; bản thật dùng
-/// `flutter_tts` (giọng đọc của máy, không gửi đi đâu).
-void _speak(BuildContext context, String text) {
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(content: Text('Đọc "$text" (bản thật dùng giọng đọc của máy)')),
-    );
-}
 
 /// Danh sách bài trong một thẻ từ vựng (LEARN-03).
 class DeckScreen extends StatefulWidget {
@@ -208,7 +199,11 @@ class _VocabLessonScreenState extends State<VocabLessonScreen> {
                               Icons.volume_up,
                               color: AppColors.primaryGreen,
                             ),
-                            onPressed: () => _speak(context, w.word),
+                            onPressed: () => speak(
+                              context,
+                              w.word,
+                              widget.repository.ttsSpeed,
+                            ),
                           ),
                           if (_flipped) ...[
                             const SizedBox(height: 12),
@@ -361,7 +356,8 @@ class _GrammarTopicScreenState extends State<GrammarTopicScreen> {
                       Icons.volume_up,
                       color: AppColors.primaryGreen,
                     ),
-                    onPressed: () => _speak(context, en),
+                    onPressed: () =>
+                        speak(context, en, widget.repository.ttsSpeed),
                   ),
                 ),
             ],
@@ -373,7 +369,7 @@ class _GrammarTopicScreenState extends State<GrammarTopicScreen> {
 }
 
 /// Chi tiết một âm IPA (bottom sheet ở tab Phát âm).
-Future<void> showIpaSheet(BuildContext context, IpaSound s) {
+Future<void> showIpaSheet(BuildContext context, IpaSound s, double speed) {
   return showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
@@ -395,7 +391,7 @@ Future<void> showIpaSheet(BuildContext context, IpaSound s) {
           Text(s.wordIpa, style: Theme.of(context).textTheme.bodyMedium),
           const SizedBox(height: 16),
           FilledButton.icon(
-            onPressed: () => _speak(context, s.word),
+            onPressed: () => speak(context, s.word, speed),
             icon: const Icon(Icons.volume_up),
             label: const Text('Nghe từ ví dụ'),
           ),

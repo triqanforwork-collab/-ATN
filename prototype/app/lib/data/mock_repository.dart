@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/auth_session.dart';
 import '../models/learning.dart';
@@ -52,26 +53,62 @@ class MockRepository {
   bool reminderOn = true;
   String reminderTime = '20:00';
 
-  // --- Chuỗi ngày học và tiến độ ôn tập (nạp từ mock_user.json lần đầu) ---
+  // --- Chuỗi ngày học và tiến độ ôn tập ---
+  // Lưu trên máy để tắt app không mất; lần đầu nạp từ mock_user.json.
+  // ponytail: một bộ cho cả máy, backend có rồi thì lưu theo tài khoản
+  // (bảng learning_progress).
+  static const _progressKey = 'learning_progress';
+  static const _datesKey = 'practice_dates';
   Set<DateTime>? _practiceDates;
   Map<String, int>? _progress;
 
-  Future<Set<DateTime>> getPracticeDates() async => _practiceDates ??= {
-    for (final d in (await getUserProfile()).practiceDates) DateTime.parse(d),
-  };
+  Future<Set<DateTime>> getPracticeDates() async {
+    if (_practiceDates != null) return _practiceDates!;
+    final prefs = await SharedPreferences.getInstance();
+    final saved =
+        prefs.getStringList(_datesKey) ??
+        (await getUserProfile()).practiceDates;
+    return _practiceDates ??= {for (final d in saved) DateTime.parse(d)};
+  }
 
-  Future<Map<String, int>> getLearningProgress() async =>
-      _progress ??= Map.of((await getUserProfile()).learningProgress);
+  Future<Map<String, int>> getLearningProgress() async {
+    if (_progress != null) return _progress!;
+    final raw = (await SharedPreferences.getInstance()).getString(_progressKey);
+    final saved = raw == null
+        ? (await getUserProfile()).learningProgress
+        : (jsonDecode(raw) as Map).cast<String, int>();
+    return _progress ??= Map.of(saved);
+  }
+
+  Future<void> _saveLearning() async {
+    final progress = jsonEncode(await getLearningProgress());
+    final dates = [
+      for (final d in await getPracticeDates()) d.toIso8601String(),
+    ];
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_progressKey, progress);
+    await prefs.setStringList(_datesKey, dates);
+  }
+
+  /// Tài khoản mới hoặc vừa xóa tài khoản: chưa học gì.
+  Future<void> resetLearning() async {
+    _progress = {};
+    _practiceDates = {};
+    await _saveLearning();
+  }
 
   /// Ghi nhận hôm nay đã học (sau một phiên luyện hoặc một bài ôn).
   Future<void> markPracticedToday() async {
     final now = DateTime.now();
     (await getPracticeDates()).add(DateTime(now.year, now.month, now.day));
+    await _saveLearning();
   }
 
   /// Mở một thẻ/chủ điểm lần đầu: đưa vào nhóm "đang học dở".
-  Future<void> startLearning(String id) async =>
-      (await getLearningProgress()).putIfAbsent(id, () => 0);
+  Future<void> startLearning(String id) async {
+    (await getLearningProgress()).putIfAbsent(id, () => 0);
+    await _saveLearning();
+  }
 
   /// Xong bài thứ [index] (tính từ 0) của thẻ [id].
   ///
