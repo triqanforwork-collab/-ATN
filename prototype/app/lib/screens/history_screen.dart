@@ -3,15 +3,17 @@ import 'package:flutter/material.dart';
 import '../core/theme/app_colors.dart';
 import '../data/mock_repository.dart';
 import '../models/labels.dart';
+import '../models/learning.dart';
 import '../models/scenario.dart';
 import '../models/user_profile.dart';
 import 'common_widgets.dart';
 import 'learning_path_screen.dart';
 import 'lesson_screens.dart';
 import 'summary_screen.dart';
+import 'vocab_path_screen.dart';
 
 /// Lịch sử (ACC-01): tab Phiên hội thoại (UR-19, trống = ACC-01a) và tab
-/// Bài ôn tập (ACC-01b: thẻ đang học dở, đã học). Bấm một phiên để mở lại
+/// Bài ôn tập (ACC-01b: bài đang học dở, đã học). Bấm một phiên để mở lại
 /// tổng kết của phiên đó (FR-SUM-05).
 class HistoryScreen extends StatelessWidget {
   final MockRepository repository;
@@ -217,14 +219,23 @@ class _ReviewHistoryState extends State<_ReviewHistory> {
     final path = await repo.getLearningPath();
     final progress = await repo.getLearningProgress();
     return [
-      for (final d in path.vocabDecks)
-        if (progress[d.id] != null)
+      for (final l in path.vocabLessons)
+        if (VocabProgress.of(progress, l) case final p when p.started)
           _ReviewItem(
-            d.titleVi,
-            'Từ vựng · ${d.level}',
-            progress[d.id]!,
-            d.lessons.length,
-            DeckScreen(repository: repo, deck: d),
+            l.titleVi,
+            'Từ vựng · ${l.level}',
+            // Hai bước cần cho một bài: học thẻ và luyện tập.
+            p.quizPassed
+                ? 2
+                : p.cardsDone
+                ? 1
+                : 0,
+            2,
+            VocabPathScreen(
+              repository: repo,
+              level: l.level,
+              openLessonId: l.id,
+            ),
           ),
       for (final l in path.grammarLevels)
         for (final t in l.topics)

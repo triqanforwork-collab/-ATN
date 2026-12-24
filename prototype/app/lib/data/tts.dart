@@ -33,3 +33,12 @@ Future<void> speak(BuildContext context, String text, double speed) async {
       );
   }
 }
+
+/// Ngừng đọc, để mic không nghe nhầm giọng của máy.
+Future<void> stopSpeaking() async {
+  try {
+    await _tts.stop();
+  } catch (e) {
+    debugPrint('TTS lỗi khi dừng: $e');
+  }
+}

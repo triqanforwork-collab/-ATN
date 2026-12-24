@@ -4,6 +4,10 @@ import 'app_colors.dart';
 
 /// Cấu hình theme Material 3 thống nhất cho ứng dụng WeeSay.
 abstract final class AppTheme {
+  /// Phông chữ cả app (assets/fonts). Ký hiệu phiên âm phông này thiếu thì máy
+  /// tự lấy từ phông hệ thống.
+  static const fontFamily = 'Nunito';
+
   static ThemeData get lightTheme {
     const colorScheme = ColorScheme(
       brightness: Brightness.light,
@@ -29,6 +33,7 @@ abstract final class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      fontFamily: fontFamily,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AppColors.white,
       appBarTheme: const AppBarTheme(
@@ -88,6 +93,7 @@ abstract final class AppTheme {
       ),
       dialogTheme: const DialogThemeData(
         titleTextStyle: TextStyle(
+          fontFamily: fontFamily,
           fontSize: 20,
           fontWeight: FontWeight.w800,
           color: AppColors.darkGreen,
@@ -118,6 +124,7 @@ abstract final class AppTheme {
         style: TextButton.styleFrom(
           foregroundColor: AppColors.primaryGreen,
           textStyle: const TextStyle(
+            fontFamily: fontFamily,
             fontSize: 14,
             fontWeight: FontWeight.w600,
           ),

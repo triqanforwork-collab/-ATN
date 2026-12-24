@@ -1,68 +1,459 @@
 {
-  "vocab_decks": [
+  "vocab_lessons": [
     {
       "id": "v_a1_greet",
       "level": "A1",
-      "title_vi": "Chào hỏi và giới thiệu",
-      "lessons": [
+      "title_vi": "Chào hỏi",
+      "icon": "waving_hand",
+      "words": [
         {
-          "id": "v_a1_greet_1",
-          "title_vi": "Chào hỏi",
-          "words": [
-            {
-              "word": "hello",
-              "ipa": "/həˈləʊ/",
-              "meaning_vi": "xin chào",
-              "example": "Hello, my name is Lan."
-            },
-            {
-              "word": "goodbye",
-              "ipa": "/ˌɡʊdˈbaɪ/",
-              "meaning_vi": "tạm biệt",
-              "example": "Goodbye, see you tomorrow."
-            },
-            {
-              "word": "please",
-              "ipa": "/pliːz/",
-              "meaning_vi": "làm ơn",
-              "example": "A coffee, please."
-            },
-            {
-              "word": "thank you",
-              "ipa": "/ˈθæŋk juː/",
-              "meaning_vi": "cảm ơn",
-              "example": "Thank you for your help."
-            }
+          "word": "hello",
+          "ipa": "/həˈləʊ/",
+          "pos": "interjection",
+          "meaning_vi": "xin chào",
+          "example": "Hello, my name is Lan.",
+          "example_vi": "Xin chào, tôi tên là Lan."
+        },
+        {
+          "word": "goodbye",
+          "ipa": "/ˌɡʊdˈbaɪ/",
+          "pos": "interjection",
+          "meaning_vi": "tạm biệt",
+          "example": "Goodbye, see you tomorrow.",
+          "example_vi": "Tạm biệt, hẹn gặp bạn ngày mai."
+        },
+        {
+          "word": "good morning",
+          "ipa": "/ˌɡʊd ˈmɔːnɪŋ/",
+          "pos": "phrase",
+          "meaning_vi": "chào buổi sáng",
+          "example": "Good morning, Mr. Smith.",
+          "example_vi": "Chào buổi sáng, thầy Smith."
+        },
+        {
+          "word": "good evening",
+          "ipa": "/ˌɡʊd ˈiːvnɪŋ/",
+          "pos": "phrase",
+          "meaning_vi": "chào buổi tối",
+          "example": "Good evening, table for two, please.",
+          "example_vi": "Chào buổi tối, cho tôi bàn hai người."
+        },
+        {
+          "word": "good night",
+          "ipa": "/ˌɡʊd ˈnaɪt/",
+          "pos": "phrase",
+          "meaning_vi": "chúc ngủ ngon",
+          "example": "Good night, sleep well.",
+          "example_vi": "Chúc ngủ ngon nhé."
+        },
+        {
+          "word": "please",
+          "ipa": "/pliːz/",
+          "pos": "adverb",
+          "meaning_vi": "làm ơn",
+          "example": "A coffee, please.",
+          "example_vi": "Làm ơn cho tôi một cà phê."
+        },
+        {
+          "word": "thank you",
+          "ipa": "/ˈθæŋk juː/",
+          "pos": "phrase",
+          "meaning_vi": "cảm ơn",
+          "example": "Thank you for your help.",
+          "example_vi": "Cảm ơn bạn đã giúp tôi."
+        },
+        {
+          "word": "sorry",
+          "ipa": "/ˈsɒri/",
+          "pos": "adjective",
+          "meaning_vi": "xin lỗi",
+          "example": "Sorry, I am late.",
+          "example_vi": "Xin lỗi, tôi đến muộn."
+        },
+        {
+          "word": "welcome",
+          "ipa": "/ˈwelkəm/",
+          "pos": "interjection",
+          "meaning_vi": "chào mừng",
+          "example": "Welcome to our school.",
+          "example_vi": "Chào mừng bạn đến trường chúng tôi."
+        },
+        {
+          "word": "name",
+          "ipa": "/neɪm/",
+          "pos": "noun",
+          "meaning_vi": "tên",
+          "example": "What is your name?",
+          "example_vi": "Bạn tên là gì?"
+        },
+        {
+          "word": "friend",
+          "ipa": "/frend/",
+          "pos": "noun",
+          "meaning_vi": "bạn bè",
+          "example": "This is my friend, Minh.",
+          "example_vi": "Đây là Minh, bạn tôi."
+        },
+        {
+          "word": "meet",
+          "ipa": "/miːt/",
+          "pos": "verb",
+          "meaning_vi": "gặp",
+          "example": "Let's meet at the café.",
+          "example_vi": "Mình gặp nhau ở quán cà phê nhé.",
+          "accept": [
+            "meat"
           ]
         },
         {
-          "id": "v_a1_greet_2",
-          "title_vi": "Gia đình",
-          "words": [
-            {
-              "word": "mother",
-              "ipa": "/ˈmʌðə(r)/",
-              "meaning_vi": "mẹ",
-              "example": "My mother is a teacher."
-            },
-            {
-              "word": "father",
-              "ipa": "/ˈfɑːðə(r)/",
-              "meaning_vi": "bố",
-              "example": "My father works in a bank."
-            },
-            {
-              "word": "brother",
-              "ipa": "/ˈbrʌðə(r)/",
-              "meaning_vi": "anh/em trai",
-              "example": "I have one brother."
-            },
-            {
-              "word": "sister",
-              "ipa": "/ˈsɪstə(r)/",
-              "meaning_vi": "chị/em gái",
-              "example": "My sister is ten."
-            }
+          "word": "nice",
+          "ipa": "/naɪs/",
+          "pos": "adjective",
+          "meaning_vi": "dễ chịu, tốt",
+          "example": "Your new teacher is very nice.",
+          "example_vi": "Cô giáo mới của bạn rất dễ chịu."
+        },
+        {
+          "word": "from",
+          "ipa": "/frɒm/",
+          "pos": "preposition",
+          "meaning_vi": "từ, đến từ",
+          "example": "I am from Hanoi.",
+          "example_vi": "Tôi đến từ Hà Nội."
+        },
+        {
+          "word": "student",
+          "ipa": "/ˈstjuːdnt/",
+          "pos": "noun",
+          "meaning_vi": "học sinh, sinh viên",
+          "example": "I am a student.",
+          "example_vi": "Tôi là sinh viên."
+        }
+      ]
+    },
+    {
+      "id": "v_a1_family",
+      "level": "A1",
+      "title_vi": "Gia đình",
+      "icon": "family_restroom",
+      "words": [
+        {
+          "word": "mother",
+          "ipa": "/ˈmʌðə(r)/",
+          "pos": "noun",
+          "meaning_vi": "mẹ",
+          "example": "My mother is a teacher.",
+          "example_vi": "Mẹ tôi là giáo viên."
+        },
+        {
+          "word": "father",
+          "ipa": "/ˈfɑːðə(r)/",
+          "pos": "noun",
+          "meaning_vi": "bố",
+          "example": "My father works in a bank.",
+          "example_vi": "Bố tôi làm ở ngân hàng."
+        },
+        {
+          "word": "parents",
+          "ipa": "/ˈpeərənts/",
+          "pos": "noun",
+          "meaning_vi": "bố mẹ",
+          "example": "I live with my parents.",
+          "example_vi": "Tôi sống cùng bố mẹ."
+        },
+        {
+          "word": "brother",
+          "ipa": "/ˈbrʌðə(r)/",
+          "pos": "noun",
+          "meaning_vi": "anh trai, em trai",
+          "example": "I have one brother.",
+          "example_vi": "Tôi có một anh trai."
+        },
+        {
+          "word": "sister",
+          "ipa": "/ˈsɪstə(r)/",
+          "pos": "noun",
+          "meaning_vi": "chị gái, em gái",
+          "example": "My sister is ten.",
+          "example_vi": "Em gái tôi mười tuổi."
+        },
+        {
+          "word": "son",
+          "ipa": "/sʌn/",
+          "pos": "noun",
+          "meaning_vi": "con trai",
+          "example": "Their son is a doctor.",
+          "example_vi": "Con trai họ là bác sĩ.",
+          "accept": [
+            "sun"
+          ]
+        },
+        {
+          "word": "daughter",
+          "ipa": "/ˈdɔːtə(r)/",
+          "pos": "noun",
+          "meaning_vi": "con gái",
+          "example": "Her daughter likes music.",
+          "example_vi": "Con gái cô ấy thích âm nhạc."
+        },
+        {
+          "word": "husband",
+          "ipa": "/ˈhʌzbənd/",
+          "pos": "noun",
+          "meaning_vi": "chồng",
+          "example": "Her husband cooks dinner.",
+          "example_vi": "Chồng cô ấy nấu bữa tối."
+        },
+        {
+          "word": "wife",
+          "ipa": "/waɪf/",
+          "pos": "noun",
+          "meaning_vi": "vợ",
+          "example": "His wife is from Hue.",
+          "example_vi": "Vợ anh ấy quê ở Huế."
+        },
+        {
+          "word": "baby",
+          "ipa": "/ˈbeɪbi/",
+          "pos": "noun",
+          "meaning_vi": "em bé",
+          "example": "The baby is sleeping.",
+          "example_vi": "Em bé đang ngủ."
+        },
+        {
+          "word": "grandmother",
+          "ipa": "/ˈɡrænmʌðə(r)/",
+          "pos": "noun",
+          "meaning_vi": "bà",
+          "example": "My grandmother tells good stories.",
+          "example_vi": "Bà tôi kể chuyện rất hay."
+        },
+        {
+          "word": "grandfather",
+          "ipa": "/ˈɡrænfɑːðə(r)/",
+          "pos": "noun",
+          "meaning_vi": "ông",
+          "example": "My grandfather is eighty.",
+          "example_vi": "Ông tôi tám mươi tuổi."
+        },
+        {
+          "word": "uncle",
+          "ipa": "/ˈʌŋkl/",
+          "pos": "noun",
+          "meaning_vi": "chú, cậu, bác trai",
+          "example": "My uncle has a big car.",
+          "example_vi": "Chú tôi có một chiếc ô tô to."
+        },
+        {
+          "word": "aunt",
+          "ipa": "/ɑːnt/",
+          "pos": "noun",
+          "meaning_vi": "cô, dì, bác gái",
+          "example": "My aunt lives in Da Nang.",
+          "example_vi": "Cô tôi sống ở Đà Nẵng.",
+          "accept": [
+            "ant"
+          ]
+        },
+        {
+          "word": "cousin",
+          "ipa": "/ˈkʌzn/",
+          "pos": "noun",
+          "meaning_vi": "anh chị em họ",
+          "example": "I play football with my cousin.",
+          "example_vi": "Tôi chơi bóng đá với em họ."
+        }
+      ]
+    },
+    {
+      "id": "v_a1_number",
+      "level": "A1",
+      "title_vi": "Số đếm",
+      "icon": "pin",
+      "words": [
+        {
+          "word": "one",
+          "ipa": "/wʌn/",
+          "pos": "number",
+          "meaning_vi": "một",
+          "example": "I have one cat.",
+          "example_vi": "Tôi có một con mèo.",
+          "accept": [
+            "1",
+            "won"
+          ]
+        },
+        {
+          "word": "two",
+          "ipa": "/tuː/",
+          "pos": "number",
+          "meaning_vi": "hai",
+          "example": "We need two chairs.",
+          "example_vi": "Chúng tôi cần hai cái ghế.",
+          "accept": [
+            "2",
+            "to",
+            "too"
+          ]
+        },
+        {
+          "word": "three",
+          "ipa": "/θriː/",
+          "pos": "number",
+          "meaning_vi": "ba",
+          "example": "She has three books.",
+          "example_vi": "Cô ấy có ba quyển sách.",
+          "accept": [
+            "3"
+          ]
+        },
+        {
+          "word": "four",
+          "ipa": "/fɔː(r)/",
+          "pos": "number",
+          "meaning_vi": "bốn",
+          "example": "There are four people in my family.",
+          "example_vi": "Nhà tôi có bốn người.",
+          "accept": [
+            "4",
+            "for"
+          ]
+        },
+        {
+          "word": "five",
+          "ipa": "/faɪv/",
+          "pos": "number",
+          "meaning_vi": "năm",
+          "example": "The shop closes in five minutes.",
+          "example_vi": "Năm phút nữa cửa hàng đóng cửa.",
+          "accept": [
+            "5"
+          ]
+        },
+        {
+          "word": "six",
+          "ipa": "/sɪks/",
+          "pos": "number",
+          "meaning_vi": "sáu",
+          "example": "I get up at six.",
+          "example_vi": "Tôi dậy lúc sáu giờ.",
+          "accept": [
+            "6"
+          ]
+        },
+        {
+          "word": "seven",
+          "ipa": "/ˈsevn/",
+          "pos": "number",
+          "meaning_vi": "bảy",
+          "example": "A week has seven days.",
+          "example_vi": "Một tuần có bảy ngày.",
+          "accept": [
+            "7"
+          ]
+        },
+        {
+          "word": "eight",
+          "ipa": "/eɪt/",
+          "pos": "number",
+          "meaning_vi": "tám",
+          "example": "I sleep eight hours a night.",
+          "example_vi": "Tôi ngủ tám tiếng mỗi đêm.",
+          "accept": [
+            "8",
+            "ate"
+          ]
+        },
+        {
+          "word": "nine",
+          "ipa": "/naɪn/",
+          "pos": "number",
+          "meaning_vi": "chín",
+          "example": "My son is nine.",
+          "example_vi": "Con trai tôi chín tuổi.",
+          "accept": [
+            "9"
+          ]
+        },
+        {
+          "word": "ten",
+          "ipa": "/ten/",
+          "pos": "number",
+          "meaning_vi": "mười",
+          "example": "It takes ten minutes to walk there.",
+          "example_vi": "Đi bộ tới đó mất mười phút.",
+          "accept": [
+            "10"
+          ]
+        },
+        {
+          "word": "eleven",
+          "ipa": "/ɪˈlevn/",
+          "pos": "number",
+          "meaning_vi": "mười một",
+          "example": "We have lunch at eleven.",
+          "example_vi": "Chúng tôi ăn trưa lúc mười một giờ.",
+          "accept": [
+            "11"
+          ]
+        },
+        {
+          "word": "twelve",
+          "ipa": "/twelv/",
+          "pos": "number",
+          "meaning_vi": "mười hai",
+          "example": "A year has twelve months.",
+          "example_vi": "Một năm có mười hai tháng.",
+          "accept": [
+            "12"
+          ]
+        },
+        {
+          "word": "twenty",
+          "ipa": "/ˈtwenti/",
+          "pos": "number",
+          "meaning_vi": "hai mươi",
+          "example": "She is twenty years old.",
+          "example_vi": "Cô ấy hai mươi tuổi.",
+          "accept": [
+            "20"
+          ]
+        },
+        {
+          "word": "hundred",
+          "ipa": "/ˈhʌndrəd/",
+          "pos": "number",
+          "meaning_vi": "một trăm",
+          "example": "It costs a hundred dollars.",
+          "example_vi": "Nó giá một trăm đô la.",
+          "accept": [
+            "100",
+            "a hundred",
+            "one hundred"
+          ]
+        },
+        {
+          "word": "thousand",
+          "ipa": "/ˈθaʊznd/",
+          "pos": "number",
+          "meaning_vi": "một nghìn",
+          "example": "A thousand people live here.",
+          "example_vi": "Một nghìn người sống ở đây.",
+          "accept": [
+            "1000",
+            "a thousand",
+            "one thousand"
+          ]
+        },
+        {
+          "word": "first",
+          "ipa": "/fɜːst/",
+          "pos": "number",
+          "meaning_vi": "thứ nhất, đầu tiên",
+          "example": "This is my first day.",
+          "example_vi": "Đây là ngày đầu tiên của tôi.",
+          "accept": [
+            "1st"
           ]
         }
       ]
@@ -70,67 +461,414 @@
     {
       "id": "v_a1_time",
       "level": "A1",
-      "title_vi": "Số đếm và thời gian",
-      "lessons": [
+      "title_vi": "Thời gian",
+      "icon": "schedule",
+      "words": [
         {
-          "id": "v_a1_time_1",
-          "title_vi": "Số đếm",
-          "words": [
-            {
-              "word": "one",
-              "ipa": "/wʌn/",
-              "meaning_vi": "một",
-              "example": "I have one cat."
-            },
-            {
-              "word": "twenty",
-              "ipa": "/ˈtwenti/",
-              "meaning_vi": "hai mươi",
-              "example": "She is twenty years old."
-            },
-            {
-              "word": "hundred",
-              "ipa": "/ˈhʌndrəd/",
-              "meaning_vi": "một trăm",
-              "example": "It costs a hundred dollars."
-            },
-            {
-              "word": "first",
-              "ipa": "/fɜːst/",
-              "meaning_vi": "thứ nhất",
-              "example": "This is my first day."
-            }
+          "word": "today",
+          "ipa": "/təˈdeɪ/",
+          "pos": "adverb",
+          "meaning_vi": "hôm nay",
+          "example": "Today is Monday.",
+          "example_vi": "Hôm nay là thứ hai."
+        },
+        {
+          "word": "tomorrow",
+          "ipa": "/təˈmɒrəʊ/",
+          "pos": "adverb",
+          "meaning_vi": "ngày mai",
+          "example": "See you tomorrow.",
+          "example_vi": "Hẹn gặp bạn ngày mai."
+        },
+        {
+          "word": "yesterday",
+          "ipa": "/ˈjestədeɪ/",
+          "pos": "adverb",
+          "meaning_vi": "hôm qua",
+          "example": "I was at home yesterday.",
+          "example_vi": "Hôm qua tôi ở nhà."
+        },
+        {
+          "word": "now",
+          "ipa": "/naʊ/",
+          "pos": "adverb",
+          "meaning_vi": "bây giờ",
+          "example": "I am busy now.",
+          "example_vi": "Bây giờ tôi đang bận."
+        },
+        {
+          "word": "morning",
+          "ipa": "/ˈmɔːnɪŋ/",
+          "pos": "noun",
+          "meaning_vi": "buổi sáng",
+          "example": "I run every morning.",
+          "example_vi": "Sáng nào tôi cũng chạy bộ."
+        },
+        {
+          "word": "afternoon",
+          "ipa": "/ˌɑːftəˈnuːn/",
+          "pos": "noun",
+          "meaning_vi": "buổi chiều",
+          "example": "We have a class this afternoon.",
+          "example_vi": "Chiều nay chúng tôi có tiết học."
+        },
+        {
+          "word": "evening",
+          "ipa": "/ˈiːvnɪŋ/",
+          "pos": "noun",
+          "meaning_vi": "buổi tối",
+          "example": "I read in the evening.",
+          "example_vi": "Tôi đọc sách vào buổi tối."
+        },
+        {
+          "word": "night",
+          "ipa": "/naɪt/",
+          "pos": "noun",
+          "meaning_vi": "ban đêm",
+          "example": "It is cold at night.",
+          "example_vi": "Ban đêm trời lạnh.",
+          "accept": [
+            "knight"
           ]
         },
         {
-          "id": "v_a1_time_2",
-          "title_vi": "Ngày và giờ",
-          "words": [
-            {
-              "word": "today",
-              "ipa": "/təˈdeɪ/",
-              "meaning_vi": "hôm nay",
-              "example": "Today is Monday."
-            },
-            {
-              "word": "morning",
-              "ipa": "/ˈmɔːnɪŋ/",
-              "meaning_vi": "buổi sáng",
-              "example": "I run every morning."
-            },
-            {
-              "word": "o'clock",
-              "ipa": "/əˈklɒk/",
-              "meaning_vi": "giờ đúng",
-              "example": "The class starts at nine o'clock."
-            },
-            {
-              "word": "week",
-              "ipa": "/wiːk/",
-              "meaning_vi": "tuần",
-              "example": "I work five days a week."
-            }
+          "word": "minute",
+          "ipa": "/ˈmɪnɪt/",
+          "pos": "noun",
+          "meaning_vi": "phút",
+          "example": "Wait a minute, please.",
+          "example_vi": "Làm ơn chờ một phút."
+        },
+        {
+          "word": "hour",
+          "ipa": "/ˈaʊə(r)/",
+          "pos": "noun",
+          "meaning_vi": "giờ, tiếng",
+          "example": "The film is one hour long.",
+          "example_vi": "Bộ phim dài một tiếng.",
+          "accept": [
+            "our"
           ]
+        },
+        {
+          "word": "day",
+          "ipa": "/deɪ/",
+          "pos": "noun",
+          "meaning_vi": "ngày",
+          "example": "Have a good day!",
+          "example_vi": "Chúc bạn một ngày tốt lành!"
+        },
+        {
+          "word": "week",
+          "ipa": "/wiːk/",
+          "pos": "noun",
+          "meaning_vi": "tuần",
+          "example": "I work five days a week.",
+          "example_vi": "Tôi làm việc năm ngày một tuần.",
+          "accept": [
+            "weak"
+          ]
+        },
+        {
+          "word": "month",
+          "ipa": "/mʌnθ/",
+          "pos": "noun",
+          "meaning_vi": "tháng",
+          "example": "My birthday is next month.",
+          "example_vi": "Tháng sau là sinh nhật tôi."
+        },
+        {
+          "word": "year",
+          "ipa": "/jɪə(r)/",
+          "pos": "noun",
+          "meaning_vi": "năm",
+          "example": "I started work last year.",
+          "example_vi": "Tôi bắt đầu đi làm năm ngoái."
+        },
+        {
+          "word": "o'clock",
+          "ipa": "/əˈklɒk/",
+          "pos": "adverb",
+          "meaning_vi": "giờ đúng",
+          "example": "The class starts at nine o'clock.",
+          "example_vi": "Lớp học bắt đầu lúc chín giờ đúng."
+        }
+      ]
+    },
+    {
+      "id": "v_a1_food",
+      "level": "A1",
+      "title_vi": "Đồ ăn",
+      "icon": "restaurant",
+      "words": [
+        {
+          "word": "rice",
+          "ipa": "/raɪs/",
+          "pos": "noun",
+          "meaning_vi": "cơm, gạo",
+          "example": "I eat rice every day.",
+          "example_vi": "Ngày nào tôi cũng ăn cơm."
+        },
+        {
+          "word": "bread",
+          "ipa": "/bred/",
+          "pos": "noun",
+          "meaning_vi": "bánh mì",
+          "example": "I have bread for breakfast.",
+          "example_vi": "Tôi ăn bánh mì vào bữa sáng.",
+          "accept": [
+            "bred"
+          ]
+        },
+        {
+          "word": "soup",
+          "ipa": "/suːp/",
+          "pos": "noun",
+          "meaning_vi": "canh, súp",
+          "example": "This soup is very hot.",
+          "example_vi": "Món súp này rất nóng."
+        },
+        {
+          "word": "meat",
+          "ipa": "/miːt/",
+          "pos": "noun",
+          "meaning_vi": "thịt",
+          "example": "She does not eat meat.",
+          "example_vi": "Cô ấy không ăn thịt.",
+          "accept": [
+            "meet"
+          ]
+        },
+        {
+          "word": "chicken",
+          "ipa": "/ˈtʃɪkɪn/",
+          "pos": "noun",
+          "meaning_vi": "thịt gà",
+          "example": "I like chicken with rice.",
+          "example_vi": "Tôi thích cơm gà."
+        },
+        {
+          "word": "fish",
+          "ipa": "/fɪʃ/",
+          "pos": "noun",
+          "meaning_vi": "cá",
+          "example": "We have fish for dinner.",
+          "example_vi": "Bữa tối chúng tôi ăn cá."
+        },
+        {
+          "word": "egg",
+          "ipa": "/eɡ/",
+          "pos": "noun",
+          "meaning_vi": "trứng",
+          "example": "I want an egg, please.",
+          "example_vi": "Cho tôi một quả trứng."
+        },
+        {
+          "word": "vegetable",
+          "ipa": "/ˈvedʒtəbl/",
+          "pos": "noun",
+          "meaning_vi": "rau củ",
+          "example": "Eat more vegetables.",
+          "example_vi": "Hãy ăn nhiều rau củ hơn."
+        },
+        {
+          "word": "fruit",
+          "ipa": "/fruːt/",
+          "pos": "noun",
+          "meaning_vi": "trái cây",
+          "example": "Fruit is good for you.",
+          "example_vi": "Trái cây tốt cho bạn."
+        },
+        {
+          "word": "apple",
+          "ipa": "/ˈæpl/",
+          "pos": "noun",
+          "meaning_vi": "quả táo",
+          "example": "The apple is red.",
+          "example_vi": "Quả táo màu đỏ."
+        },
+        {
+          "word": "banana",
+          "ipa": "/bəˈnɑːnə/",
+          "pos": "noun",
+          "meaning_vi": "quả chuối",
+          "example": "Monkeys love bananas.",
+          "example_vi": "Khỉ rất thích chuối."
+        },
+        {
+          "word": "cake",
+          "ipa": "/keɪk/",
+          "pos": "noun",
+          "meaning_vi": "bánh ngọt",
+          "example": "This cake is for you.",
+          "example_vi": "Cái bánh ngọt này dành cho bạn."
+        },
+        {
+          "word": "water",
+          "ipa": "/ˈwɔːtə(r)/",
+          "pos": "noun",
+          "meaning_vi": "nước",
+          "example": "Can I have some water?",
+          "example_vi": "Cho tôi xin chút nước được không?"
+        },
+        {
+          "word": "milk",
+          "ipa": "/mɪlk/",
+          "pos": "noun",
+          "meaning_vi": "sữa",
+          "example": "The baby drinks milk.",
+          "example_vi": "Em bé uống sữa."
+        },
+        {
+          "word": "coffee",
+          "ipa": "/ˈkɒfi/",
+          "pos": "noun",
+          "meaning_vi": "cà phê",
+          "example": "My father drinks coffee.",
+          "example_vi": "Bố tôi uống cà phê."
+        },
+        {
+          "word": "tea",
+          "ipa": "/tiː/",
+          "pos": "noun",
+          "meaning_vi": "trà",
+          "example": "Do you want some tea?",
+          "example_vi": "Bạn có muốn uống trà không?",
+          "accept": [
+            "t",
+            "tee"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v_a1_home",
+      "level": "A1",
+      "title_vi": "Nhà cửa",
+      "icon": "home",
+      "words": [
+        {
+          "word": "house",
+          "ipa": "/haʊs/",
+          "pos": "noun",
+          "meaning_vi": "ngôi nhà",
+          "example": "They live in a small house.",
+          "example_vi": "Họ sống trong một ngôi nhà nhỏ."
+        },
+        {
+          "word": "room",
+          "ipa": "/ruːm/",
+          "pos": "noun",
+          "meaning_vi": "căn phòng",
+          "example": "My room is on the second floor.",
+          "example_vi": "Phòng tôi ở tầng hai."
+        },
+        {
+          "word": "kitchen",
+          "ipa": "/ˈkɪtʃɪn/",
+          "pos": "noun",
+          "meaning_vi": "nhà bếp",
+          "example": "Mum is in the kitchen.",
+          "example_vi": "Mẹ đang ở trong bếp."
+        },
+        {
+          "word": "bedroom",
+          "ipa": "/ˈbedruːm/",
+          "pos": "noun",
+          "meaning_vi": "phòng ngủ",
+          "example": "Our house has two bedrooms.",
+          "example_vi": "Nhà chúng tôi có hai phòng ngủ."
+        },
+        {
+          "word": "bathroom",
+          "ipa": "/ˈbɑːθruːm/",
+          "pos": "noun",
+          "meaning_vi": "phòng tắm",
+          "example": "Where is the bathroom?",
+          "example_vi": "Phòng tắm ở đâu?"
+        },
+        {
+          "word": "door",
+          "ipa": "/dɔː(r)/",
+          "pos": "noun",
+          "meaning_vi": "cửa ra vào",
+          "example": "Please close the door.",
+          "example_vi": "Làm ơn đóng cửa lại."
+        },
+        {
+          "word": "window",
+          "ipa": "/ˈwɪndəʊ/",
+          "pos": "noun",
+          "meaning_vi": "cửa sổ",
+          "example": "Open the window, please.",
+          "example_vi": "Làm ơn mở cửa sổ."
+        },
+        {
+          "word": "table",
+          "ipa": "/ˈteɪbl/",
+          "pos": "noun",
+          "meaning_vi": "cái bàn",
+          "example": "The keys are on the table.",
+          "example_vi": "Chìa khóa ở trên bàn."
+        },
+        {
+          "word": "chair",
+          "ipa": "/tʃeə(r)/",
+          "pos": "noun",
+          "meaning_vi": "cái ghế",
+          "example": "This chair is new.",
+          "example_vi": "Cái ghế này mới."
+        },
+        {
+          "word": "bed",
+          "ipa": "/bed/",
+          "pos": "noun",
+          "meaning_vi": "cái giường",
+          "example": "The cat is on my bed.",
+          "example_vi": "Con mèo ở trên giường tôi."
+        },
+        {
+          "word": "lamp",
+          "ipa": "/læmp/",
+          "pos": "noun",
+          "meaning_vi": "đèn bàn",
+          "example": "Turn on the lamp, please.",
+          "example_vi": "Làm ơn bật đèn bàn lên."
+        },
+        {
+          "word": "television",
+          "ipa": "/ˈtelɪvɪʒn/",
+          "pos": "noun",
+          "meaning_vi": "ti vi",
+          "example": "We watch television at night.",
+          "example_vi": "Buổi tối chúng tôi xem ti vi.",
+          "accept": [
+            "tv"
+          ]
+        },
+        {
+          "word": "key",
+          "ipa": "/kiː/",
+          "pos": "noun",
+          "meaning_vi": "chìa khóa",
+          "example": "I can't find my key.",
+          "example_vi": "Tôi không tìm thấy chìa khóa."
+        },
+        {
+          "word": "garden",
+          "ipa": "/ˈɡɑːdn/",
+          "pos": "noun",
+          "meaning_vi": "khu vườn",
+          "example": "There are flowers in the garden.",
+          "example_vi": "Trong vườn có hoa."
+        },
+        {
+          "word": "clean",
+          "ipa": "/kliːn/",
+          "pos": "adjective",
+          "meaning_vi": "sạch sẽ",
+          "example": "The kitchen is very clean.",
+          "example_vi": "Nhà bếp rất sạch sẽ."
         }
       ]
     },
@@ -138,96 +876,103 @@
       "id": "v_a2_food",
       "level": "A2",
       "title_vi": "Ăn uống",
-      "lessons": [
+      "icon": "restaurant",
+      "words": [
         {
-          "id": "v_a2_food_1",
-          "title_vi": "Ở nhà hàng",
-          "words": [
-            {
-              "word": "menu",
-              "ipa": "/ˈmenjuː/",
-              "meaning_vi": "thực đơn",
-              "example": "Can I see the menu, please?"
-            },
-            {
-              "word": "reservation",
-              "ipa": "/ˌrezəˈveɪʃn/",
-              "meaning_vi": "đặt chỗ trước",
-              "example": "I have a reservation for two."
-            },
-            {
-              "word": "order",
-              "ipa": "/ˈɔːdə(r)/",
-              "meaning_vi": "gọi món",
-              "example": "Are you ready to order?"
-            },
-            {
-              "word": "recommend",
-              "ipa": "/ˌrekəˈmend/",
-              "meaning_vi": "gợi ý",
-              "example": "What do you recommend?"
-            }
-          ]
+          "word": "menu",
+          "ipa": "/ˈmenjuː/",
+          "pos": "noun",
+          "meaning_vi": "thực đơn",
+          "example": "Can I see the menu, please?",
+          "example_vi": "Cho tôi xem thực đơn được không?"
         },
         {
-          "id": "v_a2_food_2",
-          "title_vi": "Đồ uống",
-          "words": [
-            {
-              "word": "juice",
-              "ipa": "/dʒuːs/",
-              "meaning_vi": "nước ép",
-              "example": "I'd like an orange juice."
-            },
-            {
-              "word": "tea",
-              "ipa": "/tiː/",
-              "meaning_vi": "trà",
-              "example": "A cup of tea, please."
-            },
-            {
-              "word": "water",
-              "ipa": "/ˈwɔːtə(r)/",
-              "meaning_vi": "nước",
-              "example": "Still or sparkling water?"
-            },
-            {
-              "word": "glass",
-              "ipa": "/ɡlɑːs/",
-              "meaning_vi": "cốc, ly",
-              "example": "A glass of milk, please."
-            }
-          ]
+          "word": "reservation",
+          "ipa": "/ˌrezəˈveɪʃn/",
+          "pos": "noun",
+          "meaning_vi": "đặt chỗ trước",
+          "example": "I have a reservation for two.",
+          "example_vi": "Tôi có đặt bàn cho hai người."
         },
         {
-          "id": "v_a2_food_3",
-          "title_vi": "Thanh toán",
-          "words": [
-            {
-              "word": "bill",
-              "ipa": "/bɪl/",
-              "meaning_vi": "hóa đơn",
-              "example": "Can I have the bill, please?"
-            },
-            {
-              "word": "tip",
-              "ipa": "/tɪp/",
-              "meaning_vi": "tiền boa",
-              "example": "Is the tip included?"
-            },
-            {
-              "word": "cash",
-              "ipa": "/kæʃ/",
-              "meaning_vi": "tiền mặt",
-              "example": "Can I pay in cash?"
-            },
-            {
-              "word": "change",
-              "ipa": "/tʃeɪndʒ/",
-              "meaning_vi": "tiền thừa",
-              "example": "Keep the change."
-            }
-          ]
+          "word": "order",
+          "ipa": "/ˈɔːdə(r)/",
+          "pos": "verb",
+          "meaning_vi": "gọi món",
+          "example": "Are you ready to order?",
+          "example_vi": "Quý khách đã sẵn sàng gọi món chưa?"
+        },
+        {
+          "word": "recommend",
+          "ipa": "/ˌrekəˈmend/",
+          "pos": "verb",
+          "meaning_vi": "gợi ý",
+          "example": "What do you recommend?",
+          "example_vi": "Bạn gợi ý món nào?"
+        },
+        {
+          "word": "juice",
+          "ipa": "/dʒuːs/",
+          "pos": "noun",
+          "meaning_vi": "nước ép",
+          "example": "I'd like an orange juice.",
+          "example_vi": "Cho tôi một ly nước cam ép."
+        },
+        {
+          "word": "tea",
+          "ipa": "/tiː/",
+          "pos": "noun",
+          "meaning_vi": "trà",
+          "example": "A cup of tea, please.",
+          "example_vi": "Cho tôi một tách trà."
+        },
+        {
+          "word": "water",
+          "ipa": "/ˈwɔːtə(r)/",
+          "pos": "noun",
+          "meaning_vi": "nước",
+          "example": "Still or sparkling water?",
+          "example_vi": "Nước thường hay nước có ga ạ?"
+        },
+        {
+          "word": "glass",
+          "ipa": "/ɡlɑːs/",
+          "pos": "noun",
+          "meaning_vi": "cốc, ly",
+          "example": "A glass of milk, please.",
+          "example_vi": "Cho tôi một cốc sữa."
+        },
+        {
+          "word": "bill",
+          "ipa": "/bɪl/",
+          "pos": "noun",
+          "meaning_vi": "hóa đơn",
+          "example": "Can I have the bill, please?",
+          "example_vi": "Cho tôi xin hóa đơn."
+        },
+        {
+          "word": "tip",
+          "ipa": "/tɪp/",
+          "pos": "noun",
+          "meaning_vi": "tiền boa",
+          "example": "Is the tip included?",
+          "example_vi": "Đã gồm tiền boa chưa?"
+        },
+        {
+          "word": "cash",
+          "ipa": "/kæʃ/",
+          "pos": "noun",
+          "meaning_vi": "tiền mặt",
+          "example": "Can I pay in cash?",
+          "example_vi": "Tôi trả tiền mặt được không?"
+        },
+        {
+          "word": "change",
+          "ipa": "/tʃeɪndʒ/",
+          "pos": "noun",
+          "meaning_vi": "tiền thừa",
+          "example": "Keep the change.",
+          "example_vi": "Bạn cứ giữ tiền thừa."
         }
       ]
     },
@@ -235,66 +980,71 @@
       "id": "v_a2_travel",
       "level": "A2",
       "title_vi": "Du lịch",
-      "lessons": [
+      "icon": "flight",
+      "words": [
         {
-          "id": "v_a2_travel_1",
-          "title_vi": "Sân bay",
-          "words": [
-            {
-              "word": "passport",
-              "ipa": "/ˈpɑːspɔːt/",
-              "meaning_vi": "hộ chiếu",
-              "example": "May I see your passport?"
-            },
-            {
-              "word": "boarding pass",
-              "ipa": "/ˈbɔːdɪŋ pɑːs/",
-              "meaning_vi": "thẻ lên máy bay",
-              "example": "Here is your boarding pass."
-            },
-            {
-              "word": "gate",
-              "ipa": "/ɡeɪt/",
-              "meaning_vi": "cửa ra máy bay",
-              "example": "The flight leaves from gate 12."
-            },
-            {
-              "word": "luggage",
-              "ipa": "/ˈlʌɡɪdʒ/",
-              "meaning_vi": "hành lý",
-              "example": "I have two pieces of luggage."
-            }
-          ]
+          "word": "passport",
+          "ipa": "/ˈpɑːspɔːt/",
+          "pos": "noun",
+          "meaning_vi": "hộ chiếu",
+          "example": "May I see your passport?",
+          "example_vi": "Cho tôi xem hộ chiếu của bạn."
         },
         {
-          "id": "v_a2_travel_2",
-          "title_vi": "Khách sạn",
-          "words": [
-            {
-              "word": "check in",
-              "ipa": "/ˈtʃek ɪn/",
-              "meaning_vi": "nhận phòng",
-              "example": "I'd like to check in."
-            },
-            {
-              "word": "booking",
-              "ipa": "/ˈbʊkɪŋ/",
-              "meaning_vi": "đặt phòng",
-              "example": "I have a booking under Nguyen."
-            },
-            {
-              "word": "breakfast",
-              "ipa": "/ˈbrekfəst/",
-              "meaning_vi": "bữa sáng",
-              "example": "Is breakfast included?"
-            },
-            {
-              "word": "available",
-              "ipa": "/əˈveɪləbl/",
-              "meaning_vi": "còn trống",
-              "example": "Is there a room available?"
-            }
-          ]
+          "word": "boarding pass",
+          "ipa": "/ˈbɔːdɪŋ pɑːs/",
+          "pos": "noun",
+          "meaning_vi": "thẻ lên máy bay",
+          "example": "Here is your boarding pass.",
+          "example_vi": "Đây là thẻ lên máy bay của bạn."
+        },
+        {
+          "word": "gate",
+          "ipa": "/ɡeɪt/",
+          "pos": "noun",
+          "meaning_vi": "cửa ra máy bay",
+          "example": "The flight leaves from gate 12.",
+          "example_vi": "Chuyến bay khởi hành ở cửa số 12."
+        },
+        {
+          "word": "luggage",
+          "ipa": "/ˈlʌɡɪdʒ/",
+          "pos": "noun",
+          "meaning_vi": "hành lý",
+          "example": "I have two pieces of luggage.",
+          "example_vi": "Tôi có hai kiện hành lý."
+        },
+        {
+          "word": "check in",
+          "ipa": "/ˈtʃek ɪn/",
+          "pos": "verb",
+          "meaning_vi": "nhận phòng",
+          "example": "I'd like to check in.",
+          "example_vi": "Tôi muốn nhận phòng."
+        },
+        {
+          "word": "booking",
+          "ipa": "/ˈbʊkɪŋ/",
+          "pos": "noun",
+          "meaning_vi": "đặt phòng",
+          "example": "I have a booking under Nguyen.",
+          "example_vi": "Tôi có đặt phòng dưới tên Nguyễn."
+        },
+        {
+          "word": "breakfast",
+          "ipa": "/ˈbrekfəst/",
+          "pos": "noun",
+          "meaning_vi": "bữa sáng",
+          "example": "Is breakfast included?",
+          "example_vi": "Có gồm bữa sáng không?"
+        },
+        {
+          "word": "available",
+          "ipa": "/əˈveɪləbl/",
+          "pos": "adjective",
+          "meaning_vi": "còn trống",
+          "example": "Is there a room available?",
+          "example_vi": "Còn phòng trống không?"
         }
       ]
     },
@@ -302,66 +1052,71 @@
       "id": "v_b1_work",
       "level": "B1",
       "title_vi": "Công việc",
-      "lessons": [
+      "icon": "work",
+      "words": [
         {
-          "id": "v_b1_work_1",
-          "title_vi": "Văn phòng",
-          "words": [
-            {
-              "word": "colleague",
-              "ipa": "/ˈkɒliːɡ/",
-              "meaning_vi": "đồng nghiệp",
-              "example": "My colleague helped me."
-            },
-            {
-              "word": "deadline",
-              "ipa": "/ˈdedlaɪn/",
-              "meaning_vi": "hạn chót",
-              "example": "The deadline is Friday."
-            },
-            {
-              "word": "schedule",
-              "ipa": "/ˈʃedjuːl/",
-              "meaning_vi": "lịch trình",
-              "example": "Let me check my schedule."
-            },
-            {
-              "word": "report",
-              "ipa": "/rɪˈpɔːt/",
-              "meaning_vi": "báo cáo",
-              "example": "I need to finish the report."
-            }
-          ]
+          "word": "colleague",
+          "ipa": "/ˈkɒliːɡ/",
+          "pos": "noun",
+          "meaning_vi": "đồng nghiệp",
+          "example": "My colleague helped me.",
+          "example_vi": "Đồng nghiệp đã giúp tôi."
         },
         {
-          "id": "v_b1_work_2",
-          "title_vi": "Cuộc họp",
-          "words": [
-            {
-              "word": "agenda",
-              "ipa": "/əˈdʒendə/",
-              "meaning_vi": "chương trình họp",
-              "example": "What's on the agenda?"
-            },
-            {
-              "word": "suggest",
-              "ipa": "/səˈdʒest/",
-              "meaning_vi": "đề xuất",
-              "example": "I suggest we start now."
-            },
-            {
-              "word": "agree",
-              "ipa": "/əˈɡriː/",
-              "meaning_vi": "đồng ý",
-              "example": "I agree with you."
-            },
-            {
-              "word": "postpone",
-              "ipa": "/pəˈspəʊn/",
-              "meaning_vi": "hoãn",
-              "example": "Let's postpone the meeting."
-            }
-          ]
+          "word": "deadline",
+          "ipa": "/ˈdedlaɪn/",
+          "pos": "noun",
+          "meaning_vi": "hạn chót",
+          "example": "The deadline is Friday.",
+          "example_vi": "Hạn chót là thứ sáu."
+        },
+        {
+          "word": "schedule",
+          "ipa": "/ˈʃedjuːl/",
+          "pos": "noun",
+          "meaning_vi": "lịch trình",
+          "example": "Let me check my schedule.",
+          "example_vi": "Để tôi xem lại lịch."
+        },
+        {
+          "word": "report",
+          "ipa": "/rɪˈpɔːt/",
+          "pos": "noun",
+          "meaning_vi": "báo cáo",
+          "example": "I need to finish the report.",
+          "example_vi": "Tôi cần làm xong báo cáo."
+        },
+        {
+          "word": "agenda",
+          "ipa": "/əˈdʒendə/",
+          "pos": "noun",
+          "meaning_vi": "chương trình họp",
+          "example": "What's on the agenda?",
+          "example_vi": "Chương trình họp có gì?"
+        },
+        {
+          "word": "suggest",
+          "ipa": "/səˈdʒest/",
+          "pos": "verb",
+          "meaning_vi": "đề xuất",
+          "example": "I suggest we start now.",
+          "example_vi": "Tôi đề xuất chúng ta bắt đầu luôn."
+        },
+        {
+          "word": "agree",
+          "ipa": "/əˈɡriː/",
+          "pos": "verb",
+          "meaning_vi": "đồng ý",
+          "example": "I agree with you.",
+          "example_vi": "Tôi đồng ý với bạn."
+        },
+        {
+          "word": "postpone",
+          "ipa": "/pəˈspəʊn/",
+          "pos": "verb",
+          "meaning_vi": "hoãn",
+          "example": "Let's postpone the meeting.",
+          "example_vi": "Chúng ta hoãn cuộc họp nhé."
         }
       ]
     },
@@ -369,66 +1124,71 @@
       "id": "v_b1_health",
       "level": "B1",
       "title_vi": "Sức khỏe",
-      "lessons": [
+      "icon": "favorite",
+      "words": [
         {
-          "id": "v_b1_health_1",
-          "title_vi": "Khám bệnh",
-          "words": [
-            {
-              "word": "symptom",
-              "ipa": "/ˈsɪmptəm/",
-              "meaning_vi": "triệu chứng",
-              "example": "What are your symptoms?"
-            },
-            {
-              "word": "prescription",
-              "ipa": "/prɪˈskrɪpʃn/",
-              "meaning_vi": "đơn thuốc",
-              "example": "Here is your prescription."
-            },
-            {
-              "word": "appointment",
-              "ipa": "/əˈpɔɪntmənt/",
-              "meaning_vi": "lịch hẹn",
-              "example": "I have an appointment at ten."
-            },
-            {
-              "word": "headache",
-              "ipa": "/ˈhedeɪk/",
-              "meaning_vi": "đau đầu",
-              "example": "I have a bad headache."
-            }
-          ]
+          "word": "symptom",
+          "ipa": "/ˈsɪmptəm/",
+          "pos": "noun",
+          "meaning_vi": "triệu chứng",
+          "example": "What are your symptoms?",
+          "example_vi": "Bạn có triệu chứng gì?"
         },
         {
-          "id": "v_b1_health_2",
-          "title_vi": "Lối sống",
-          "words": [
-            {
-              "word": "exercise",
-              "ipa": "/ˈeksəsaɪz/",
-              "meaning_vi": "tập thể dục",
-              "example": "I exercise three times a week."
-            },
-            {
-              "word": "diet",
-              "ipa": "/ˈdaɪət/",
-              "meaning_vi": "chế độ ăn",
-              "example": "She has a healthy diet."
-            },
-            {
-              "word": "stress",
-              "ipa": "/stres/",
-              "meaning_vi": "căng thẳng",
-              "example": "Work causes a lot of stress."
-            },
-            {
-              "word": "habit",
-              "ipa": "/ˈhæbɪt/",
-              "meaning_vi": "thói quen",
-              "example": "Reading is a good habit."
-            }
-          ]
+          "word": "prescription",
+          "ipa": "/prɪˈskrɪpʃn/",
+          "pos": "noun",
+          "meaning_vi": "đơn thuốc",
+          "example": "Here is your prescription.",
+          "example_vi": "Đây là đơn thuốc của bạn."
+        },
+        {
+          "word": "appointment",
+          "ipa": "/əˈpɔɪntmənt/",
+          "pos": "noun",
+          "meaning_vi": "lịch hẹn",
+          "example": "I have an appointment at ten.",
+          "example_vi": "Tôi có lịch hẹn lúc mười giờ."
+        },
+        {
+          "word": "headache",
+          "ipa": "/ˈhedeɪk/",
+          "pos": "noun",
+          "meaning_vi": "đau đầu",
+          "example": "I have a bad headache.",
+          "example_vi": "Tôi đau đầu dữ dội."
+        },
+        {
+          "word": "exercise",
+          "ipa": "/ˈeksəsaɪz/",
+          "pos": "verb",
+          "meaning_vi": "tập thể dục",
+          "example": "I exercise three times a week.",
+          "example_vi": "Tôi tập thể dục ba lần một tuần."
+        },
+        {
+          "word": "diet",
+          "ipa": "/ˈdaɪət/",
+          "pos": "noun",
+          "meaning_vi": "chế độ ăn",
+          "example": "She has a healthy diet.",
+          "example_vi": "Cô ấy có chế độ ăn lành mạnh."
+        },
+        {
+          "word": "stress",
+          "ipa": "/stres/",
+          "pos": "noun",
+          "meaning_vi": "căng thẳng",
+          "example": "Work causes a lot of stress.",
+          "example_vi": "Công việc gây nhiều căng thẳng."
+        },
+        {
+          "word": "habit",
+          "ipa": "/ˈhæbɪt/",
+          "pos": "noun",
+          "meaning_vi": "thói quen",
+          "example": "Reading is a good habit.",
+          "example_vi": "Đọc sách là thói quen tốt."
         }
       ]
     },
@@ -436,66 +1196,71 @@
       "id": "v_b2_interview",
       "level": "B2",
       "title_vi": "Phỏng vấn xin việc",
-      "lessons": [
+      "icon": "badge",
+      "words": [
         {
-          "id": "v_b2_interview_1",
-          "title_vi": "Kinh nghiệm",
-          "words": [
-            {
-              "word": "experience",
-              "ipa": "/ɪkˈspɪəriəns/",
-              "meaning_vi": "kinh nghiệm",
-              "example": "I have three years of experience."
-            },
-            {
-              "word": "responsible for",
-              "ipa": "/rɪˈspɒnsəbl fə(r)/",
-              "meaning_vi": "chịu trách nhiệm",
-              "example": "I was responsible for the budget."
-            },
-            {
-              "word": "achieve",
-              "ipa": "/əˈtʃiːv/",
-              "meaning_vi": "đạt được",
-              "example": "We achieved our sales target."
-            },
-            {
-              "word": "promotion",
-              "ipa": "/prəˈməʊʃn/",
-              "meaning_vi": "thăng chức",
-              "example": "She got a promotion last year."
-            }
-          ]
+          "word": "experience",
+          "ipa": "/ɪkˈspɪəriəns/",
+          "pos": "noun",
+          "meaning_vi": "kinh nghiệm",
+          "example": "I have three years of experience.",
+          "example_vi": "Tôi có ba năm kinh nghiệm."
         },
         {
-          "id": "v_b2_interview_2",
-          "title_vi": "Điểm mạnh",
-          "words": [
-            {
-              "word": "strength",
-              "ipa": "/streŋθ/",
-              "meaning_vi": "điểm mạnh",
-              "example": "My main strength is teamwork."
-            },
-            {
-              "word": "reliable",
-              "ipa": "/rɪˈlaɪəbl/",
-              "meaning_vi": "đáng tin cậy",
-              "example": "I am reliable and punctual."
-            },
-            {
-              "word": "adapt",
-              "ipa": "/əˈdæpt/",
-              "meaning_vi": "thích nghi",
-              "example": "I adapt quickly to change."
-            },
-            {
-              "word": "initiative",
-              "ipa": "/ɪˈnɪʃətɪv/",
-              "meaning_vi": "sự chủ động",
-              "example": "She often takes the initiative."
-            }
-          ]
+          "word": "responsible for",
+          "ipa": "/rɪˈspɒnsəbl fə(r)/",
+          "pos": "phrase",
+          "meaning_vi": "chịu trách nhiệm",
+          "example": "I was responsible for the budget.",
+          "example_vi": "Tôi chịu trách nhiệm về ngân sách."
+        },
+        {
+          "word": "achieve",
+          "ipa": "/əˈtʃiːv/",
+          "pos": "verb",
+          "meaning_vi": "đạt được",
+          "example": "We achieved our sales target.",
+          "example_vi": "Chúng tôi đã đạt mục tiêu doanh số."
+        },
+        {
+          "word": "promotion",
+          "ipa": "/prəˈməʊʃn/",
+          "pos": "noun",
+          "meaning_vi": "thăng chức",
+          "example": "She got a promotion last year.",
+          "example_vi": "Năm ngoái cô ấy được thăng chức."
+        },
+        {
+          "word": "strength",
+          "ipa": "/streŋθ/",
+          "pos": "noun",
+          "meaning_vi": "điểm mạnh",
+          "example": "My main strength is teamwork.",
+          "example_vi": "Điểm mạnh chính của tôi là làm việc nhóm."
+        },
+        {
+          "word": "reliable",
+          "ipa": "/rɪˈlaɪəbl/",
+          "pos": "adjective",
+          "meaning_vi": "đáng tin cậy",
+          "example": "I am reliable and punctual.",
+          "example_vi": "Tôi đáng tin cậy và đúng giờ."
+        },
+        {
+          "word": "adapt",
+          "ipa": "/əˈdæpt/",
+          "pos": "verb",
+          "meaning_vi": "thích nghi",
+          "example": "I adapt quickly to change.",
+          "example_vi": "Tôi thích nghi nhanh với thay đổi."
+        },
+        {
+          "word": "initiative",
+          "ipa": "/ɪˈnɪʃətɪv/",
+          "pos": "noun",
+          "meaning_vi": "sự chủ động",
+          "example": "She often takes the initiative.",
+          "example_vi": "Cô ấy thường chủ động."
         }
       ]
     },
@@ -503,66 +1268,71 @@
       "id": "v_b2_env",
       "level": "B2",
       "title_vi": "Môi trường",
-      "lessons": [
+      "icon": "eco",
+      "words": [
         {
-          "id": "v_b2_env_1",
-          "title_vi": "Biến đổi khí hậu",
-          "words": [
-            {
-              "word": "emission",
-              "ipa": "/iˈmɪʃn/",
-              "meaning_vi": "khí thải",
-              "example": "Cars produce harmful emissions."
-            },
-            {
-              "word": "drought",
-              "ipa": "/draʊt/",
-              "meaning_vi": "hạn hán",
-              "example": "The drought destroyed the crops."
-            },
-            {
-              "word": "consequence",
-              "ipa": "/ˈkɒnsɪkwəns/",
-              "meaning_vi": "hậu quả",
-              "example": "It has serious consequences."
-            },
-            {
-              "word": "sustainable",
-              "ipa": "/səˈsteɪnəbl/",
-              "meaning_vi": "bền vững",
-              "example": "We need sustainable energy."
-            }
-          ]
+          "word": "emission",
+          "ipa": "/iˈmɪʃn/",
+          "pos": "noun",
+          "meaning_vi": "khí thải",
+          "example": "Cars produce harmful emissions.",
+          "example_vi": "Ô tô thải ra khí độc hại."
         },
         {
-          "id": "v_b2_env_2",
-          "title_vi": "Giải pháp",
-          "words": [
-            {
-              "word": "renewable",
-              "ipa": "/rɪˈnjuːəbl/",
-              "meaning_vi": "tái tạo",
-              "example": "Solar power is renewable."
-            },
-            {
-              "word": "reduce",
-              "ipa": "/rɪˈdjuːs/",
-              "meaning_vi": "giảm",
-              "example": "We should reduce plastic waste."
-            },
-            {
-              "word": "recycle",
-              "ipa": "/ˌriːˈsaɪkl/",
-              "meaning_vi": "tái chế",
-              "example": "Please recycle these bottles."
-            },
-            {
-              "word": "awareness",
-              "ipa": "/əˈweənəs/",
-              "meaning_vi": "nhận thức",
-              "example": "We must raise public awareness."
-            }
-          ]
+          "word": "drought",
+          "ipa": "/draʊt/",
+          "pos": "noun",
+          "meaning_vi": "hạn hán",
+          "example": "The drought destroyed the crops.",
+          "example_vi": "Hạn hán đã phá hủy mùa màng."
+        },
+        {
+          "word": "consequence",
+          "ipa": "/ˈkɒnsɪkwəns/",
+          "pos": "noun",
+          "meaning_vi": "hậu quả",
+          "example": "It has serious consequences.",
+          "example_vi": "Việc đó gây hậu quả nghiêm trọng."
+        },
+        {
+          "word": "sustainable",
+          "ipa": "/səˈsteɪnəbl/",
+          "pos": "adjective",
+          "meaning_vi": "bền vững",
+          "example": "We need sustainable energy.",
+          "example_vi": "Chúng ta cần năng lượng bền vững."
+        },
+        {
+          "word": "renewable",
+          "ipa": "/rɪˈnjuːəbl/",
+          "pos": "adjective",
+          "meaning_vi": "tái tạo",
+          "example": "Solar power is renewable.",
+          "example_vi": "Điện mặt trời là năng lượng tái tạo."
+        },
+        {
+          "word": "reduce",
+          "ipa": "/rɪˈdjuːs/",
+          "pos": "verb",
+          "meaning_vi": "giảm",
+          "example": "We should reduce plastic waste.",
+          "example_vi": "Chúng ta nên giảm rác thải nhựa."
+        },
+        {
+          "word": "recycle",
+          "ipa": "/ˌriːˈsaɪkl/",
+          "pos": "verb",
+          "meaning_vi": "tái chế",
+          "example": "Please recycle these bottles.",
+          "example_vi": "Hãy tái chế những chai này."
+        },
+        {
+          "word": "awareness",
+          "ipa": "/əˈweənəs/",
+          "pos": "noun",
+          "meaning_vi": "nhận thức",
+          "example": "We must raise public awareness.",
+          "example_vi": "Chúng ta phải nâng cao nhận thức của cộng đồng."
         }
       ]
     }

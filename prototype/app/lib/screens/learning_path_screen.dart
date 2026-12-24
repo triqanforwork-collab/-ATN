@@ -7,6 +7,7 @@ import '../models/learning.dart';
 import '../models/user_profile.dart';
 import 'common_widgets.dart';
 import 'lesson_screens.dart';
+import 'vocab_path_screen.dart';
 
 /// Lộ trình ôn tập (LEARN-01): 3 tab Từ vựng (A1–B2), Ngữ pháp
 /// (LEARN-01a, A1–C2), Phát âm IPA (LEARN-01b). Nội dung đọc từ assets/mock/learning_path.json.
@@ -88,28 +89,12 @@ class _LearningPathScreenState extends State<LearningPathScreen> {
   }
 
   Widget _vocabTab(_PathData d) {
-    final decks = d.path.vocabDecks;
-    final levels = <String>{for (final deck in decks) deck.level};
-    int words(VocabDeck deck) =>
-        deck.lessons.fold(0, (n, l) => n + l.words.length);
-    final started = decks.where((x) => d.progress[x.id] != null).length;
-
-    // Mỗi trình độ là một viên thuốc; danh sách chủ đề nằm ở màn con, nên thêm
-    // dữ liệu sau này tab không dài ra.
-    List<Widget> deckRows(
-      Map<String, int> progress,
-      String level,
-      Future<void> Function(Widget) open,
-    ) => [
-      for (final deck in decks.where((x) => x.level == level))
-        ProgressCard(
-          title: deck.titleVi,
-          subtitle: '${deck.lessons.length} bài · ${words(deck)} từ',
-          done: progress[deck.id],
-          total: deck.lessons.length,
-          onTap: () => open(DeckScreen(repository: _repo, deck: deck)),
-        ),
-    ];
+    final lessons = d.path.vocabLessons;
+    final levels = <String>{for (final l in lessons) l.level};
+    int words(Iterable<VocabLesson> ls) =>
+        ls.fold(0, (n, l) => n + l.words.length);
+    int done(Iterable<VocabLesson> ls) =>
+        ls.where((l) => VocabProgress.of(d.progress, l).quizPassed).length;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
@@ -118,34 +103,22 @@ class _LearningPathScreenState extends State<LearningPathScreen> {
           eyebrow: 'Từ vựng theo chủ đề',
           title: 'A1 – B2',
           body:
-              '${decks.length} chủ đề · ${decks.fold(0, (n, x) => n + words(x))} '
-              'từ · đã mở $started chủ đề',
+              '${lessons.length} bài · ${words(lessons)} từ · '
+              'đã xong ${done(lessons)} bài',
         ),
         for (final level in levels)
           Builder(
             builder: (context) {
-              final inLevel = decks.where((x) => x.level == level).toList();
-              final done = inLevel
-                  .where((x) => (d.progress[x.id] ?? 0) >= x.lessons.length)
-                  .length;
+              final inLevel = lessons.where((l) => l.level == level);
               return LevelPill(
                 level: level,
                 title: 'Trình độ ${Labels.levels[level]?.toLowerCase() ?? ''}',
                 subtitle:
-                    '$level · ${inLevel.length} chủ đề · '
-                    '${inLevel.fold(0, (n, x) => n + words(x))} từ',
-                done: done,
+                    '$level · ${inLevel.length} bài · ${words(inLevel)} từ',
+                done: done(inLevel),
                 total: inLevel.length,
-                onTap: () => _open(
-                  _LevelScreen(
-                    repository: _repo,
-                    eyebrow: 'Từ vựng · $level',
-                    title:
-                        'Trình độ ${Labels.levels[level]?.toLowerCase() ?? ''}',
-                    body: '${inLevel.length} chủ đề',
-                    rows: (progress, open) => deckRows(progress, level, open),
-                  ),
-                ),
+                onTap: () =>
+                    _open(VocabPathScreen(repository: _repo, level: level)),
               );
             },
           ),
@@ -258,7 +231,7 @@ class _LearningPathScreenState extends State<LearningPathScreen> {
   }
 }
 
-/// Màn con của một viên thuốc (LEARN-02): thẻ chính + danh sách chủ đề trong một khối.
+/// Màn con của một viên thuốc (ngữ pháp, IPA): thẻ chính + danh sách chủ đề trong một khối.
 /// Tự tải lại tiến độ khi quay về từ bài học.
 class _LevelScreen extends StatefulWidget {
   final MockRepository repository;
@@ -362,7 +335,7 @@ class _IpaGrid extends StatelessWidget {
   }
 }
 
-/// Thẻ có thanh tiến độ: dùng cho thẻ từ vựng, chủ điểm ngữ pháp và lịch sử.
+/// Dòng có thanh tiến độ: dùng cho chủ điểm ngữ pháp và lịch sử bài ôn.
 ///
 /// [done] null = chưa mở học; nhỏ hơn [total] = đang học dở; bằng = đã học.
 class ProgressCard extends StatelessWidget {

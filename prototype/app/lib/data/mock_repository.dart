@@ -94,6 +94,7 @@ class MockRepository {
   Future<void> resetLearning() async {
     _progress = {};
     _practiceDates = {};
+    await setMicConsent(false);
     await _saveLearning();
   }
 
@@ -104,20 +105,45 @@ class MockRepository {
     await _saveLearning();
   }
 
-  /// Mở một thẻ/chủ điểm lần đầu: đưa vào nhóm "đang học dở".
+  /// Mở một chủ điểm ngữ pháp lần đầu: đưa vào nhóm "đang học dở".
   Future<void> startLearning(String id) async {
     (await getLearningProgress()).putIfAbsent(id, () => 0);
     await _saveLearning();
   }
 
-  /// Xong bài thứ [index] (tính từ 0) của thẻ [id].
-  ///
-  /// ponytail: tiến độ chỉ là "số bài đầu đã xong", bài trong thẻ học theo
-  /// thứ tự. Cần học nhảy bài thì đổi sang lưu tập mã bài.
-  Future<void> completeLesson(String id, int index) async {
-    final p = await getLearningProgress();
-    if ((p[id] ?? 0) < index + 1) p[id] = index + 1;
+  /// Đánh dấu đã học một chủ điểm ngữ pháp.
+  Future<void> completeTopic(String id) async {
+    await _raise(id, 1);
     await markPracticedToday();
+  }
+
+  /// Từ vựng: đã xem [seen] thẻ đầu của bài [id]. Xem lại thẻ cũ không làm tụt.
+  Future<void> saveCardsSeen(String id, int seen) => _raise(id, seen);
+
+  /// Từ vựng: điểm phần trăm của bước [step] (`quiz` hoặc `dictation`), giữ
+  /// lần cao nhất và tính hôm nay đã học.
+  Future<void> saveStepScore(String id, String step, int percent) async {
+    await _raise('$id:$step', percent);
+    await markPracticedToday();
+  }
+
+  Future<void> _raise(String key, int value) async {
+    final p = await getLearningProgress();
+    if (value > (p[key] ?? -1)) p[key] = value;
+    await _saveLearning();
+  }
+
+  /// Đã đồng ý gửi giọng nói tới dịch vụ nhận giọng nói của máy (mic trên thẻ).
+  static const _micConsentKey = 'mic_consent';
+
+  Future<bool> getMicConsent() async =>
+      (await SharedPreferences.getInstance()).getBool(_micConsentKey) ?? false;
+
+  Future<void> setMicConsent([bool value = true]) async {
+    await (await SharedPreferences.getInstance()).setBool(
+      _micConsentKey,
+      value,
+    );
   }
 
   LearningPath? _learningPathCache;

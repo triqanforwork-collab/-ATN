@@ -49,6 +49,10 @@
 	</dict>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>WeeSay dùng micro để nghe bạn đọc từ tiếng Anh.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>WeeSay nhờ dịch vụ nhận giọng nói của máy kiểm tra bạn đã nói đúng từ chưa.</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>

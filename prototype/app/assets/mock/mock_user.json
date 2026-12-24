@@ -317,9 +317,13 @@
     "2026-12-10"
   ],
   "learning_progress": {
-    "v_a2_food": 3,
-    "v_a2_travel": 1,
-    "v_a1_greet": 2,
+    "v_a1_greet": 15,
+    "v_a1_greet:quiz": 100,
+    "v_a1_greet:dictation": 87,
+    "v_a1_family": 6,
+    "v_a2_food": 12,
+    "v_a2_food:quiz": 90,
+    "v_a2_travel": 3,
     "g_a1_article": 1,
     "g_a2_past": 0
   }
