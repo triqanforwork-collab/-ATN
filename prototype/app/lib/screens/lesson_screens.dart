@@ -16,7 +16,7 @@ void _speak(BuildContext context, String text) {
     );
 }
 
-/// Danh sách bài trong một thẻ từ vựng (LEARN-02).
+/// Danh sách bài trong một thẻ từ vựng (LEARN-03).
 class DeckScreen extends StatefulWidget {
   final MockRepository repository;
   final VocabDeck deck;
@@ -116,7 +116,7 @@ class _DeckScreenState extends State<DeckScreen> {
   }
 }
 
-/// Học một bài từ vựng bằng thẻ lật (LEARN-03).
+/// Học một bài từ vựng bằng thẻ lật (LEARN-04, mặt sau LEARN-04a).
 class VocabLessonScreen extends StatefulWidget {
   final MockRepository repository;
   final VocabDeck deck;
@@ -277,7 +277,7 @@ class _VocabLessonScreenState extends State<VocabLessonScreen> {
   }
 }
 
-/// Một chủ điểm ngữ pháp (LEARN-04).
+/// Một chủ điểm ngữ pháp (chưa có khung Figma).
 class GrammarTopicScreen extends StatefulWidget {
   final MockRepository repository;
   final GrammarTopic topic;

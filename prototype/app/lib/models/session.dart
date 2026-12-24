@@ -167,6 +167,9 @@ class SummaryScores {
     required this.fluency,
   });
 
+  /// Điểm trung bình 4 tiêu chí, làm tròn xuống.
+  int get average => (grammar + relevance + vocab + fluency) ~/ 4;
+
   factory SummaryScores.fromJson(Map<String, dynamic> json) {
     return SummaryScores(
       grammar: json['grammar'] as int,

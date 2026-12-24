@@ -8,9 +8,11 @@ import '../models/user_profile.dart';
 import 'common_widgets.dart';
 import 'learning_path_screen.dart';
 import 'lesson_screens.dart';
+import 'summary_screen.dart';
 
 /// Lịch sử (ACC-01): tab Phiên hội thoại (UR-19, trống = ACC-01a) và tab
-/// Bài ôn tập (thẻ đang học dở, đã học).
+/// Bài ôn tập (ACC-01b: thẻ đang học dở, đã học). Bấm một phiên để mở lại
+/// tổng kết của phiên đó (FR-SUM-05).
 class HistoryScreen extends StatelessWidget {
   final MockRepository repository;
   final VoidCallback onStartPractice;
@@ -56,6 +58,21 @@ class HistoryScreen extends StatelessWidget {
     );
   }
 
+  void _openSummary(BuildContext context, SessionHistoryItem h, Scenario s) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SummaryScreen(
+          repository: repository,
+          scenario: s,
+          mode: PracticeMode.values.byName(h.mode),
+          turns: h.turns,
+          completedMilestones: h.summary.milestonesCompleted.toSet(),
+          past: h,
+        ),
+      ),
+    );
+  }
+
   Widget _sessionsTab(TextTheme textTheme) {
     return FutureBuilder<(UserProfile, List<Scenario>)>(
       future: _load(),
@@ -64,7 +81,7 @@ class HistoryScreen extends StatelessWidget {
           return const Center(child: CircularProgressIndicator());
         }
         final (profile, scenarios) = snapshot.data!;
-        final titles = {for (final s in scenarios) s.id: s.titleVi};
+        final byId = {for (final s in scenarios) s.id: s};
 
         if (repository.isNewUser || profile.history.isEmpty) {
           return ListView(
@@ -131,18 +148,30 @@ class HistoryScreen extends StatelessWidget {
                 for (final h in profile.history)
                   GroupTile(
                     icon: Icons.forum_outlined,
-                    title: titles[h.scenarioId] ?? h.scenarioId,
+                    title: byId[h.scenarioId]?.titleVi ?? h.scenarioId,
                     subtitle: '${Labels.date(h.date)} · ${Labels.mode(h.mode)}',
-                    trailing: Column(
+                    onTap: byId[h.scenarioId] == null
+                        ? null
+                        : () => _openSummary(context, h, byId[h.scenarioId]!),
+                    trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          '${h.avgScore}',
-                          style: textTheme.titleLarge?.copyWith(
-                            color: AppColors.primaryGreen,
-                          ),
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              '${h.avgScore}',
+                              style: textTheme.titleLarge?.copyWith(
+                                color: AppColors.primaryGreen,
+                              ),
+                            ),
+                            Text('điểm', style: textTheme.bodySmall),
+                          ],
                         ),
-                        Text('điểm', style: textTheme.bodySmall),
+                        const Icon(
+                          Icons.chevron_right,
+                          color: AppColors.textMuted,
+                        ),
                       ],
                     ),
                   ),

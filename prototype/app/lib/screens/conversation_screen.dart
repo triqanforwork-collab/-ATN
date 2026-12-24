@@ -12,7 +12,7 @@ import 'summary_screen.dart';
 enum _Issue { none, aiError, offline }
 
 /// Hội thoại ở chế độ luyện tập (PRAC-03) và mô phỏng thực tế (PRAC-05),
-/// kèm các trạng thái PRAC-03a…03e. UR-12 · UR-13 · UR-14 · UR-16.
+/// kèm các trạng thái PRAC-03a…03f. UR-12 · UR-13 · UR-14 · UR-16.
 ///
 /// Prototype chưa ghi âm thật: mỗi lần giữ rồi thả nút micro sẽ lấy lượt
 /// tiếp theo trong mock_session.json. Trả về `true` khi về trang chủ.

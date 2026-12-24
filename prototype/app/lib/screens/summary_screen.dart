@@ -5,18 +5,21 @@ import '../data/mock_repository.dart';
 import '../models/labels.dart';
 import '../models/scenario.dart';
 import '../models/session.dart';
+import '../models/user_profile.dart';
 import 'common_widgets.dart';
 import 'feedback_sheet.dart';
 
 /// Tổng kết cuối hội thoại (PRAC-06, UR-17 · UR-18), dùng cho cả 2 chế độ.
 ///
-/// Trả về `true` = về trang chủ, `false` = luyện lại.
+/// Trả về `true` = về trang chủ, `false` = luyện lại. Mở lại phiên cũ từ Lịch sử
+/// (UR-19) thì truyền [past]: chỉ xem, có nút quay lại thay cho hai nút dưới.
 class SummaryScreen extends StatefulWidget {
   final MockRepository repository;
   final Scenario scenario;
   final PracticeMode mode;
   final List<Turn> turns;
   final Set<String> completedMilestones;
+  final SessionHistoryItem? past;
 
   const SummaryScreen({
     super.key,
@@ -25,6 +28,7 @@ class SummaryScreen extends StatefulWidget {
     required this.mode,
     required this.turns,
     required this.completedMilestones,
+    this.past,
   });
 
   @override
@@ -32,7 +36,11 @@ class SummaryScreen extends StatefulWidget {
 }
 
 class _SummaryScreenState extends State<SummaryScreen> {
-  late final Future<MockSession> _future = widget.repository.getMockSession();
+  late final Future<SessionSummary> _future = _loadSummary();
+
+  Future<SessionSummary> _loadSummary() async =>
+      widget.past?.summary ??
+      (await widget.repository.getMockSession()).summary;
 
   void _finish(bool goHome) {
     final repo = widget.repository;
@@ -50,41 +58,44 @@ class _SummaryScreenState extends State<SummaryScreen> {
     final s = widget.scenario;
     final textTheme = Theme.of(context).textTheme;
     final simulation = widget.mode == PracticeMode.simulation;
+    final past = widget.past;
+    final modeLabel = Labels.mode(widget.mode.name);
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Tổng kết'),
-        automaticallyImplyLeading: false,
+        automaticallyImplyLeading: past != null,
       ),
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-        child: Row(
-          children: [
-            Expanded(
-              child: OutlinedButton(
-                onPressed: () => _finish(false),
-                child: const Text('Luyện lại'),
+      bottomNavigationBar: past != null
+          ? null
+          : SafeArea(
+              minimum: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => _finish(false),
+                      child: const Text('Luyện lại'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: () => _finish(true),
+                      child: const Text('Về trang chủ'),
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: FilledButton(
-                onPressed: () => _finish(true),
-                child: const Text('Về trang chủ'),
-              ),
-            ),
-          ],
-        ),
-      ),
-      body: FutureBuilder<MockSession>(
+      body: FutureBuilder<SessionSummary>(
         future: _future,
         builder: (context, snapshot) {
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
           }
-          final summary = snapshot.data!.summary;
+          final summary = snapshot.data!;
           final sc = summary.scores;
-          final avg = (sc.grammar + sc.relevance + sc.vocab + sc.fluency) ~/ 4;
           final done = s.milestones
               .where((m) => widget.completedMilestones.contains(m.id))
               .length;
@@ -92,8 +103,10 @@ class _SummaryScreenState extends State<SummaryScreen> {
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
             children: [
               HeroCard(
-                eyebrow: Labels.mode(widget.mode.name),
-                title: 'Điểm trung bình $avg/100',
+                eyebrow: past == null
+                    ? modeLabel
+                    : '${Labels.date(past.date)} · $modeLabel',
+                title: 'Điểm trung bình ${sc.average}/100',
                 body:
                     '${s.titleVi} · hoàn thành $done/${s.milestones.length} mốc',
                 extra: Padding(

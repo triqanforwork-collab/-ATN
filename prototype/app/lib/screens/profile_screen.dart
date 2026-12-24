@@ -24,7 +24,7 @@ class ProfileScreen extends StatelessWidget {
     currentStreak(await repository.getPracticeDates(), DateTime.now()),
   );
 
-  /// Đăng xuất: chỉ bỏ phiên trên máy, dữ liệu học vẫn giữ (khác xóa tài khoản).
+  /// Đăng xuất (ACC-02a): chỉ bỏ phiên trên máy, dữ liệu học vẫn giữ (khác xóa tài khoản).
   Future<void> _confirmLogout(BuildContext context) async {
     final nav = Navigator.of(context);
     final ok = await showDialog<bool>(

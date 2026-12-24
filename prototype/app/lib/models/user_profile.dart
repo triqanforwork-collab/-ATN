@@ -1,3 +1,5 @@
+import 'session.dart';
+
 /// Kết quả khảo sát đầu vào của người học.
 class SurveyResult {
   final String level;
@@ -70,13 +72,21 @@ class SessionHistoryItem {
   final String scenarioId;
   final String date;
   final String mode;
-  final int avgScore;
+
+  /// Bản tổng kết đã lưu, mở lại từ Lịch sử (FR-SUM-05).
+  final SessionSummary summary;
+
+  /// Các lượt nói, để xem lại góp ý; phiên không lưu lượt thì rỗng.
+  final List<Turn> turns;
+
+  int get avgScore => summary.scores.average;
 
   const SessionHistoryItem({
     required this.scenarioId,
     required this.date,
     required this.mode,
-    required this.avgScore,
+    required this.summary,
+    this.turns = const [],
   });
 
   factory SessionHistoryItem.fromJson(Map<String, dynamic> json) {
@@ -84,7 +94,11 @@ class SessionHistoryItem {
       scenarioId: json['scenario_id'] as String,
       date: json['date'] as String,
       mode: json['mode'] as String,
-      avgScore: json['avg_score'] as int,
+      summary: SessionSummary.fromJson(json['summary'] as Map<String, dynamic>),
+      turns: [
+        for (final t in json['turns'] as List? ?? [])
+          Turn.fromJson(t as Map<String, dynamic>),
+      ],
     );
   }
 }

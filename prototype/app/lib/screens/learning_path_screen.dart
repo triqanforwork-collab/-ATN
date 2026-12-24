@@ -8,8 +8,8 @@ import '../models/user_profile.dart';
 import 'common_widgets.dart';
 import 'lesson_screens.dart';
 
-/// Lộ trình ôn tập (LEARN-01): 3 tab Từ vựng (A1–B2), Ngữ pháp (A1–C2),
-/// Phát âm IPA. Nội dung đọc từ assets/mock/learning_path.json.
+/// Lộ trình ôn tập (LEARN-01): 3 tab Từ vựng (A1–B2), Ngữ pháp
+/// (LEARN-01a, A1–C2), Phát âm IPA (LEARN-01b). Nội dung đọc từ assets/mock/learning_path.json.
 class LearningPathScreen extends StatefulWidget {
   final MockRepository repository;
 
@@ -258,7 +258,7 @@ class _LearningPathScreenState extends State<LearningPathScreen> {
   }
 }
 
-/// Màn con của một viên thuốc: thẻ chính + danh sách chủ đề trong một khối.
+/// Màn con của một viên thuốc (LEARN-02): thẻ chính + danh sách chủ đề trong một khối.
 /// Tự tải lại tiến độ khi quay về từ bài học.
 class _LevelScreen extends StatefulWidget {
   final MockRepository repository;

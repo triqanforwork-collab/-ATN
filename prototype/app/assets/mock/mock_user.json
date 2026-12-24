@@ -44,13 +44,252 @@
       "scenario_id": "restaurant_order",
       "date": "2026-11-25",
       "mode": "practice",
-      "avg_score": 68
+      "summary": {
+        "scores": {
+          "grammar": 58,
+          "relevance": 76,
+          "vocab": 60,
+          "fluency": 78
+        },
+        "top_errors": [
+          {
+            "type": "article",
+            "count": 2,
+            "example": "want table → want a table"
+          },
+          {
+            "type": "preposition",
+            "count": 1,
+            "example": "pay with card → pay by card"
+          }
+        ],
+        "milestones_completed": [
+          "m1",
+          "m2",
+          "m4",
+          "m5"
+        ],
+        "sentences_to_retry": [
+          {
+            "original": "I want table for two, please.",
+            "suggested": "I want a table for two, please."
+          },
+          {
+            "original": "Can I pay with card?",
+            "suggested": "Can I pay by card?"
+          }
+        ],
+        "overall_comment_vi": "Bạn gọi được món và thanh toán. Hãy chú ý mạo từ \"a/the\" trước danh từ đếm được."
+      }
     },
     {
       "scenario_id": "job_interview",
       "date": "2026-11-23",
       "mode": "simulation",
-      "avg_score": 61
+      "summary": {
+        "scores": {
+          "grammar": 52,
+          "relevance": 70,
+          "vocab": 60,
+          "fluency": 62
+        },
+        "top_errors": [
+          {
+            "type": "tense",
+            "count": 3,
+            "example": "graduate → graduated"
+          },
+          {
+            "type": "article",
+            "count": 2,
+            "example": "as intern → as an intern"
+          }
+        ],
+        "milestones_completed": [
+          "m1",
+          "m2",
+          "m3",
+          "m4"
+        ],
+        "sentences_to_retry": [
+          {
+            "original": "I work as intern in a small company last summer.",
+            "suggested": "I worked as an intern in a small company last summer."
+          },
+          {
+            "original": "I work well in team.",
+            "suggested": "I work well in a team."
+          }
+        ],
+        "overall_comment_vi": "Bạn trả lời đúng trọng tâm. Khi kể việc đã qua, hãy dùng thì quá khứ đơn."
+      },
+      "turns": [
+        {
+          "index": 1,
+          "user_text": "My name is Minh and I graduate from university last year.",
+          "ai_reply": "Nice to meet you, Minh. Do you have any work experience?",
+          "analysis": {
+            "status": "yellow",
+            "positive_note_vi": "Bạn giới thiệu ngắn gọn, đúng câu hỏi.",
+            "grammar": {
+              "errors": [
+                {
+                  "span": "graduate",
+                  "correction": "graduated",
+                  "type": "tense",
+                  "explanation_vi": "\"Last year\" là mốc thời gian đã qua nên động từ chia quá khứ đơn."
+                }
+              ]
+            },
+            "relevance": {
+              "label": "relevant",
+              "explanation_vi": "Giới thiệu bản thân đúng như người phỏng vấn hỏi."
+            },
+            "vocab": {
+              "used": [],
+              "missed": [
+                "experience",
+                "responsible for",
+                "strength",
+                "team",
+                "achieve"
+              ]
+            },
+            "fluency": {
+              "words_per_minute": 88,
+              "long_pauses": 2
+            },
+            "milestones_completed": [
+              "m1"
+            ]
+          }
+        },
+        {
+          "index": 2,
+          "user_text": "I work as intern in a small company last summer. I was responsible for reports.",
+          "ai_reply": "That sounds useful. What is your main strength?",
+          "analysis": {
+            "status": "yellow",
+            "positive_note_vi": "Bạn dùng đúng cụm \"responsible for\".",
+            "grammar": {
+              "errors": [
+                {
+                  "span": "work",
+                  "correction": "worked",
+                  "type": "tense",
+                  "explanation_vi": "\"Last summer\" đã qua nên dùng \"worked\"."
+                },
+                {
+                  "span": "as intern",
+                  "correction": "as an intern",
+                  "type": "article",
+                  "explanation_vi": "\"Intern\" là danh từ đếm được số ít nên cần \"an\" phía trước."
+                }
+              ]
+            },
+            "relevance": {
+              "label": "relevant",
+              "explanation_vi": "Kể đúng về kinh nghiệm thực tập."
+            },
+            "vocab": {
+              "used": [
+                "responsible for"
+              ],
+              "missed": [
+                "experience",
+                "strength",
+                "team",
+                "achieve"
+              ]
+            },
+            "fluency": {
+              "words_per_minute": 92,
+              "long_pauses": 2
+            },
+            "milestones_completed": [
+              "m2"
+            ]
+          }
+        },
+        {
+          "index": 3,
+          "user_text": "I work well in team. In my last project, I check every report twice.",
+          "ai_reply": "Good example. Why do you want to work here?",
+          "analysis": {
+            "status": "yellow",
+            "positive_note_vi": "Bạn nêu điểm mạnh kèm ví dụ cụ thể.",
+            "grammar": {
+              "errors": [
+                {
+                  "span": "in team",
+                  "correction": "in a team",
+                  "type": "article",
+                  "explanation_vi": "\"Team\" là danh từ đếm được số ít nên cần \"a\" phía trước."
+                },
+                {
+                  "span": "check",
+                  "correction": "checked",
+                  "type": "tense",
+                  "explanation_vi": "Dự án đã xong nên dùng quá khứ đơn \"checked\"."
+                }
+              ]
+            },
+            "relevance": {
+              "label": "relevant",
+              "explanation_vi": "Nêu điểm mạnh và ví dụ đúng câu hỏi."
+            },
+            "vocab": {
+              "used": [
+                "team"
+              ],
+              "missed": [
+                "experience",
+                "strength",
+                "achieve"
+              ]
+            },
+            "fluency": {
+              "words_per_minute": 95,
+              "long_pauses": 1
+            },
+            "milestones_completed": [
+              "m3"
+            ]
+          }
+        },
+        {
+          "index": 4,
+          "user_text": "I want to get more experience in an international company.",
+          "ai_reply": "Great. Do you have any questions for me?",
+          "analysis": {
+            "status": "green",
+            "positive_note_vi": "Câu đúng ngữ pháp và nêu rõ lý do.",
+            "grammar": {
+              "errors": []
+            },
+            "relevance": {
+              "label": "relevant",
+              "explanation_vi": "Trả lời đúng lý do ứng tuyển."
+            },
+            "vocab": {
+              "used": [
+                "experience"
+              ],
+              "missed": [
+                "strength",
+                "achieve"
+              ]
+            },
+            "fluency": {
+              "words_per_minute": 104,
+              "long_pauses": 0
+            },
+            "milestones_completed": [
+              "m4"
+            ]
+          }
+        }
+      ]
     }
   ],
   "error_trend": [

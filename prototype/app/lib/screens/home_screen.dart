@@ -395,7 +395,7 @@ class ScenarioPill extends StatelessWidget {
   }
 }
 
-/// Danh sách đủ các tình huống, mở từ nút "Tất cả".
+/// Danh sách đủ các tình huống, mở từ nút "Tất cả" (HOME-03).
 class _AllScenariosScreen extends StatelessWidget {
   final List<Scenario> scenarios;
   final void Function(Scenario) onOpen;
@@ -447,7 +447,7 @@ class _HomeSkeleton extends StatelessWidget {
   }
 }
 
-/// Bottom sheet chuỗi ngày học: chuỗi hiện tại, dài nhất, lịch 7 ngày.
+/// Bottom sheet chuỗi ngày học (ACC-05): chuỗi hiện tại, dài nhất, lịch 7 ngày.
 Future<void> showStreakSheet(BuildContext context, MockRepository repo) async {
   final days = await repo.getPracticeDates();
   if (!context.mounted) return;
