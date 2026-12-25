@@ -61,4 +61,15 @@ void main() {
     expect(find.byType(FilledButton), findsWidgets);
     await tester.pump(const Duration(milliseconds: 1500));
   });
+
+  test('Đăng xuất rồi đăng ký tài khoản mới thì hỏi đồng ý lại', () {
+    final repo = repoWith(surveyCompleted: true);
+    expect(repo.consentGiven, isTrue);
+    repo
+      ..clearSession()
+      ..saveSession(
+        const AuthSession(displayName: 'Thu', surveyCompleted: false),
+      );
+    expect(repo.consentGiven, isFalse);
+  });
 }

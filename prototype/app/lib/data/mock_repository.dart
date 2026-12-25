@@ -24,7 +24,12 @@ class MockRepository {
   /// Phiên đăng nhập hiện tại; null nghĩa là chưa đăng nhập (UR-27).
   AuthSession? get savedSession => _session;
 
-  void saveSession(AuthSession session) => _session = session;
+  /// Đồng ý xử lý dữ liệu đi theo tài khoản: đăng nhập tài khoản chưa làm
+  /// khảo sát thì phải hỏi lại, không dùng sự đồng ý của người trước.
+  void saveSession(AuthSession session) {
+    _session = session;
+    consentGiven = session.surveyCompleted;
+  }
 
   void clearSession() => _session = null;
 
