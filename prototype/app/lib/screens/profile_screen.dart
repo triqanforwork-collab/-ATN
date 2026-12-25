@@ -122,7 +122,10 @@ class ProfileScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(name, style: t.titleLarge),
-                            Text(profile.email, style: t.bodySmall),
+                            Text(
+                              repository.savedSession?.contact ?? profile.email,
+                              style: t.bodySmall,
+                            ),
                           ],
                         ),
                       ),
@@ -375,7 +378,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   icon: Icons.verified_user_outlined,
                   title: 'Đồng ý xử lý dữ liệu',
                   subtitle: _repo.consentGiven && s.hasData
-                      ? 'Đã đồng ý ngày ${Labels.date(s.data!.consentDate)}'
+                      ? 'Đã đồng ý ngày ${Labels.date(_repo.consentDate ?? s.data!.consentDate)}'
                       : 'Chưa đồng ý',
                 ),
               ),

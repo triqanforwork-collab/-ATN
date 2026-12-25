@@ -34,7 +34,7 @@ class _ConsentScreenState extends State<ConsentScreen> {
             FilledButton(
               onPressed: _checked
                   ? () {
-                      widget.repository.consentGiven = true;
+                      widget.repository.giveConsent(DateTime.now());
                       Navigator.pop(context, true);
                     }
                   : null,

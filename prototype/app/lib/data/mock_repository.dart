@@ -46,6 +46,15 @@ class MockRepository {
 
   /// Đã đồng ý xử lý dữ liệu (PRAC-02) và đã cấp quyền micro (PRAC-03c).
   bool consentGiven;
+
+  /// Ngày đồng ý (yyyy-MM-dd); null thì dùng ngày mẫu trong mock_user.json.
+  String? consentDate;
+
+  void giveConsent(DateTime day) {
+    consentGiven = true;
+    consentDate = day.toIso8601String().substring(0, 10);
+  }
+
   bool micGranted = false;
 
   /// Bật sau một phiên luyện để demo hộp thoại gợi ý lên trình độ (HOME-02).

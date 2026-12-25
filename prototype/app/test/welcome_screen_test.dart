@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:speaking_practice_prototype/data/mock_repository.dart';
 import 'package:speaking_practice_prototype/main.dart';
 import 'package:speaking_practice_prototype/models/auth_session.dart';
 import 'package:speaking_practice_prototype/screens/home_screen.dart';
+import 'package:speaking_practice_prototype/screens/profile_screen.dart';
 import 'package:speaking_practice_prototype/screens/survey_screen.dart';
 
 // Kiểm tra 4 tiêu chí chấp nhận của UR-27 (màn chào mừng khi đã lưu phiên).
@@ -71,5 +73,46 @@ void main() {
         const AuthSession(displayName: 'Thu', surveyCompleted: false),
       );
     expect(repo.consentGiven, isFalse);
+  });
+
+  testWidgets('Tài khoản vừa đăng ký: hồ sơ hiện đúng email và ngày đồng ý', (
+    tester,
+  ) async {
+    final repo = MockRepository();
+    // Bỏ lần nạp dở của test trước, rồi nạp ở ngoài đồng hồ giả của test.
+    rootBundle.clear();
+    await tester.runAsync(repo.getUserProfile);
+    await tester.pumpWidget(SpeakingPracticeApp(repository: repo));
+    await tester.pump(const Duration(milliseconds: 1500));
+    await tester.ensureVisible(find.text('Đăng ký'));
+    await tester.tap(find.text('Đăng ký'));
+    await tester.pumpAndSettle();
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'Minh Thu');
+    await tester.enterText(fields.at(1), 'thu@example.com');
+    await tester.enterText(fields.at(2), 'thu12345');
+    await tester.enterText(fields.at(3), 'thu12345');
+    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Đăng ký'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Đăng ký'));
+    await tester.pump(const Duration(milliseconds: 700));
+    await tester.pump(const Duration(milliseconds: 900));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(SurveyScreen), findsOneWidget);
+
+    repo.giveConsent(DateTime(2026, 12, 25));
+    await tester.pumpWidget(
+      MaterialApp(home: Scaffold(body: ProfileScreen(repository: repo))),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('thu@example.com'), findsOneWidget);
+
+    await tester.tap(find.text('Cài đặt'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Đồng ý xử lý dữ liệu'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Đã đồng ý ngày 25/12/2026'), findsOneWidget);
   });
 }

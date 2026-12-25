@@ -218,10 +218,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     // Lưu phiên để lần mở app sau hiện màn chào mừng (UR-27).
     final name = _nameController.text.trim();
+    final contact = _authMode == AuthIdentityMode.email
+        ? _emailController.text.trim()
+        : _phoneController.text.trim();
     widget.repository.saveSession(
       AuthSession(
         displayName: name.isEmpty ? 'bạn' : name,
         surveyCompleted: false,
+        contact: contact.isEmpty ? null : contact,
       ),
     );
 
