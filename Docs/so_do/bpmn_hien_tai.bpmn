@@ -1,0 +1,224 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="defs_bpmn_hien_tai" targetNamespace="http://weesay.app/bpmn" name="Quy trình tự luyện nói tiếng Anh hiện tại">
+  <collaboration id="collab_bpmn_hien_tai">
+    <participant id="ban" name="Bạn học hoặc giáo viên (nếu có)"/>
+    <participant id="nguoi" name="Người học" processRef="proc_nguoi"/>
+    <messageFlow id="msg_0" sourceRef="noi_ban" targetRef="ban" name="Câu nói"/>
+    <messageFlow id="msg_1" sourceRef="ban" targetRef="noi_ban" name="Lời đáp"/>
+    <messageFlow id="msg_2" sourceRef="ban" targetRef="nghe_nx" name="Nhận xét"/>
+  </collaboration>
+  <process id="proc_nguoi" isExecutable="false">
+    <startEvent id="bd" name="Muốn luyện nói">
+      <outgoing>flow_0</outgoing>
+    </startEvent>
+    <task id="chon" name="Tự chọn chủ đề">
+      <incoming>flow_0</incoming>
+      <incoming>flow_12</incoming>
+      <outgoing>flow_1</outgoing>
+    </task>
+    <task id="tim" name="Tìm mẫu câu và từ vựng">
+      <incoming>flow_1</incoming>
+      <outgoing>flow_2</outgoing>
+    </task>
+    <exclusiveGateway id="co_ban" name="Có người luyện cùng?">
+      <incoming>flow_2</incoming>
+      <outgoing>flow_7</outgoing>
+      <outgoing>flow_8</outgoing>
+    </exclusiveGateway>
+    <task id="noi_ban" name="Nói chuyện với bạn, giáo viên">
+      <incoming>flow_7</incoming>
+      <outgoing>flow_3</outgoing>
+    </task>
+    <task id="nghe_nx" name="Nghe nhận xét">
+      <incoming>flow_3</incoming>
+      <outgoing>flow_9</outgoing>
+    </task>
+    <task id="noi_mot" name="Tự nói một mình, ghi âm lại">
+      <incoming>flow_8</incoming>
+      <outgoing>flow_4</outgoing>
+    </task>
+    <task id="nghe_lai" name="Nghe lại, tự so với câu mẫu">
+      <incoming>flow_4</incoming>
+      <outgoing>flow_10</outgoing>
+    </task>
+    <exclusiveGateway id="gop" name="">
+      <incoming>flow_9</incoming>
+      <incoming>flow_10</incoming>
+      <outgoing>flow_5</outgoing>
+    </exclusiveGateway>
+    <task id="nho" name="Ghi nhớ các lỗi tự nhận ra">
+      <incoming>flow_5</incoming>
+      <outgoing>flow_6</outgoing>
+    </task>
+    <exclusiveGateway id="tiep" name="Luyện tiếp?">
+      <incoming>flow_6</incoming>
+      <outgoing>flow_11</outgoing>
+      <outgoing>flow_12</outgoing>
+    </exclusiveGateway>
+    <endEvent id="kt" name="Kết thúc buổi luyện">
+      <incoming>flow_11</incoming>
+    </endEvent>
+    <sequenceFlow id="flow_0" sourceRef="bd" targetRef="chon"/>
+    <sequenceFlow id="flow_1" sourceRef="chon" targetRef="tim"/>
+    <sequenceFlow id="flow_2" sourceRef="tim" targetRef="co_ban"/>
+    <sequenceFlow id="flow_3" sourceRef="noi_ban" targetRef="nghe_nx"/>
+    <sequenceFlow id="flow_4" sourceRef="noi_mot" targetRef="nghe_lai"/>
+    <sequenceFlow id="flow_5" sourceRef="gop" targetRef="nho"/>
+    <sequenceFlow id="flow_6" sourceRef="nho" targetRef="tiep"/>
+    <sequenceFlow id="flow_7" sourceRef="co_ban" targetRef="noi_ban" name="Có"/>
+    <sequenceFlow id="flow_8" sourceRef="co_ban" targetRef="noi_mot" name="Không"/>
+    <sequenceFlow id="flow_9" sourceRef="nghe_nx" targetRef="gop"/>
+    <sequenceFlow id="flow_10" sourceRef="nghe_lai" targetRef="gop"/>
+    <sequenceFlow id="flow_11" sourceRef="tiep" targetRef="kt" name="Không"/>
+    <sequenceFlow id="flow_12" sourceRef="tiep" targetRef="chon" name="Có"/>
+  </process>
+  <bpmndi:BPMNDiagram id="dia_bpmn_hien_tai">
+    <bpmndi:BPMNPlane id="plane_bpmn_hien_tai" bpmnElement="collab_bpmn_hien_tai">
+      <bpmndi:BPMNShape id="ban_di" bpmnElement="ban" isHorizontal="true">
+        <dc:Bounds x="10" y="10" width="1200" height="44"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="nguoi_di" bpmnElement="nguoi" isHorizontal="true">
+        <dc:Bounds x="10" y="104" width="1200" height="320"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="bd_di" bpmnElement="bd">
+        <dc:Bounds x="68" y="246" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="41" y="286" width="90" height="34"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="chon_di" bpmnElement="chon">
+        <dc:Bounds x="125" y="228" width="122" height="72"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="tim_di" bpmnElement="tim">
+        <dc:Bounds x="268" y="228" width="112" height="72"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="co_ban_di" bpmnElement="co_ban" isMarkerVisible="true">
+        <dc:Bounds x="407" y="239" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="460" y="247" width="90" height="34"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="noi_ban_di" bpmnElement="noi_ban">
+        <dc:Bounds x="518" y="148" width="112" height="72"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="nghe_nx_di" bpmnElement="nghe_nx">
+        <dc:Bounds x="666" y="148" width="112" height="72"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="noi_mot_di" bpmnElement="noi_mot">
+        <dc:Bounds x="518" y="308" width="112" height="72"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="nghe_lai_di" bpmnElement="nghe_lai">
+        <dc:Bounds x="666" y="308" width="112" height="72"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="gop_di" bpmnElement="gop" isMarkerVisible="true">
+        <dc:Bounds x="813" y="239" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="nho_di" bpmnElement="nho">
+        <dc:Bounds x="892" y="228" width="112" height="72"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="tiep_di" bpmnElement="tiep" isMarkerVisible="true">
+        <dc:Bounds x="1033" y="239" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1013" y="212" width="90" height="17"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="kt_di" bpmnElement="kt">
+        <dc:Bounds x="1140" y="246" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1113" y="286" width="90" height="34"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="flow_0_di" bpmnElement="flow_0">
+        <di:waypoint x="104" y="264"/>
+        <di:waypoint x="125" y="264"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow_1_di" bpmnElement="flow_1">
+        <di:waypoint x="247" y="264"/>
+        <di:waypoint x="268" y="264"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow_2_di" bpmnElement="flow_2">
+        <di:waypoint x="380" y="264"/>
+        <di:waypoint x="407" y="264"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow_3_di" bpmnElement="flow_3">
+        <di:waypoint x="630" y="184"/>
+        <di:waypoint x="666" y="184"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow_4_di" bpmnElement="flow_4">
+        <di:waypoint x="630" y="344"/>
+        <di:waypoint x="666" y="344"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow_5_di" bpmnElement="flow_5">
+        <di:waypoint x="863" y="264"/>
+        <di:waypoint x="892" y="264"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow_6_di" bpmnElement="flow_6">
+        <di:waypoint x="1004" y="264"/>
+        <di:waypoint x="1033" y="264"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow_7_di" bpmnElement="flow_7">
+        <di:waypoint x="432" y="239"/>
+        <di:waypoint x="432" y="184"/>
+        <di:waypoint x="518" y="184"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="438" y="196" width="20" height="17"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow_8_di" bpmnElement="flow_8">
+        <di:waypoint x="432" y="289"/>
+        <di:waypoint x="432" y="344"/>
+        <di:waypoint x="518" y="344"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="438" y="314" width="44" height="17"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow_9_di" bpmnElement="flow_9">
+        <di:waypoint x="778" y="184"/>
+        <di:waypoint x="838" y="184"/>
+        <di:waypoint x="838" y="239"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow_10_di" bpmnElement="flow_10">
+        <di:waypoint x="778" y="344"/>
+        <di:waypoint x="838" y="344"/>
+        <di:waypoint x="838" y="289"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow_11_di" bpmnElement="flow_11">
+        <di:waypoint x="1083" y="264"/>
+        <di:waypoint x="1140" y="264"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1086" y="240" width="44" height="17"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="flow_12_di" bpmnElement="flow_12">
+        <di:waypoint x="1058" y="289"/>
+        <di:waypoint x="1058" y="404"/>
+        <di:waypoint x="186" y="404"/>
+        <di:waypoint x="186" y="300"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1064" y="300" width="20" height="17"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="msg_0_di" bpmnElement="msg_0">
+        <di:waypoint x="552" y="148"/>
+        <di:waypoint x="552" y="54"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="495" y="72" width="52" height="17"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="msg_1_di" bpmnElement="msg_1">
+        <di:waypoint x="596" y="54"/>
+        <di:waypoint x="596" y="148"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="602" y="72" width="52" height="17"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="msg_2_di" bpmnElement="msg_2">
+        <di:waypoint x="722" y="54"/>
+        <di:waypoint x="722" y="148"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="728" y="72" width="60" height="17"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>
