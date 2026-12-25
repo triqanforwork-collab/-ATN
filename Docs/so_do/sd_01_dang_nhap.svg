@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 915" width="660" height="915" role="img" aria-labelledby="sd_01_dang_nhap-title sd_01_dang_nhap-desc" font-family="Arial, sans-serif" fill="#111">
+<title id="sd_01_dang_nhap-title">Biểu đồ tuần tự: đăng nhập</title><desc id="sd_01_dang_nhap-desc">Mở ứng dụng, kiểm tra phiên đã lưu, đăng nhập bằng mật khẩu và xử lý khi sai mật khẩu.</desc>
+<defs><marker id="day" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#193B2B"/></marker>
+<marker id="ho" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 .5L9.5 5L0 9.5" fill="none" stroke="#193B2B" stroke-width="1.4"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<polyline points="52.0,73.0 52.0,909.0" fill="none" stroke="#193B2B" stroke-width="1" stroke-dasharray="6 4"/>
+<polyline points="234.7,73.0 234.7,909.0" fill="none" stroke="#193B2B" stroke-width="1" stroke-dasharray="6 4"/>
+<polyline points="417.3,73.0 417.3,909.0" fill="none" stroke="#193B2B" stroke-width="1" stroke-dasharray="6 4"/>
+<polyline points="600.0,73.0 600.0,909.0" fill="none" stroke="#193B2B" stroke-width="1" stroke-dasharray="6 4"/>
+<rect x="413.3" y="208.0" width="8.0" height="48.0" rx="0" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.1"/>
+<rect x="224.7" y="160.0" width="202.7" height="103.0" fill="none" stroke="#193B2B" stroke-width="1.1"/>
+<rect x="596.0" y="533.0" width="8.0" height="48.0" rx="0" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.1"/>
+<rect x="413.3" y="505.0" width="8.0" height="337.0" rx="0" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.1"/>
+<rect x="38.0" y="624.0" width="576.0" height="253.0" fill="none" stroke="#193B2B" stroke-width="1.1"/>
+<polyline points="38.0,765.0 614.0,765.0" fill="none" stroke="#193B2B" stroke-width="1.1" stroke-dasharray="6 4"/>
+<rect x="24.0" y="277.0" width="604.0" height="614.0" fill="none" stroke="#193B2B" stroke-width="1.1"/>
+<polyline points="24.0,354.0 628.0,354.0" fill="none" stroke="#193B2B" stroke-width="1.1" stroke-dasharray="6 4"/>
+<rect x="230.7" y="112.0" width="8.0" height="786.0" rx="0" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.1"/>
+<polyline points="52.0,112.0 230.7,112.0" fill="none" stroke="#193B2B" stroke-width="1.3" marker-end="url(#day)"/>
+<rect x="93.3" y="90.5" width="96.0" height="15.0" fill="#fff"/>
+<text x="141.3" y="102.4" font-size="12.5" text-anchor="middle">1. Mở ứng dụng</text>
+<polyline points="238.7,124.0 262.7,124.0 262.7,148.0 238.7,148.0" fill="none" stroke="#193B2B" stroke-width="1.3" marker-end="url(#day)"/>
+<rect x="265.7" y="121.0" width="94.0" height="30.0" fill="#fff"/>
+<text x="268.7" y="132.9" font-size="12.5" text-anchor="start">2. Đọc phiên đã</text>
+<text x="268.7" y="147.9" font-size="12.5" text-anchor="start">lưu trên máy</text>
+<polyline points="238.7,208.0 413.3,208.0" fill="none" stroke="#193B2B" stroke-width="1.3" marker-end="url(#day)"/>
+<rect x="275.6" y="186.5" width="100.9" height="15.0" fill="#fff"/>
+<text x="326.0" y="198.4" font-size="12.5" text-anchor="middle">3. Kiểm tra phiên</text>
+<polyline points="413.3,251.0 238.7,251.0" fill="none" stroke="#193B2B" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#ho)"/>
+<rect x="269.9" y="214.5" width="112.2" height="30.0" fill="#fff"/>
+<text x="326.0" y="226.4" font-size="12.5" text-anchor="middle">4. Còn hạn hay hết</text>
+<text x="326.0" y="241.4" font-size="12.5" text-anchor="middle">hạn, tên người học</text>
+<polyline points="230.7,340.0 52.0,340.0" fill="none" stroke="#193B2B" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#ho)"/>
+<rect x="85.6" y="303.5" width="111.4" height="30.0" fill="#fff"/>
+<text x="141.3" y="315.4" font-size="12.5" text-anchor="middle">5. Màn chào mừng</text>
+<text x="141.3" y="330.4" font-size="12.5" text-anchor="middle">có tên người học</text>
+<polyline points="230.7,398.0 52.0,398.0" fill="none" stroke="#193B2B" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#ho)"/>
+<rect x="87.6" y="376.5" width="107.4" height="15.0" fill="#fff"/>
+<text x="141.3" y="388.4" font-size="12.5" text-anchor="middle">6. Màn đăng nhập</text>
+<polyline points="52.0,441.0 230.7,441.0" fill="none" stroke="#193B2B" stroke-width="1.3" marker-end="url(#day)"/>
+<rect x="75.9" y="404.5" width="130.9" height="30.0" fill="#fff"/>
+<text x="141.3" y="416.4" font-size="12.5" text-anchor="middle">7. Nhập email hoặc số</text>
+<text x="141.3" y="431.4" font-size="12.5" text-anchor="middle">điện thoại, mật khẩu</text>
+<polyline points="238.7,453.0 262.7,453.0 262.7,477.0 238.7,477.0" fill="none" stroke="#193B2B" stroke-width="1.3" marker-end="url(#day)"/>
+<rect x="265.7" y="450.0" width="75.9" height="30.0" fill="#fff"/>
+<text x="268.7" y="461.9" font-size="12.5" text-anchor="start">8. Kiểm tra</text>
+<text x="268.7" y="476.9" font-size="12.5" text-anchor="start">dữ liệu nhập</text>
+<polyline points="238.7,505.0 413.3,505.0" fill="none" stroke="#193B2B" stroke-width="1.3" marker-end="url(#day)"/>
+<rect x="261.4" y="483.5" width="129.1" height="15.0" fill="#fff"/>
+<text x="326.0" y="495.4" font-size="12.5" text-anchor="middle">9. Yêu cầu đăng nhập</text>
+<polyline points="421.3,533.0 596.0,533.0" fill="none" stroke="#193B2B" stroke-width="1.3" marker-end="url(#day)"/>
+<rect x="457.2" y="511.5" width="103.0" height="15.0" fill="#fff"/>
+<text x="508.7" y="523.4" font-size="12.5" text-anchor="middle">10. Tìm tài khoản</text>
+<polyline points="596.0,576.0 421.3,576.0" fill="none" stroke="#193B2B" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#ho)"/>
+<rect x="460.6" y="539.5" width="96.1" height="30.0" fill="#fff"/>
+<text x="508.7" y="551.4" font-size="12.5" text-anchor="middle">11. Mật khẩu đã</text>
+<text x="508.7" y="566.4" font-size="12.5" text-anchor="middle">băm, trạng thái</text>
+<polyline points="421.3,588.0 445.3,588.0 445.3,612.0 421.3,612.0" fill="none" stroke="#193B2B" stroke-width="1.3" marker-end="url(#day)"/>
+<rect x="448.3" y="585.0" width="97.5" height="30.0" fill="#fff"/>
+<text x="451.3" y="596.9" font-size="12.5" text-anchor="start">12. So mật khẩu</text>
+<text x="451.3" y="611.9" font-size="12.5" text-anchor="start">với bản đã băm</text>
+<polyline points="413.3,672.0 238.7,672.0" fill="none" stroke="#193B2B" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#ho)"/>
+<rect x="246.2" y="650.5" width="159.5" height="15.0" fill="#fff"/>
+<text x="326.0" y="662.4" font-size="12.5" text-anchor="middle">13. Phiên đăng nhập (JWT)</text>
+<polyline points="238.7,684.0 262.7,684.0 262.7,708.0 238.7,708.0" fill="none" stroke="#193B2B" stroke-width="1.3" marker-end="url(#day)"/>
+<rect x="265.7" y="681.0" width="83.6" height="30.0" fill="#fff"/>
+<text x="268.7" y="692.9" font-size="12.5" text-anchor="start">14. Lưu phiên</text>
+<text x="268.7" y="707.9" font-size="12.5" text-anchor="start">trên máy</text>
+<polyline points="230.7,751.0 52.0,751.0" fill="none" stroke="#193B2B" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#ho)"/>
+<rect x="74.5" y="714.5" width="133.8" height="30.0" fill="#fff"/>
+<text x="141.3" y="726.4" font-size="12.5" text-anchor="middle">15. Trang chủ, hoặc</text>
+<text x="141.3" y="741.4" font-size="12.5" text-anchor="middle">khảo sát nếu chưa làm</text>
+<polyline points="421.3,809.0 600.0,809.0" fill="none" stroke="#193B2B" stroke-width="1.3" marker-end="url(#day)"/>
+<rect x="435.8" y="787.5" width="149.8" height="15.0" fill="#fff"/>
+<text x="510.7" y="799.4" font-size="12.5" text-anchor="middle">16. Ghi số lần sai liên tiếp</text>
+<polyline points="413.3,837.0 238.7,837.0" fill="none" stroke="#193B2B" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#ho)"/>
+<rect x="259.8" y="815.5" width="132.5" height="15.0" fill="#fff"/>
+<text x="326.0" y="827.4" font-size="12.5" text-anchor="middle">17. Từ chối đăng nhập</text>
+<polyline points="230.7,865.0 52.0,865.0" fill="none" stroke="#193B2B" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#ho)"/>
+<rect x="70.9" y="843.5" width="140.9" height="15.0" fill="#fff"/>
+<text x="141.3" y="855.4" font-size="12.5" text-anchor="middle">18. Thông báo lỗi chung</text>
+<g fill="#fff" stroke="#193B2B" stroke-width="1.6"><circle cx="52.0" cy="13" r="7"/><path d="M52.0 20V35M40.0 26H64.0M42.0 50L52.0 35L62.0 50" fill="none"/></g>
+<text x="52.0" y="66.5" font-size="13" text-anchor="middle" font-weight="700">Người học</text>
+<rect x="184.7" y="34.0" width="100.0" height="38.0" rx="3" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.4"/>
+<text x="234.7" y="57.5" font-size="13" text-anchor="middle" font-weight="700">Ứng dụng</text>
+<rect x="367.3" y="34.0" width="100.0" height="38.0" rx="3" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.4"/>
+<text x="417.3" y="57.5" font-size="13" text-anchor="middle" font-weight="700">Backend</text>
+<rect x="550.0" y="34.0" width="100.0" height="38.0" rx="3" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.4"/>
+<text x="600.0" y="57.5" font-size="13" text-anchor="middle" font-weight="700">Cơ sở dữ liệu</text>
+<path d="M224.7 160.0h32.6v11l-6 6H224.7z" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.1"/>
+<text x="230.7" y="172.7" font-size="12" text-anchor="start" font-weight="700">opt</text>
+<rect x="262.3" y="162.8" width="95.9" height="14.4" fill="#fff"/>
+<text x="265.3" y="174.2" font-size="12" text-anchor="start">[có phiên đã lưu]</text>
+<path d="M38.0 624.0h28.0v11l-6 6H38.0z" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.1"/>
+<text x="44.0" y="636.7" font-size="12" text-anchor="start" font-weight="700">alt</text>
+<rect x="71.0" y="626.8" width="226.7" height="14.4" fill="#fff"/>
+<text x="74.0" y="638.2" font-size="12" text-anchor="start">[đúng mật khẩu, tài khoản không bị khóa]</text>
+<rect x="43.0" y="767.8" width="205.1" height="14.4" fill="#fff"/>
+<text x="46.0" y="779.2" font-size="12" text-anchor="start">[sai mật khẩu hoặc tài khoản bị khóa]</text>
+<path d="M24.0 277.0h28.0v11l-6 6H24.0z" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.1"/>
+<text x="30.0" y="289.7" font-size="12" text-anchor="start" font-weight="700">alt</text>
+<rect x="57.0" y="279.8" width="88.6" height="14.4" fill="#fff"/>
+<text x="60.0" y="291.2" font-size="12" text-anchor="start">[phiên còn hạn]</text>
+<rect x="29.0" y="356.8" width="200.6" height="14.4" fill="#fff"/>
+<text x="32.0" y="368.2" font-size="12" text-anchor="start">[không có phiên hoặc phiên hết hạn]</text>
+</svg>

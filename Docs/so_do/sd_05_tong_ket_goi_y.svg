@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 789" width="660" height="789" role="img" aria-labelledby="sd_05_tong_ket_goi_y-title sd_05_tong_ket_goi_y-desc" font-family="Arial, sans-serif" fill="#111">
+<title id="sd_05_tong_ket_goi_y-title">Biểu đồ tuần tự: kết thúc phiên, tổng kết và gợi ý</title><desc id="sd_05_tong_ket_goi_y-desc">Tính tổng kết phiên khi kết thúc, rồi tính hồ sơ lỗi và gợi ý tình huống khi về trang chủ.</desc>
+<defs><marker id="day" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#193B2B"/></marker>
+<marker id="ho" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 .5L9.5 5L0 9.5" fill="none" stroke="#193B2B" stroke-width="1.4"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<polyline points="52.0,73.0 52.0,783.0" fill="none" stroke="#193B2B" stroke-width="1" stroke-dasharray="6 4"/>
+<polyline points="234.7,73.0 234.7,783.0" fill="none" stroke="#193B2B" stroke-width="1" stroke-dasharray="6 4"/>
+<polyline points="417.3,73.0 417.3,783.0" fill="none" stroke="#193B2B" stroke-width="1" stroke-dasharray="6 4"/>
+<polyline points="600.0,73.0 600.0,783.0" fill="none" stroke="#193B2B" stroke-width="1" stroke-dasharray="6 4"/>
+<rect x="38.0" y="124.0" width="206.7" height="88.0" fill="none" stroke="#193B2B" stroke-width="1.1"/>
+<rect x="38.0" y="254.0" width="389.3" height="88.0" fill="none" stroke="#193B2B" stroke-width="1.1"/>
+<rect x="596.0" y="372.0" width="8.0" height="33.0" rx="0" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.1"/>
+<rect x="413.3" y="242.0" width="8.0" height="255.0" rx="0" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.1"/>
+<rect x="596.0" y="619.0" width="8.0" height="33.0" rx="0" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.1"/>
+<rect x="413.3" y="576.0" width="8.0" height="168.0" rx="0" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.1"/>
+<rect x="230.7" y="112.0" width="8.0" height="660.0" rx="0" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.1"/>
+<polyline points="52.0,112.0 230.7,112.0" fill="none" stroke="#193B2B" stroke-width="1.3" marker-end="url(#day)"/>
+<rect x="93.6" y="90.5" width="95.4" height="15.0" fill="#fff"/>
+<text x="141.3" y="102.4" font-size="12.5" text-anchor="middle">1. Bấm Kết thúc</text>
+<polyline points="230.7,172.0 52.0,172.0" fill="none" stroke="#193B2B" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#ho)"/>
+<rect x="94.7" y="150.5" width="93.2" height="15.0" fill="#fff"/>
+<text x="141.3" y="162.4" font-size="12.5" text-anchor="middle">2. Hỏi xác nhận</text>
+<polyline points="52.0,200.0 230.7,200.0" fill="none" stroke="#193B2B" stroke-width="1.3" marker-end="url(#day)"/>
+<rect x="91.5" y="178.5" width="99.6" height="15.0" fill="#fff"/>
+<text x="141.3" y="190.4" font-size="12.5" text-anchor="middle">3. Chọn Kết thúc</text>
+<polyline points="238.7,242.0 413.3,242.0" fill="none" stroke="#193B2B" stroke-width="1.3" marker-end="url(#day)"/>
+<rect x="275.8" y="220.5" width="100.4" height="15.0" fill="#fff"/>
+<text x="326.0" y="232.4" font-size="12.5" text-anchor="middle">4. Kết thúc phiên</text>
+<polyline points="413.3,302.0 238.7,302.0" fill="none" stroke="#193B2B" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#ho)"/>
+<rect x="265.3" y="280.5" width="121.4" height="15.0" fill="#fff"/>
+<text x="326.0" y="292.4" font-size="12.5" text-anchor="middle">5. Không có tổng kết</text>
+<polyline points="230.7,330.0 52.0,330.0" fill="none" stroke="#193B2B" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#ho)"/>
+<rect x="103.1" y="308.5" width="76.5" height="15.0" fill="#fff"/>
+<text x="141.3" y="320.4" font-size="12.5" text-anchor="middle">6. Trang chủ</text>
+<polyline points="421.3,372.0 596.0,372.0" fill="none" stroke="#193B2B" stroke-width="1.3" marker-end="url(#day)"/>
+<rect x="435.6" y="350.5" width="146.1" height="15.0" fill="#fff"/>
+<text x="508.7" y="362.4" font-size="12.5" text-anchor="middle">7. Đọc lượt nói, góp ý, lỗi</text>
+<polyline points="596.0,400.0 421.3,400.0" fill="none" stroke="#193B2B" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#ho)"/>
+<rect x="449.5" y="378.5" width="118.4" height="15.0" fill="#fff"/>
+<text x="508.7" y="390.4" font-size="12.5" text-anchor="middle">8. Dữ liệu của phiên</text>
+<polyline points="421.3,412.0 445.3,412.0 445.3,436.0 421.3,436.0" fill="none" stroke="#193B2B" stroke-width="1.3" marker-end="url(#day)"/>
+<rect x="448.3" y="409.0" width="133.7" height="30.0" fill="#fff"/>
+<text x="451.3" y="420.9" font-size="12.5" text-anchor="start">9. Tính điểm 4 tiêu chí,</text>
+<text x="451.3" y="435.9" font-size="12.5" text-anchor="start">lỗi lặp lại, mốc đã đạt</text>
+<polyline points="421.3,464.0 600.0,464.0" fill="none" stroke="#193B2B" stroke-width="1.3" marker-end="url(#day)"/>
+<rect x="427.2" y="442.5" width="166.9" height="15.0" fill="#fff"/>
+<text x="510.7" y="454.4" font-size="12.5" text-anchor="middle">10. Lưu tổng kết, đóng phiên</text>
+<polyline points="413.3,492.0 238.7,492.0" fill="none" stroke="#193B2B" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#ho)"/>
+<rect x="270.9" y="470.5" width="110.1" height="15.0" fill="#fff"/>
+<text x="326.0" y="482.4" font-size="12.5" text-anchor="middle">11. Tổng kết phiên</text>
+<polyline points="230.7,520.0 52.0,520.0" fill="none" stroke="#193B2B" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#ho)"/>
+<rect x="91.5" y="498.5" width="99.6" height="15.0" fill="#fff"/>
+<text x="141.3" y="510.4" font-size="12.5" text-anchor="middle">12. Màn tổng kết</text>
+<polyline points="52.0,548.0 230.7,548.0" fill="none" stroke="#193B2B" stroke-width="1.3" marker-end="url(#day)"/>
+<rect x="92.2" y="526.5" width="98.2" height="15.0" fill="#fff"/>
+<text x="141.3" y="538.4" font-size="12.5" text-anchor="middle">13. Về trang chủ</text>
+<polyline points="238.7,576.0 413.3,576.0" fill="none" stroke="#193B2B" stroke-width="1.3" marker-end="url(#day)"/>
+<rect x="255.2" y="554.5" width="141.5" height="15.0" fill="#fff"/>
+<text x="326.0" y="566.4" font-size="12.5" text-anchor="middle">14. Lấy gợi ý tình huống</text>
+<polyline points="421.3,619.0 596.0,619.0" fill="none" stroke="#193B2B" stroke-width="1.3" marker-end="url(#day)"/>
+<rect x="430.8" y="582.5" width="155.8" height="30.0" fill="#fff"/>
+<text x="508.7" y="594.4" font-size="12.5" text-anchor="middle">15. Đọc hồ sơ, lỗi các</text>
+<text x="508.7" y="609.4" font-size="12.5" text-anchor="middle">phiên gần nhất, tình huống</text>
+<polyline points="596.0,647.0 421.3,647.0" fill="none" stroke="#193B2B" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#ho)"/>
+<rect x="447.1" y="625.5" width="123.1" height="15.0" fill="#fff"/>
+<text x="508.7" y="637.4" font-size="12.5" text-anchor="middle">16. Dữ liệu tính gợi ý</text>
+<polyline points="421.3,659.0 445.3,659.0 445.3,683.0 421.3,683.0" fill="none" stroke="#193B2B" stroke-width="1.3" marker-end="url(#day)"/>
+<rect x="448.3" y="656.0" width="137.9" height="30.0" fill="#fff"/>
+<text x="451.3" y="667.9" font-size="12.5" text-anchor="start">17. Tính hồ sơ lỗi, chọn</text>
+<text x="451.3" y="682.9" font-size="12.5" text-anchor="start">tình huống theo luật</text>
+<polyline points="421.3,711.0 600.0,711.0" fill="none" stroke="#193B2B" stroke-width="1.3" marker-end="url(#day)"/>
+<rect x="441.8" y="689.5" width="137.8" height="15.0" fill="#fff"/>
+<text x="510.7" y="701.4" font-size="12.5" text-anchor="middle">18. Lưu gợi ý kèm lý do</text>
+<polyline points="413.3,739.0 238.7,739.0" fill="none" stroke="#193B2B" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#ho)"/>
+<rect x="241.9" y="717.5" width="168.1" height="15.0" fill="#fff"/>
+<text x="326.0" y="729.4" font-size="12.5" text-anchor="middle">19. 1–2 tình huống kèm lý do</text>
+<polyline points="230.7,767.0 52.0,767.0" fill="none" stroke="#193B2B" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#ho)"/>
+<rect x="63.2" y="745.5" width="156.4" height="15.0" fill="#fff"/>
+<text x="141.3" y="757.4" font-size="12.5" text-anchor="middle">20. Trang chủ có gợi ý mới</text>
+<g fill="#fff" stroke="#193B2B" stroke-width="1.6"><circle cx="52.0" cy="13" r="7"/><path d="M52.0 20V35M40.0 26H64.0M42.0 50L52.0 35L62.0 50" fill="none"/></g>
+<text x="52.0" y="66.5" font-size="13" text-anchor="middle" font-weight="700">Người học</text>
+<rect x="184.7" y="34.0" width="100.0" height="38.0" rx="3" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.4"/>
+<text x="234.7" y="57.5" font-size="13" text-anchor="middle" font-weight="700">Ứng dụng</text>
+<rect x="367.3" y="34.0" width="100.0" height="38.0" rx="3" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.4"/>
+<text x="417.3" y="57.5" font-size="13" text-anchor="middle" font-weight="700">Backend</text>
+<rect x="550.0" y="34.0" width="100.0" height="38.0" rx="3" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.4"/>
+<text x="600.0" y="57.5" font-size="13" text-anchor="middle" font-weight="700">Cơ sở dữ liệu</text>
+<path d="M38.0 124.0h32.6v11l-6 6H38.0z" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.1"/>
+<text x="44.0" y="136.7" font-size="12" text-anchor="start" font-weight="700">opt</text>
+<rect x="75.6" y="126.8" width="109.2" height="14.4" fill="#fff"/>
+<text x="78.6" y="138.2" font-size="12" text-anchor="start">[còn mốc chưa đạt]</text>
+<path d="M38.0 254.0h46.2v11l-6 6H38.0z" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.1"/>
+<text x="44.0" y="266.7" font-size="12" text-anchor="start" font-weight="700">break</text>
+<rect x="89.2" y="256.8" width="133.9" height="14.4" fill="#fff"/>
+<text x="92.2" y="268.2" font-size="12" text-anchor="start">[phiên chưa có lượt nói]</text>
+</svg>
