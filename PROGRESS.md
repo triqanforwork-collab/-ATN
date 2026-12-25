@@ -3,14 +3,14 @@
 Bản chụp ngắn của Google Sheet "Tiến độ đồ án tốt nghiệp" cho agent không đọc được Sheet. Lệch nhau thì theo Sheet:
 https://docs.google.com/spreadsheets/d/1qoR48O5YfPbe9g1Nq3n3hfsmzd9y-R3H5yKsKuLvH9s/edit
 
-**Đồng bộ lần cuối:** 11/12/2026 (Claude Code).
+**Đồng bộ lần cuối:** 25/12/2026 (Claude Code).
 
 ## Sprint hiện tại
 
-- **Sprint 1** (01/12 – 14/12/2026), còn 3 ngày. Mục tiêu: khảo sát bên liên quan, sản phẩm tương tự, khảo sát người học; tìm hiểu công nghệ.
-- Cam kết 16 điểm, đã xong 2 (PB-05). Toàn dự án: 7/216 điểm (3%), vận tốc trung bình 5 điểm/sprint.
-- Sprint 0 đã đóng (5/7 điểm): prototype + cụm xác thực chạy trên Pixel 7, commit `96aa86a`. Còn PB-01 chờ GVHD.
-- Sprint 2 (15/12 – 28/12/2026): phân tích yêu cầu (BPMN, yêu cầu, use case, user story, kiểm chứng bằng prototype), cam kết 20 điểm.
+- **Sprint 2** (15/12 – 28/12/2026), còn 3 ngày. Mục tiêu: phân tích yêu cầu (BPMN, yêu cầu, use case, user story, ma trận truy vết, kiểm chứng bằng prototype), viết chương tổng quan.
+- Cam kết 20 điểm, đã xong 0: 6 việc đã có sản phẩm chờ sinh viên đọc lại và chuyển sang Xong, PB-16 còn buổi thử với người dùng. Toàn dự án: 7/216 điểm (3%), vận tốc trung bình 3,5 điểm/sprint.
+- Sprint 1 đã kết thúc: xong 2/16 điểm (PB-05), PB-06..PB-10 còn "Đang làm". Sprint 0: 5/7 điểm, còn PB-01 chờ GVHD.
+- Sprint 3 (29/12/2026 – 11/01/2027): kiến trúc, CSDL, JSON Schema, cam kết 8 điểm.
 
 ## Việc đang làm
 
@@ -19,14 +19,21 @@ Trạng thái theo Sheet. Cột "Agent" là phân công đề xuất (Sheet chư
 | Mã | Việc | Trạng thái (Sheet) | Agent | Ghi chú |
 |---|---|---|---|---|
 | PB-01 | Chốt các việc còn mở trong đề cương | Đang làm | Sinh viên | Đã gửi `Docs/Ha_Anh_Quan_15.docx` cho GVHD (10/12), chờ phản hồi |
-| PB-05 | Phân tích các bên liên quan | Xong | Claude | URD mục 2.1 |
+| PB-05 | Phân tích các bên liên quan | Xong | Claude | URD mục 2.1; bảng đủ mức ảnh hưởng và cách thu thập yêu cầu ở báo cáo mục 2.1 |
 | PB-06 | So sánh ELSA, Duolingo Max | Đang làm | Claude | Đã viết mục 1.1.5 trong `Docs/Bao_cao_DATN.docx` (bảng 1.2); sinh viên đối chiếu lại nguồn [24]–[27] |
 | PB-07 | Khảo sát người học bằng Google Form | Đang làm | Sinh viên | Google Form đã dựng đủ 21 câu, **chưa xuất bản**, chờ cô duyệt: https://docs.google.com/forms/d/1tXWloA7-yhHZIPoiFh4VVNgvRaGs5meYnwM4VUDkWdQ/edit (nội dung gốc `Docs/Khao_sat_nguoi_hoc_PB07.xlsx`) |
 | PB-08 | Tìm hiểu LLM, prompting, structured output | Đang làm | Claude | Đã viết mục 1.1.2 trong `Docs/Bao_cao_DATN.docx` (23 tài liệu tham khảo), chờ duyệt |
 | PB-09 | Thử Whisper qua Groq API với 1 file ghi âm | Đang làm | Claude | Script `experiments/pb09_whisper_groq/try_whisper.py` xong (14/12), có file thử giọng máy; chờ sinh viên tạo khóa Groq trong `.env` để chạy thật |
 | PB-10 | Học FastAPI cơ bản | Đang làm | Sinh viên | Tài liệu `Docs/Tu_hoc_FastAPI_PB10.docx` (mục 10 có 5 bài tập, gửi Claude chấm) |
-| PB-12 | Yêu cầu chức năng và phi chức năng | Đang làm (Sprint 2) | Claude | URD v1.5; SRS v0.4 (thêm FR-ADM-01..32, UC-A01..08, 11/12); Figma mockup + wireframe 12 màn web quản trị (commit `8d3b984`, `8fc52b4`). Còn sơ đồ use case, use case người học, ERD, API |
-| PB-14 | Rà soát user story, bổ sung tiêu chí chấp nhận | Đang làm (Sprint 2) | Claude | User story + tiêu chí chấp nhận đã có trong URD; chờ rà đồng bộ cả Product Backlog |
+| PB-11 | BPMN quy trình luyện nói | Đang làm (Sprint 2) | Claude | Đủ 2 sơ đồ (`97ef6ea`), báo cáo mục 2.2.2; chờ duyệt |
+| PB-12 | Yêu cầu chức năng và phi chức năng | Đang làm (Sprint 2) | Claude | URD v1.6, SRS v0.6 (`d5b5705`), báo cáo mục 2.3; chờ sinh viên xác nhận chỉ số NFR |
+| PB-13 | Biểu đồ và đặc tả use case | Đang làm (Sprint 2) | Claude | 4 biểu đồ, UC-L01..17, UC-A01..08 (`e72ffb2`), báo cáo mục 2.5, 2.6; chờ duyệt |
+| PB-14 | Rà soát user story, bổ sung tiêu chí chấp nhận | Đang làm (Sprint 2) | Claude | Đã sửa cột "Tiêu chí chấp nhận" trên Sheet; chờ duyệt |
+| PB-15 | Ma trận truy vết | Đang làm (Sprint 2) | Claude | `Docs/Ma_tran_truy_vet_WeeSay.xlsx`, 98 ca kiểm thử chưa chạy (`f7b44ef`); chờ duyệt |
+| PB-16 | Kiểm chứng bằng prototype | Đang làm (Sprint 2) | Sinh viên | Bộ kiểm chứng xong (`1c29a89`); sinh viên thử với 3–5 người và cô |
+| PB-17 | Kiến trúc hệ thống | Đang làm (Sprint 3) | Claude | 6 biểu đồ tuần tự làm trước (`717439a`); còn sơ đồ thành phần |
+| PB-54 | Chương tổng quan | Đang làm (Sprint 2) | Claude | Chương 1 viết đủ (`79185c2`); chờ duyệt |
+| PB-55 | Chương phân tích và thiết kế | Đang làm (Sprint 4) | Claude | Mục 2.1, 2.2.2, 2.3, 2.5–2.7 làm trước (`36693c9`) |
 | PB-61..PB-67 | Chuỗi ngày học, lộ trình ôn tập (từ vựng, ngữ pháp, IPA), lịch sử bài ôn, cài đặt, đăng xuất | Đang làm | Claude | Prototype xong (commit `0c738ac`), bố cục gọn (`a90fdf5`); PB-62..64: nút nghe phát tiếng thật, tiến độ lưu trên máy (24/12); PB-62: làm lại phần từ vựng thành lộ trình có học thẻ, luyện tập, nghe viết, nút nói (25/12); còn nội dung đầy đủ (PB-68) và backend ở sprint 6–8 |
 | PB-68 | Soạn đủ nội dung lộ trình ôn tập | Backlog (Sprint 7) | Sinh viên | Soạn trên Google Sheet "Nội dung lộ trình ôn tập WeeSay" (link trong `AGENTS.md`); đã có bản mẫu |
 
@@ -35,7 +42,8 @@ Trạng thái theo Sheet. Cột "Agent" là phân công đề xuất (Sheet chư
 - Codex rời nhóm từ 11/12/2026 (hết gói): các việc test, review, script thử nghiệm ghi cho Codex dưới đây chuyển cho Claude Code. Sinh viên đổi cột "Agent phụ trách" trong Sheet (PB-09 và các việc khác đang ghi Codex).
 
 - PB-01 chờ GVHD chốt bản đề cương cuối.
-- PB-21: prompt v1.1 few-shot trên `gemini-3.5-flash-lite` là cấu hình đề xuất (chi tiết tab "Thử nghiệm prompt"). Sinh viên xem các dòng "Cần xem nhãn" (S008, S015, S079, S183, S176, S237) khi duyệt file nháp; thống nhất loại lỗi cho cấu trúc động từ (S183, S280) trong hướng dẫn gán nhãn (PB-22). Đề cương, URD, SRS còn ghi Gemini 3.1 Flash-Lite: báo cô việc đổi sang 3.5. Văn bản prompt mẫu ở ADM-08 (`lib/admin/admin_data.dart`) vẫn là bản rút gọn.
+- Sprint 2, cần sinh viên chốt (25/12/2026): (1) các chỉ số đề xuất của NFR trong SRS; (2) NFR-09 chỉ cho gửi dữ liệu thật tới Gemini, trái với dự phòng GPT/Claude ở NFR-02 và FR-ADM-25..27: đề xuất cho dự phòng nếu màn đồng ý nêu đủ 3 nhà cung cấp và đều dùng gói trả phí; (3) Gemini 3.5 Flash-Lite giá 0,30/2,50 USD mỗi 1 triệu token vào/ra, GPT-6 Luna và Claude Haiku 5.5 là 0,10/0,50: xem lại mô hình chính theo số liệu chương 4; (4) điểm PB-25, PB-29, PB-65 và ưu tiên PB-39, PB-40 (thấp hơn UR-09, UR-10); (5) PB-18 ghi "ERD 9 bảng" nhưng thiết kế có 14 thực thể; (6) mục 2.2.1 và 2.2.3 của báo cáo chưa có việc trong backlog.
+- PB-21: prompt v1.1 few-shot trên `gemini-3.5-flash-lite` là cấu hình đề xuất (chi tiết tab "Thử nghiệm prompt"). Sinh viên xem các dòng "Cần xem nhãn" (S008, S015, S079, S183, S176, S237) khi duyệt file nháp; thống nhất loại lỗi cho cấu trúc động từ (S183, S280) trong hướng dẫn gán nhãn (PB-22). Đề cương còn ghi Gemini 3.1 Flash-Lite (SRS đã sửa thành 3.5): báo cô việc đổi sang 3.5. Văn bản prompt mẫu ở ADM-08 (`lib/admin/admin_data.dart`) vẫn là bản rút gọn.
 - Antigravity tạm dừng từ 10/12/2026 (hết gói). Việc giao diện tạm giao cho Claude Code.
 - PB-62 (25/12/2026): sinh viên duyệt nội dung 6 bài A1 (92 từ, `learning_path.json`) và thử nút nghe, nút nói trên điện thoại thật. Google Sheet "Nội dung lộ trình ôn tập WeeSay" đang lệch với app, chỉ sửa khi sinh viên yêu cầu.
 - PB-62, Figma (25/12/2026): gói Starter hết lượt gọi MCP giữa chừng. Đã xong: phông Nunito ở trang 01 và 03, 17 biến màu `color/learn/*`, khung `Component lộ trình từ vựng` (chưa xem lại bằng hình). Chưa xong: khung LEARN-02..04a và ACC-01b còn bản cũ, chưa có LEARN-04b..06a, số bài và số từ ở LEARN-01. Phần này nằm trong `experiments/pb62_figma_vocab/code.js`, mới chạy trên Figma giả lập (12 khung, 30 liên kết). Khi có lại lượt thì chạy thân hàm `main` qua `use_figma`, hoặc nhập `manifest.json` vào Figma desktop; chạy xong phải chụp lại section LEARN để kiểm tra. Bản lưu trước khi sửa: "Trước khi cập nhật phần từ vựng (25/12/2026)".
@@ -49,7 +57,7 @@ Trạng thái theo Sheet. Cột "Agent" là phân công đề xuất (Sheet chư
 - Claude (nhận từ Codex): thêm widget test cho luồng "khảo sát lần đầu → màn đồng ý → trang chủ" và "làm lại khảo sát không hỏi đồng ý" (cần cuộn tới ô tích vì font test to hơn).
 
 - Claude (nhận từ Codex): viết widget test cho web quản trị (`lib/main_admin.dart`, `lib/admin/`): đăng nhập (email sai định dạng báo lỗi, mật khẩu trống báo lỗi) → Tổng quan; Tình huống: thêm mới qua form (thiếu trường bắt buộc / ít hơn 2 mốc thì báo lỗi), ẩn, xóa có xác nhận; Người dùng: lọc trình độ + trạng thái, khóa/mở khóa; Phiên luyện: mở chi tiết, đánh dấu và bỏ đánh dấu góp ý sai; Cấu hình mô hình: đổi mô hình chính thì mô hình cũ vào đầu danh sách dự phòng, nút Lưu chỉ bật khi có thay đổi. Cần `tester.view.physicalSize` rộng ≥ 1280 để thấy menu đầy đủ; màn đăng nhập có linh vật chạy animation nên không dùng `pumpAndSettle` ở đó.
-- Web quản trị: SRS v0.4 đã có mục 3.10 (FR-ADM-01..32) và use case UC-A01..08 (11/12). Còn: sơ đồ use case, mockup Figma (gói Starter có thể còn bị chặn lượt MCP). Prototype cần sửa cho khớp SRS khi làm backend: xóa mềm tình huống đã có phiên, nhật ký thao tác quản trị, xuất CSV thành tải tệp.
+- Web quản trị: SRS v0.4 đã có mục 3.10 (FR-ADM-01..32) và use case UC-A01..08 (11/12). Sơ đồ use case và mockup đã xong. Prototype cần sửa cho khớp SRS khi làm backend: xóa mềm tình huống đã có phiên, nhật ký thao tác quản trị, xuất CSV thành tải tệp.
 
 ## Nhật ký agent
 
@@ -105,3 +113,4 @@ Mỗi phiên thêm một dòng ở cuối: ngày | agent | mã PB | đã làm | 
 - 24/12/2026 | Claude Code | PB-62, PB-63, PB-64 | Nút nghe ở thẻ từ vựng, ví dụ ngữ pháp và âm IPA đọc bằng giọng tiếng Anh của máy (`flutter_tts`, tốc độ theo Cài đặt, máy thiếu giọng thì báo rõ); tiến độ ôn tập và chuỗi ngày học lưu trên máy (`shared_preferences`), tắt app không mất, tài khoản mới hoặc xóa tài khoản thì về rỗng; thêm 4 test (20/20 đạt), analyze sạch, đã chạy thử trên web. Chưa nghe thử trên điện thoại thật | commit này
 - 25/12/2026 | Claude Code | PB-62 | Làm lại phần từ vựng của tab Củng cố theo thiết kế sinh viên duyệt: lộ trình đồng cỏ theo trình độ, mỗi bài 3 bước (học thẻ có nút nghe và nút nói; luyện tập trắc nghiệm, từ 80% mới mở bài sau; nghe viết), soạn mới 6 bài A1 (92 từ), phông Nunito cả app; bỏ màn danh sách bài và thẻ cũ. Thêm 9 test luật và 9 test luồng (tổng 37/37 đạt), analyze sạch, build Android debug đạt, đã xem các màn trên web ở 375×812 và 320×568. URD v1.6 (UR-29), SRS v0.5 (FR-LRN-02, 03, 08..13). Chưa thử nút nghe, nút nói trên điện thoại thật | commit này
 - 25/12/2026 | Claude Code | PB-62 | Push 3 commit lên GitHub. Figma: đổi trang 01 và 03 sang phông Nunito, thêm 17 biến màu và 20 component cho lộ trình từ vựng (12 biểu tượng, 2 mèo, cảnh đồng cỏ, 5 bộ component). Hết lượt gọi Figma MCP nên chưa vẽ lại các khung màn; viết sẵn plugin `experiments/pb62_figma_vocab/` để vẽ nốt, đã kiểm tra kiểu theo typings của Figma và chạy thử 2 lượt trên bản giả lập, chưa chạy trong Figma | commit này
+- 25/12/2026 | Claude Code | PB-11..PB-17, PB-29, PB-54, PB-55 | Sprint 2: SRS v0.6 (NFR có chỉ số), 2 sơ đồ BPMN, 4 biểu đồ use case + đặc tả UC-L01..17, 6 biểu đồ tuần tự, rà tiêu chí chấp nhận trên Sheet, ma trận truy vết 98 ca kiểm thử (chưa chạy), bộ kiểm chứng prototype (chưa thử với người thật); sửa 2 lỗi tài khoản mới (39/39 test); báo cáo chương 1 và mục 2.1, 2.2.2, 2.3, 2.5–2.7; cập nhật Sheet (Backlog, Tài liệu, Nhật ký). Chưa push | d5b5705 → commit này
