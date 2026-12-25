@@ -10,6 +10,8 @@ def shot(svg,png,scale=3):
     t=HERE/'shot.html'; t.write_text('<!doctype html><meta charset=utf-8><style>*{margin:0;padding:0}svg{display:block}</style>'+s[s.index('<svg'):],encoding='utf-8')
     if os.path.exists(png): os.remove(png)
     edge(f'--window-size={w},{h}',f'--force-device-scale-factor={scale}','--hide-scrollbars',f'--screenshot={png}',t.as_uri()); assert os.path.exists(png),png
+    from PIL import Image
+    Image.open(png).convert('RGB').quantize(64).save(png,optimize=True)  # hình nét, 64 màu là đủ, file nhẹ
     return w,h
 def bpmn(name):
     xml=(OUT/f'{name}.bpmn').read_text(encoding='utf-8')
