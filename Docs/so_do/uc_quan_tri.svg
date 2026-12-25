@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 372 600" width="372" height="600" role="img" aria-labelledby="uc_quan_tri-title uc_quan_tri-desc" font-family="Arial, sans-serif" fill="#111">
+<title id="uc_quan_tri-title">Biểu đồ use case của quản trị viên</title><desc id="uc_quan_tri-desc">Tám use case UC-A01 đến UC-A08 trên web quản trị.</desc>
+<defs><marker id="day" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#193B2B"/></marker>
+<marker id="ho" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 .5L9.5 5L0 9.5" fill="none" stroke="#193B2B" stroke-width="1.4"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<rect x="142.0" y="8.0" width="222.0" height="584.0" rx="0" fill="#fff" stroke="#193B2B" stroke-width="1.4"/>
+<text x="253.0" y="27.7" font-size="13.5" text-anchor="middle" font-weight="700">WeeSay</text>
+<polyline points="74.0,292.0 168.0,66.0" fill="none" stroke="#193B2B" stroke-width="1.4"/>
+<polyline points="74.0,292.0 168.0,136.0" fill="none" stroke="#193B2B" stroke-width="1.4"/>
+<polyline points="74.0,292.0 168.0,206.0" fill="none" stroke="#193B2B" stroke-width="1.4"/>
+<polyline points="74.0,292.0 168.0,276.0" fill="none" stroke="#193B2B" stroke-width="1.4"/>
+<polyline points="74.0,292.0 168.0,346.0" fill="none" stroke="#193B2B" stroke-width="1.4"/>
+<polyline points="74.0,292.0 168.0,416.0" fill="none" stroke="#193B2B" stroke-width="1.4"/>
+<polyline points="74.0,292.0 168.0,486.0" fill="none" stroke="#193B2B" stroke-width="1.4"/>
+<polyline points="74.0,292.0 168.0,556.0" fill="none" stroke="#193B2B" stroke-width="1.4"/>
+<ellipse cx="254" cy="66" rx="86" ry="28" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.4"/>
+<text x="254.0" y="62.4" font-size="12" text-anchor="middle" font-weight="700">UC-A01</text>
+<text x="254.0" y="78.3" font-size="13" text-anchor="middle">Đăng nhập web quản trị</text>
+<ellipse cx="254" cy="136" rx="86" ry="28" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.4"/>
+<text x="254.0" y="132.4" font-size="12" text-anchor="middle" font-weight="700">UC-A02</text>
+<text x="254.0" y="148.4" font-size="13" text-anchor="middle">Quản lý tình huống</text>
+<ellipse cx="254" cy="206" rx="86" ry="28" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.4"/>
+<text x="254.0" y="202.4" font-size="12" text-anchor="middle" font-weight="700">UC-A03</text>
+<text x="254.0" y="218.4" font-size="13" text-anchor="middle">Quản lý người dùng</text>
+<ellipse cx="254" cy="276" rx="86" ry="28" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.4"/>
+<text x="254.0" y="264.6" font-size="12" text-anchor="middle" font-weight="700">UC-A04</text>
+<text x="254.0" y="280.6" font-size="13" text-anchor="middle">Xem thống kê</text>
+<text x="254.0" y="296.2" font-size="13" text-anchor="middle">tổng quan</text>
+<ellipse cx="254" cy="346" rx="86" ry="28" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.4"/>
+<text x="254.0" y="334.6" font-size="12" text-anchor="middle" font-weight="700">UC-A05</text>
+<text x="254.0" y="350.6" font-size="13" text-anchor="middle">Xem lại phiên luyện,</text>
+<text x="254.0" y="366.2" font-size="13" text-anchor="middle">đánh dấu góp ý sai</text>
+<ellipse cx="254" cy="416" rx="86" ry="28" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.4"/>
+<text x="254.0" y="404.6" font-size="12" text-anchor="middle" font-weight="700">UC-A06</text>
+<text x="254.0" y="420.6" font-size="13" text-anchor="middle">Theo dõi lời gọi AI và</text>
+<text x="254.0" y="436.2" font-size="13" text-anchor="middle">xuất CSV</text>
+<ellipse cx="254" cy="486" rx="86" ry="28" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.4"/>
+<text x="254.0" y="482.4" font-size="12" text-anchor="middle" font-weight="700">UC-A07</text>
+<text x="254.0" y="498.4" font-size="13" text-anchor="middle">Cấu hình mô hình</text>
+<ellipse cx="254" cy="556" rx="86" ry="28" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.4"/>
+<text x="254.0" y="552.4" font-size="12" text-anchor="middle" font-weight="700">UC-A08</text>
+<text x="254.0" y="568.3" font-size="13" text-anchor="middle">Quản lý prompt</text>
+<g fill="#fff" stroke="#193B2B" stroke-width="1.6"><circle cx="56" cy="277" r="7"/><path d="M56 284V299M44 290H68M46 314L56 299L66 314" fill="none"/></g>
+<text x="56.0" y="332.4" font-size="13" text-anchor="middle">Quản trị</text>
+<text x="56.0" y="348.0" font-size="13" text-anchor="middle">viên</text>
+</svg>

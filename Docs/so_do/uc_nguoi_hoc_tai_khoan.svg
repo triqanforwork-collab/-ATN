@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 570" width="680" height="570" role="img" aria-labelledby="uc_nguoi_hoc_tai_khoan-title uc_nguoi_hoc_tai_khoan-desc" font-family="Arial, sans-serif" fill="#111">
+<title id="uc_nguoi_hoc_tai_khoan-title">Biểu đồ use case của người học: tài khoản và cài đặt</title><desc id="uc_nguoi_hoc_tai_khoan-desc">Các use case UC-L01 đến UC-L05 và UC-L15 đến UC-L17.</desc>
+<defs><marker id="day" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#193B2B"/></marker>
+<marker id="ho" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 .5L9.5 5L0 9.5" fill="none" stroke="#193B2B" stroke-width="1.4"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<rect x="112.0" y="8.0" width="452.0" height="554.0" rx="0" fill="#fff" stroke="#193B2B" stroke-width="1.4"/>
+<text x="338.0" y="27.7" font-size="13.5" text-anchor="middle" font-weight="700">WeeSay</text>
+<polyline points="66.0,278.0 128.0,66.0" fill="none" stroke="#193B2B" stroke-width="1.4"/>
+<polyline points="66.0,278.0 128.0,152.0" fill="none" stroke="#193B2B" stroke-width="1.4"/>
+<polyline points="66.0,278.0 128.0,282.0" fill="none" stroke="#193B2B" stroke-width="1.4"/>
+<polyline points="66.0,278.0 128.0,378.0" fill="none" stroke="#193B2B" stroke-width="1.4"/>
+<polyline points="66.0,278.0 128.0,452.0" fill="none" stroke="#193B2B" stroke-width="1.4"/>
+<polyline points="66.0,278.0 128.0,526.0" fill="none" stroke="#193B2B" stroke-width="1.4"/>
+<polyline points="604.0,96.0 300.0,66.0" fill="none" stroke="#193B2B" stroke-width="1.4"/>
+<polyline points="604.0,96.0 300.0,152.0" fill="none" stroke="#193B2B" stroke-width="1.4"/>
+<polyline points="604.0,246.0 548.0,246.0" fill="none" stroke="#193B2B" stroke-width="1.4"/>
+<polyline points="406.0,224.8 270.0,173.2" fill="none" stroke="#193B2B" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#ho)"/>
+<polyline points="406.0,354.8 270.0,303.2" fill="none" stroke="#193B2B" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#ho)"/>
+<ellipse cx="214" cy="66" rx="86" ry="28" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.4"/>
+<text x="214.0" y="62.4" font-size="12" text-anchor="middle" font-weight="700">UC-L01</text>
+<text x="214.0" y="78.3" font-size="13" text-anchor="middle">Đăng ký tài khoản</text>
+<ellipse cx="214" cy="152" rx="86" ry="28" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.4"/>
+<text x="214.0" y="148.4" font-size="12" text-anchor="middle" font-weight="700">UC-L02</text>
+<text x="214.0" y="164.4" font-size="13" text-anchor="middle">Đăng nhập</text>
+<ellipse cx="462" cy="246" rx="86" ry="28" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.4"/>
+<text x="462.0" y="242.4" font-size="12" text-anchor="middle" font-weight="700">UC-L03</text>
+<text x="462.0" y="258.4" font-size="13" text-anchor="middle">Khôi phục mật khẩu</text>
+<ellipse cx="214" cy="282" rx="86" ry="28" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.4"/>
+<text x="214.0" y="278.4" font-size="12" text-anchor="middle" font-weight="700">UC-L04</text>
+<text x="214.0" y="294.4" font-size="13" text-anchor="middle">Làm khảo sát đầu vào</text>
+<ellipse cx="462" cy="376" rx="86" ry="28" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.4"/>
+<text x="462.0" y="372.4" font-size="12" text-anchor="middle" font-weight="700">UC-L05</text>
+<text x="462.0" y="388.4" font-size="13" text-anchor="middle">Đồng ý xử lý dữ liệu</text>
+<ellipse cx="214" cy="378" rx="86" ry="28" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.4"/>
+<text x="214.0" y="366.6" font-size="12" text-anchor="middle" font-weight="700">UC-L15</text>
+<text x="214.0" y="382.6" font-size="13" text-anchor="middle">Xem hồ sơ</text>
+<text x="214.0" y="398.2" font-size="13" text-anchor="middle">và chỉnh cài đặt</text>
+<ellipse cx="214" cy="452" rx="86" ry="28" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.4"/>
+<text x="214.0" y="448.4" font-size="12" text-anchor="middle" font-weight="700">UC-L16</text>
+<text x="214.0" y="464.4" font-size="13" text-anchor="middle">Xóa tài khoản</text>
+<ellipse cx="214" cy="526" rx="86" ry="28" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.4"/>
+<text x="214.0" y="522.4" font-size="12" text-anchor="middle" font-weight="700">UC-L17</text>
+<text x="214.0" y="538.3" font-size="13" text-anchor="middle">Đăng xuất</text>
+<g fill="#fff" stroke="#193B2B" stroke-width="1.6"><circle cx="48" cy="263" r="7"/><path d="M48 270V285M36 276H60M38 300L48 285L58 300" fill="none"/></g>
+<text x="48.0" y="318.4" font-size="13" text-anchor="middle">Người</text>
+<text x="48.0" y="334.0" font-size="13" text-anchor="middle">học</text>
+<g fill="#fff" stroke="#193B2B" stroke-width="1.6"><circle cx="622" cy="81" r="7"/><path d="M622 88V103M610 94H634M612 118L622 103L632 118" fill="none"/></g>
+<text x="622.0" y="136.3" font-size="13" text-anchor="middle">Dịch vụ đăng</text>
+<text x="622.0" y="151.9" font-size="13" text-anchor="middle">nhập Google</text>
+<g fill="#fff" stroke="#193B2B" stroke-width="1.6"><circle cx="622" cy="231" r="7"/><path d="M622 238V253M610 244H634M612 268L622 253L632 268" fill="none"/></g>
+<text x="622.0" y="286.4" font-size="13" text-anchor="middle">Dịch vụ gửi</text>
+<text x="622.0" y="302.0" font-size="13" text-anchor="middle">email/SMS</text>
+<rect x="291.7" y="184.6" width="92.5" height="28.8" fill="#fff"/>
+<text x="338.0" y="196.0" font-size="12" text-anchor="middle">«extend»</text>
+<text x="338.0" y="210.4" font-size="12" text-anchor="middle">[quên mật khẩu]</text>
+<rect x="310.2" y="314.6" width="55.7" height="28.8" fill="#fff"/>
+<text x="338.0" y="326.0" font-size="12" text-anchor="middle">«extend»</text>
+<text x="338.0" y="340.4" font-size="12" text-anchor="middle">[lần đầu]</text>
+</svg>
