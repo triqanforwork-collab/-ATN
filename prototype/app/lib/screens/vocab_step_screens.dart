@@ -1432,7 +1432,8 @@ class _LetterBoxes extends StatelessWidget {
     final longest = parts.map((p) => p.length).reduce(max);
     return LayoutBuilder(
       builder: (context, box) {
-        const gap = 6.0;
+        // Từ dài thì thu khe lại để chữ trong ô còn đọc được.
+        final gap = longest > 10 ? 3.0 : 6.0;
         final size = min(46.0, (box.maxWidth - gap * (longest - 1)) / longest);
         var k = 0;
         return Stack(
@@ -1496,10 +1497,11 @@ class _LetterBoxes extends StatelessWidget {
     );
   }
 
-  TextStyle? _style(BuildContext context, double size) => Theme.of(context)
-      .textTheme
-      .titleLarge
-      ?.copyWith(fontSize: min(26, size * .62), fontWeight: FontWeight.w900);
+  TextStyle? _style(BuildContext context, double size) =>
+      Theme.of(context).textTheme.titleLarge?.copyWith(
+        fontSize: (size * .62).clamp(14, 26),
+        fontWeight: FontWeight.w900,
+      );
 
   Widget _box(BuildContext context, double size, String expected, int i) {
     final typed = input.text.length > i ? input.text[i].toLowerCase() : null;

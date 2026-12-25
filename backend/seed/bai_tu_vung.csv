@@ -1,0 +1,29 @@
+Mã bài,Cấp độ,Tên bài,Biểu tượng,Trạng thái,Nguồn,Duyệt
+v_a1_greet,A1,Chào hỏi,waving_hand,Đang dùng,Claude soạn (PB-62),Chờ duyệt
+v_a1_family,A1,Gia đình,family_restroom,Đang dùng,Claude soạn (PB-62),Chờ duyệt
+v_a1_number,A1,Số đếm,pin,Đang dùng,Claude soạn (PB-62),Chờ duyệt
+v_a1_time,A1,Thời gian,schedule,Đang dùng,Claude soạn (PB-62),Chờ duyệt
+v_a1_food,A1,Đồ ăn,restaurant,Đang dùng,Claude soạn (PB-62),Chờ duyệt
+v_a1_home,A1,Nhà cửa,home,Đang dùng,Claude soạn (PB-62),Chờ duyệt
+v_a2_food,A2,Ăn uống,restaurant,Đang dùng,Claude soạn (PB-62),Chờ duyệt
+v_a2_travel,A2,Du lịch,flight,Đang dùng,Claude soạn (PB-62),Chờ duyệt
+v_a2_shop,A2,Cửa hàng và công sở,storefront,Đang dùng,"TL-18, tab TOEIC_600",Chờ duyệt
+v_b1_work,B1,Công việc,work,Đang dùng,Claude soạn (PB-62),Chờ duyệt
+v_b1_health,B1,Sức khỏe,favorite,Đang dùng,Claude soạn (PB-62),Chờ duyệt
+v_b1_shopping,B1,Mua sắm,shopping_cart,Đang dùng,"TL-18, tab TOEIC_600",Chờ duyệt
+v_b1_job,B1,Tìm việc,person_search,Đang dùng,"TL-18, tab TOEIC_600",Chờ duyệt
+v_b1_meeting,B1,Họp và sắp xếp,groups,Đang dùng,"TL-18, tab TOEIC_600",Chờ duyệt
+v_b1_computer,B1,Máy tính,computer,Đang dùng,"TL-18, tab TOEIC_600",Chờ duyệt
+v_b1_trade,B1,Buôn bán và giao hàng,local_shipping,Đang dùng,"TL-18, tab TOEIC_600",Chờ duyệt
+v_b2_interview,B2,Phỏng vấn xin việc,badge,Đang dùng,Claude soạn (PB-62),Chờ duyệt
+v_b2_env,B2,Môi trường,eco,Đang dùng,Claude soạn (PB-62),Chờ duyệt
+v_b2_contract,B2,Hợp đồng,handshake,Đang dùng,"TL-18, tab TOEIC_600",Chờ duyệt
+v_b2_recruit,B2,Tuyển dụng,person_add,Đang dùng,"TL-18, tab TOEIC_600",Chờ duyệt
+v_b2_productive,B2,Làm việc hiệu quả,task_alt,Đang dùng,"TL-18, tab TOEIC_600",Chờ duyệt
+v_b2_office,B2,Thiết bị văn phòng,print,Đang dùng,"TL-18, tab TOEIC_600",Chờ duyệt
+v_b2_shipping,B2,Kho và vận chuyển,inventory,Đang dùng,"TL-18, tab TOEIC_600",Chờ duyệt
+v_b2_market,B2,Thị trường,trending_up,Đang dùng,"TL-18, tab TOEIC_600",Chờ duyệt
+v_b2_study,B2,Học tập và thuyết trình,school,Đang dùng,"TL-18, tab Tu_vung",Chờ duyệt
+v_b2_business,B2,Tài chính và quản lý,payments,Đang dùng,"TL-18, tab Tu_vung",Chờ duyệt
+v_b2_health,B2,Y tế và dinh dưỡng,medical_services,Đang dùng,"TL-18, tab Tu_vung",Chờ duyệt
+v_b2_tech,B2,Công nghệ,devices,Đang dùng,"TL-18, tab Tu_vung",Chờ duyệt

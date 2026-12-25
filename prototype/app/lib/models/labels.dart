@@ -53,6 +53,22 @@ abstract final class Labels {
     'favorite': Icons.favorite,
     'badge': Icons.badge,
     'eco': Icons.eco,
+    'storefront': Icons.storefront,
+    'shopping_cart': Icons.shopping_cart,
+    'person_search': Icons.person_search,
+    'groups': Icons.groups,
+    'computer': Icons.computer,
+    'local_shipping': Icons.local_shipping,
+    'handshake': Icons.handshake,
+    'person_add': Icons.person_add,
+    'task_alt': Icons.task_alt,
+    'print': Icons.print,
+    'inventory': Icons.inventory,
+    'trending_up': Icons.trending_up,
+    'school': Icons.school,
+    'payments': Icons.payments,
+    'medical_services': Icons.medical_services,
+    'devices': Icons.devices,
   };
 
   /// Tên cấp độ CEFR dùng ở màn Lộ trình ôn tập.

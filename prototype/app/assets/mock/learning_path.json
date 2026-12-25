@@ -973,6 +973,30 @@
           "meaning_vi": "tiền thừa",
           "example": "Keep the change.",
           "example_vi": "Bạn cứ giữ tiền thừa."
+        },
+        {
+          "word": "spoon",
+          "ipa": "/spuːn/",
+          "pos": "noun",
+          "meaning_vi": "cái thìa",
+          "example": "Could I have a spoon, please?",
+          "example_vi": "Cho tôi xin một cái thìa được không?"
+        },
+        {
+          "word": "fork",
+          "ipa": "/fɔːk/",
+          "pos": "noun",
+          "meaning_vi": "cái nĩa",
+          "example": "I need a knife and fork.",
+          "example_vi": "Tôi cần một con dao và một cái nĩa."
+        },
+        {
+          "word": "delicious",
+          "ipa": "/dɪˈlɪʃəs/",
+          "pos": "adjective",
+          "meaning_vi": "ngon",
+          "example": "This soup is delicious.",
+          "example_vi": "Món súp này ngon quá."
         }
       ]
     },
@@ -1045,6 +1069,221 @@
           "meaning_vi": "còn trống",
           "example": "Is there a room available?",
           "example_vi": "Còn phòng trống không?"
+        },
+        {
+          "word": "ticket",
+          "ipa": "/ˈtɪkɪt/",
+          "pos": "noun",
+          "meaning_vi": "vé",
+          "example": "I bought a train ticket to Hue.",
+          "example_vi": "Tôi đã mua vé tàu đi Huế."
+        },
+        {
+          "word": "hotel",
+          "ipa": "/həʊˈtel/",
+          "pos": "noun",
+          "meaning_vi": "khách sạn",
+          "example": "Our hotel is near the beach.",
+          "example_vi": "Khách sạn của chúng tôi ở gần biển."
+        },
+        {
+          "word": "map",
+          "ipa": "/mæp/",
+          "pos": "noun",
+          "meaning_vi": "bản đồ",
+          "example": "Can you show me on the map?",
+          "example_vi": "Bạn chỉ cho tôi trên bản đồ được không?"
+        },
+        {
+          "word": "suitcase",
+          "ipa": "/ˈsuːtkeɪs/",
+          "pos": "noun",
+          "meaning_vi": "va li",
+          "example": "My suitcase is too heavy.",
+          "example_vi": "Va li của tôi nặng quá."
+        },
+        {
+          "word": "departure",
+          "ipa": "/dɪˈpɑːtʃə/",
+          "pos": "noun",
+          "meaning_vi": "giờ khởi hành",
+          "example": "The departure time is 9 a.m.",
+          "example_vi": "Giờ khởi hành là 9 giờ sáng."
+        },
+        {
+          "word": "arrive",
+          "ipa": "/əˈraɪv/",
+          "pos": "verb",
+          "meaning_vi": "đến nơi",
+          "example": "We arrived in Da Nang at noon.",
+          "example_vi": "Chúng tôi đến Đà Nẵng lúc trưa."
+        },
+        {
+          "word": "abroad",
+          "ipa": "/əˈbrɔːd/",
+          "pos": "adverb",
+          "meaning_vi": "ở nước ngoài",
+          "example": "She wants to travel abroad next year.",
+          "example_vi": "Cô ấy muốn đi du lịch nước ngoài vào năm sau."
+        }
+      ]
+    },
+    {
+      "id": "v_a2_shop",
+      "level": "A2",
+      "title_vi": "Cửa hàng và công sở",
+      "icon": "storefront",
+      "words": [
+        {
+          "word": "compare",
+          "ipa": "/kəmˈpeə(r)/",
+          "pos": "verb",
+          "meaning_vi": "so sánh",
+          "example": "Let's compare the prices first.",
+          "example_vi": "Mình so sánh giá trước đã."
+        },
+        {
+          "word": "customer",
+          "ipa": "/ˈkʌstəmə(r)/",
+          "pos": "noun",
+          "meaning_vi": "khách hàng",
+          "example": "The customer wants a refund.",
+          "example_vi": "Khách hàng muốn được hoàn tiền."
+        },
+        {
+          "word": "item",
+          "ipa": "/ˈaɪtəm/",
+          "pos": "noun",
+          "meaning_vi": "món hàng",
+          "example": "This item is on sale today.",
+          "example_vi": "Món hàng này hôm nay giảm giá."
+        },
+        {
+          "word": "offer",
+          "ipa": "/ˈɒfə(r)/",
+          "pos": "noun",
+          "meaning_vi": "lời đề nghị",
+          "example": "Thank you for the offer, but no.",
+          "example_vi": "Cảm ơn lời đề nghị của bạn, nhưng tôi xin từ chối."
+        },
+        {
+          "word": "promise",
+          "ipa": "/ˈprɒmɪs/",
+          "pos": "verb",
+          "meaning_vi": "hứa",
+          "example": "I promise to call you back.",
+          "example_vi": "Tôi hứa sẽ gọi lại cho bạn."
+        },
+        {
+          "word": "out of",
+          "ipa": "/ˈaʊt əv/",
+          "pos": "phrase",
+          "meaning_vi": "hết",
+          "example": "We are out of milk.",
+          "example_vi": "Chúng tôi hết sữa rồi."
+        },
+        {
+          "word": "made of",
+          "ipa": "/ˈmeɪd əv/",
+          "pos": "phrase",
+          "meaning_vi": "làm bằng",
+          "example": "Is this bag made of leather?",
+          "example_vi": "Túi này làm bằng da phải không?",
+          "accept": [
+            "maid of"
+          ]
+        },
+        {
+          "word": "mistake",
+          "ipa": "/mɪˈsteɪk/",
+          "pos": "noun",
+          "meaning_vi": "lỗi, sai sót",
+          "example": "There is a mistake in my bill.",
+          "example_vi": "Hóa đơn của tôi có chỗ sai."
+        },
+        {
+          "word": "protect",
+          "ipa": "/prəˈtekt/",
+          "pos": "verb",
+          "meaning_vi": "bảo vệ",
+          "example": "This case will protect your phone.",
+          "example_vi": "Cái ốp này sẽ bảo vệ điện thoại của bạn."
+        },
+        {
+          "word": "search",
+          "ipa": "/sɜːtʃ/",
+          "pos": "verb",
+          "meaning_vi": "tìm kiếm",
+          "example": "Search for the shop on the map.",
+          "example_vi": "Hãy tìm cửa hàng trên bản đồ."
+        },
+        {
+          "word": "hold",
+          "ipa": "/həʊld/",
+          "pos": "verb",
+          "meaning_vi": "tổ chức",
+          "example": "We hold a meeting every Monday.",
+          "example_vi": "Thứ hai nào chúng tôi cũng tổ chức họp."
+        },
+        {
+          "word": "run",
+          "ipa": "/rʌn/",
+          "pos": "verb",
+          "meaning_vi": "điều hành",
+          "example": "My aunt runs a small shop.",
+          "example_vi": "Cô tôi điều hành một cửa hàng nhỏ."
+        },
+        {
+          "word": "skill",
+          "ipa": "/skɪl/",
+          "pos": "noun",
+          "meaning_vi": "kỹ năng",
+          "example": "Cooking is a useful skill.",
+          "example_vi": "Nấu ăn là một kỹ năng có ích."
+        },
+        {
+          "word": "software",
+          "ipa": "/ˈsɒftweə(r)/",
+          "pos": "noun",
+          "meaning_vi": "phần mềm",
+          "example": "This software is easy to use.",
+          "example_vi": "Phần mềm này dễ dùng."
+        },
+        {
+          "word": "training",
+          "ipa": "/ˈtreɪnɪŋ/",
+          "pos": "noun",
+          "meaning_vi": "sự đào tạo",
+          "example": "New staff get two days of training.",
+          "example_vi": "Nhân viên mới được đào tạo hai ngày."
+        },
+        {
+          "word": "success",
+          "ipa": "/səkˈses/",
+          "pos": "noun",
+          "meaning_vi": "sự thành công",
+          "example": "The party was a big success.",
+          "example_vi": "Bữa tiệc rất thành công."
+        },
+        {
+          "word": "ready for",
+          "ipa": "/ˈredi fə(r)/",
+          "pos": "phrase",
+          "meaning_vi": "sẵn sàng cho",
+          "example": "Are you ready for the test?",
+          "example_vi": "Bạn đã sẵn sàng cho bài kiểm tra chưa?",
+          "accept": [
+            "ready four",
+            "ready 4"
+          ]
+        },
+        {
+          "word": "take part in",
+          "ipa": "/ˌteɪk ˈpɑːt ɪn/",
+          "pos": "phrase",
+          "meaning_vi": "tham gia",
+          "example": "Do you want to take part in the game?",
+          "example_vi": "Bạn có muốn tham gia trò chơi không?"
         }
       ]
     },
@@ -1117,6 +1356,62 @@
           "meaning_vi": "hoãn",
           "example": "Let's postpone the meeting.",
           "example_vi": "Chúng ta hoãn cuộc họp nhé."
+        },
+        {
+          "word": "meeting",
+          "ipa": "/ˈmiːtɪŋ/",
+          "pos": "noun",
+          "meaning_vi": "cuộc họp",
+          "example": "The meeting starts at ten.",
+          "example_vi": "Cuộc họp bắt đầu lúc mười giờ."
+        },
+        {
+          "word": "manager",
+          "ipa": "/ˈmænɪdʒə/",
+          "pos": "noun",
+          "meaning_vi": "quản lý",
+          "example": "I need to ask my manager first.",
+          "example_vi": "Tôi cần hỏi quản lý trước."
+        },
+        {
+          "word": "salary",
+          "ipa": "/ˈsæləri/",
+          "pos": "noun",
+          "meaning_vi": "tiền lương",
+          "example": "The salary is paid every month.",
+          "example_vi": "Lương được trả hằng tháng."
+        },
+        {
+          "word": "task",
+          "ipa": "/tɑːsk/",
+          "pos": "noun",
+          "meaning_vi": "nhiệm vụ",
+          "example": "I have three tasks to finish today.",
+          "example_vi": "Hôm nay tôi có ba việc phải làm xong."
+        },
+        {
+          "word": "discuss",
+          "ipa": "/dɪˈskʌs/",
+          "pos": "verb",
+          "meaning_vi": "thảo luận",
+          "example": "Let's discuss this plan tomorrow.",
+          "example_vi": "Mai chúng ta thảo luận kế hoạch này nhé."
+        },
+        {
+          "word": "client",
+          "ipa": "/ˈklaɪənt/",
+          "pos": "noun",
+          "meaning_vi": "khách hàng",
+          "example": "We have a call with a client at two.",
+          "example_vi": "Chúng tôi có cuộc gọi với khách hàng lúc hai giờ."
+        },
+        {
+          "word": "overtime",
+          "ipa": "/ˈəʊvətaɪm/",
+          "pos": "noun",
+          "meaning_vi": "giờ làm thêm",
+          "example": "He often works overtime on Fridays.",
+          "example_vi": "Anh ấy hay làm thêm giờ vào thứ Sáu."
         }
       ]
     },
@@ -1189,6 +1484,755 @@
           "meaning_vi": "thói quen",
           "example": "Reading is a good habit.",
           "example_vi": "Đọc sách là thói quen tốt."
+        },
+        {
+          "word": "fever",
+          "ipa": "/ˈfiːvə/",
+          "pos": "noun",
+          "meaning_vi": "sốt",
+          "example": "My son has a high fever.",
+          "example_vi": "Con trai tôi bị sốt cao."
+        },
+        {
+          "word": "cough",
+          "ipa": "/kɒf/",
+          "pos": "noun",
+          "meaning_vi": "ho",
+          "example": "I've had a cough for three days.",
+          "example_vi": "Tôi bị ho ba ngày nay rồi."
+        },
+        {
+          "word": "medicine",
+          "ipa": "/ˈmedsn/",
+          "pos": "noun",
+          "meaning_vi": "thuốc",
+          "example": "Take this medicine after meals.",
+          "example_vi": "Uống thuốc này sau bữa ăn."
+        },
+        {
+          "word": "pain",
+          "ipa": "/peɪn/",
+          "pos": "noun",
+          "meaning_vi": "cơn đau",
+          "example": "I have a pain in my back.",
+          "example_vi": "Tôi bị đau lưng."
+        },
+        {
+          "word": "injury",
+          "ipa": "/ˈɪndʒəri/",
+          "pos": "noun",
+          "meaning_vi": "chấn thương",
+          "example": "He got a knee injury playing football.",
+          "example_vi": "Anh ấy bị chấn thương đầu gối khi đá bóng."
+        },
+        {
+          "word": "recover",
+          "ipa": "/rɪˈkʌvə/",
+          "pos": "verb",
+          "meaning_vi": "hồi phục",
+          "example": "She recovered quickly after the surgery.",
+          "example_vi": "Cô ấy hồi phục nhanh sau ca phẫu thuật."
+        },
+        {
+          "word": "healthy",
+          "ipa": "/ˈhelθi/",
+          "pos": "adjective",
+          "meaning_vi": "khỏe mạnh",
+          "example": "Eating vegetables keeps you healthy.",
+          "example_vi": "Ăn rau giúp bạn khỏe mạnh."
+        }
+      ]
+    },
+    {
+      "id": "v_b1_shopping",
+      "level": "B1",
+      "title_vi": "Mua sắm",
+      "icon": "shopping_cart",
+      "words": [
+        {
+          "word": "bargain",
+          "ipa": "/ˈbɑːɡən/",
+          "pos": "noun",
+          "meaning_vi": "món hời",
+          "example": "These shoes were a real bargain.",
+          "example_vi": "Đôi giày này đúng là món hời."
+        },
+        {
+          "word": "checkout",
+          "ipa": "/ˈtʃekaʊt/",
+          "pos": "noun",
+          "meaning_vi": "quầy thanh toán",
+          "example": "Please pay at the checkout.",
+          "example_vi": "Vui lòng trả tiền ở quầy thanh toán."
+        },
+        {
+          "word": "discount",
+          "ipa": "/ˈdɪskaʊnt/",
+          "pos": "noun",
+          "meaning_vi": "giảm giá",
+          "example": "Can I get a student discount?",
+          "example_vi": "Sinh viên có được giảm giá không?"
+        },
+        {
+          "word": "catalog",
+          "ipa": "/ˈkætəlɒɡ/",
+          "pos": "noun",
+          "meaning_vi": "danh mục sản phẩm",
+          "example": "You can order from our catalog.",
+          "example_vi": "Bạn có thể đặt hàng từ danh mục của chúng tôi.",
+          "accept": [
+            "catalogue"
+          ]
+        },
+        {
+          "word": "quality",
+          "ipa": "/ˈkwɒləti/",
+          "pos": "noun",
+          "meaning_vi": "chất lượng",
+          "example": "The quality is good for the price.",
+          "example_vi": "Chất lượng như vậy là tốt so với giá tiền."
+        },
+        {
+          "word": "variety",
+          "ipa": "/vəˈraɪəti/",
+          "pos": "noun",
+          "meaning_vi": "sự đa dạng",
+          "example": "They have a wide variety of bags.",
+          "example_vi": "Họ có rất nhiều loại túi."
+        },
+        {
+          "word": "charge",
+          "ipa": "/tʃɑːdʒ/",
+          "pos": "verb",
+          "meaning_vi": "tính phí",
+          "example": "Do you charge for delivery?",
+          "example_vi": "Bên bạn có tính phí giao hàng không?"
+        },
+        {
+          "word": "trend",
+          "ipa": "/trend/",
+          "pos": "noun",
+          "meaning_vi": "xu hướng",
+          "example": "Online shopping is a growing trend.",
+          "example_vi": "Mua sắm trực tuyến là xu hướng đang tăng."
+        },
+        {
+          "word": "comfort",
+          "ipa": "/ˈkʌmfət/",
+          "pos": "noun",
+          "meaning_vi": "sự thoải mái",
+          "example": "I choose clothes for comfort, not style.",
+          "example_vi": "Tôi chọn quần áo vì thoải mái, không phải vì kiểu dáng."
+        },
+        {
+          "word": "behavior",
+          "ipa": "/bɪˈheɪvjə(r)/",
+          "pos": "noun",
+          "meaning_vi": "hành vi",
+          "example": "His behavior in the shop was rude.",
+          "example_vi": "Hành vi của anh ta trong cửa hàng thật bất lịch sự.",
+          "accept": [
+            "behaviour"
+          ]
+        },
+        {
+          "word": "attract",
+          "ipa": "/əˈtrækt/",
+          "pos": "verb",
+          "meaning_vi": "thu hút",
+          "example": "Low prices attract many shoppers.",
+          "example_vi": "Giá thấp thu hút nhiều người mua."
+        },
+        {
+          "word": "satisfaction",
+          "ipa": "/ˌsætɪsˈfækʃn/",
+          "pos": "noun",
+          "meaning_vi": "sự hài lòng",
+          "example": "Customer satisfaction is important to us.",
+          "example_vi": "Sự hài lòng của khách hàng rất quan trọng với chúng tôi."
+        },
+        {
+          "word": "explore",
+          "ipa": "/ɪkˈsplɔː(r)/",
+          "pos": "verb",
+          "meaning_vi": "khám phá",
+          "example": "We explored the night market.",
+          "example_vi": "Chúng tôi đã khám phá chợ đêm."
+        },
+        {
+          "word": "stock",
+          "ipa": "/stɒk/",
+          "pos": "noun",
+          "meaning_vi": "hàng có sẵn",
+          "example": "Do you have this size in stock?",
+          "example_vi": "Cỡ này cửa hàng còn không?"
+        },
+        {
+          "word": "everyday",
+          "ipa": "/ˈevrideɪ/",
+          "pos": "adjective",
+          "meaning_vi": "hằng ngày",
+          "example": "These are my everyday shoes.",
+          "example_vi": "Đây là đôi giày tôi đi hằng ngày."
+        },
+        {
+          "word": "value",
+          "ipa": "/ˈvæljuː/",
+          "pos": "verb",
+          "meaning_vi": "coi trọng",
+          "example": "We value your opinion.",
+          "example_vi": "Chúng tôi coi trọng ý kiến của bạn."
+        }
+      ]
+    },
+    {
+      "id": "v_b1_job",
+      "level": "B1",
+      "title_vi": "Tìm việc",
+      "icon": "person_search",
+      "words": [
+        {
+          "word": "apply",
+          "ipa": "/əˈplaɪ/",
+          "pos": "verb",
+          "meaning_vi": "ứng tuyển",
+          "example": "I'd like to apply for this job.",
+          "example_vi": "Tôi muốn ứng tuyển công việc này."
+        },
+        {
+          "word": "ability",
+          "ipa": "/əˈbɪləti/",
+          "pos": "noun",
+          "meaning_vi": "khả năng",
+          "example": "She has the ability to learn fast.",
+          "example_vi": "Cô ấy có khả năng học nhanh."
+        },
+        {
+          "word": "background",
+          "ipa": "/ˈbækɡraʊnd/",
+          "pos": "noun",
+          "meaning_vi": "nền tảng, lý lịch",
+          "example": "I have a background in design.",
+          "example_vi": "Tôi có nền tảng về thiết kế."
+        },
+        {
+          "word": "confidence",
+          "ipa": "/ˈkɒnfɪdəns/",
+          "pos": "noun",
+          "meaning_vi": "sự tự tin",
+          "example": "Speak with confidence in the interview.",
+          "example_vi": "Hãy nói tự tin khi phỏng vấn."
+        },
+        {
+          "word": "expert",
+          "ipa": "/ˈekspɜːt/",
+          "pos": "noun",
+          "meaning_vi": "chuyên gia",
+          "example": "He is an expert in computers.",
+          "example_vi": "Anh ấy là chuyên gia máy tính."
+        },
+        {
+          "word": "hire",
+          "ipa": "/ˈhaɪə(r)/",
+          "pos": "verb",
+          "meaning_vi": "thuê, tuyển",
+          "example": "They want to hire two drivers.",
+          "example_vi": "Họ muốn tuyển hai tài xế.",
+          "accept": [
+            "higher"
+          ]
+        },
+        {
+          "word": "match",
+          "ipa": "/mætʃ/",
+          "pos": "verb",
+          "meaning_vi": "phù hợp với",
+          "example": "This job matches my skills.",
+          "example_vi": "Công việc này phù hợp với kỹ năng của tôi."
+        },
+        {
+          "word": "present",
+          "ipa": "/prɪˈzent/",
+          "pos": "verb",
+          "meaning_vi": "trình bày",
+          "example": "I'll present my idea first.",
+          "example_vi": "Tôi sẽ trình bày ý tưởng của mình trước."
+        },
+        {
+          "word": "wage",
+          "ipa": "/weɪdʒ/",
+          "pos": "noun",
+          "meaning_vi": "tiền công",
+          "example": "The wage is 30,000 dong an hour.",
+          "example_vi": "Tiền công là 30.000 đồng một giờ."
+        },
+        {
+          "word": "raise",
+          "ipa": "/reɪz/",
+          "pos": "noun",
+          "meaning_vi": "sự tăng lương",
+          "example": "I asked my boss for a raise.",
+          "example_vi": "Tôi đã xin sếp tăng lương.",
+          "accept": [
+            "rays"
+          ]
+        },
+        {
+          "word": "benefit",
+          "ipa": "/ˈbenɪfɪt/",
+          "pos": "noun",
+          "meaning_vi": "phúc lợi",
+          "example": "Health insurance is a useful benefit.",
+          "example_vi": "Bảo hiểm y tế là một phúc lợi có ích."
+        },
+        {
+          "word": "retire",
+          "ipa": "/rɪˈtaɪə(r)/",
+          "pos": "verb",
+          "meaning_vi": "nghỉ hưu",
+          "example": "My father will retire next year.",
+          "example_vi": "Sang năm bố tôi nghỉ hưu."
+        },
+        {
+          "word": "achievement",
+          "ipa": "/əˈtʃiːvmənt/",
+          "pos": "noun",
+          "meaning_vi": "thành tích",
+          "example": "This award is my biggest achievement.",
+          "example_vi": "Giải thưởng này là thành tích lớn nhất của tôi."
+        },
+        {
+          "word": "look forward to",
+          "ipa": "/ˌlʊk ˈfɔːwəd tə/",
+          "pos": "phrase",
+          "meaning_vi": "mong chờ",
+          "example": "I look forward to meeting you.",
+          "example_vi": "Tôi mong được gặp bạn."
+        },
+        {
+          "word": "develop",
+          "ipa": "/dɪˈveləp/",
+          "pos": "verb",
+          "meaning_vi": "phát triển",
+          "example": "I want to develop my speaking skills.",
+          "example_vi": "Tôi muốn phát triển kỹ năng nói."
+        },
+        {
+          "word": "obviously",
+          "ipa": "/ˈɒbviəsli/",
+          "pos": "adverb",
+          "meaning_vi": "rõ ràng",
+          "example": "She is obviously the best choice.",
+          "example_vi": "Rõ ràng cô ấy là lựa chọn tốt nhất."
+        }
+      ]
+    },
+    {
+      "id": "v_b1_meeting",
+      "level": "B1",
+      "title_vi": "Họp và sắp xếp",
+      "icon": "groups",
+      "words": [
+        {
+          "word": "arrangement",
+          "ipa": "/əˈreɪndʒmənt/",
+          "pos": "noun",
+          "meaning_vi": "sự sắp xếp",
+          "example": "I'll make the travel arrangements.",
+          "example_vi": "Tôi sẽ lo việc sắp xếp chuyến đi."
+        },
+        {
+          "word": "attend",
+          "ipa": "/əˈtend/",
+          "pos": "verb",
+          "meaning_vi": "tham dự",
+          "example": "Can you attend the meeting on Friday?",
+          "example_vi": "Thứ sáu bạn tham dự cuộc họp được không?"
+        },
+        {
+          "word": "session",
+          "ipa": "/ˈseʃn/",
+          "pos": "noun",
+          "meaning_vi": "buổi, phiên",
+          "example": "The next session starts at two.",
+          "example_vi": "Buổi tiếp theo bắt đầu lúc hai giờ."
+        },
+        {
+          "word": "location",
+          "ipa": "/ləʊˈkeɪʃn/",
+          "pos": "noun",
+          "meaning_vi": "địa điểm",
+          "example": "Can you send me the location?",
+          "example_vi": "Bạn gửi địa điểm cho tôi được không?"
+        },
+        {
+          "word": "register",
+          "ipa": "/ˈredʒɪstə(r)/",
+          "pos": "verb",
+          "meaning_vi": "đăng ký",
+          "example": "You need to register online.",
+          "example_vi": "Bạn cần đăng ký trực tuyến."
+        },
+        {
+          "word": "select",
+          "ipa": "/sɪˈlekt/",
+          "pos": "verb",
+          "meaning_vi": "chọn",
+          "example": "Please select a date.",
+          "example_vi": "Vui lòng chọn một ngày."
+        },
+        {
+          "word": "get in touch",
+          "ipa": "/ˌɡet ɪn ˈtʌtʃ/",
+          "pos": "phrase",
+          "meaning_vi": "liên lạc",
+          "example": "I'll get in touch with you tomorrow.",
+          "example_vi": "Mai tôi sẽ liên lạc với bạn."
+        },
+        {
+          "word": "mention",
+          "ipa": "/ˈmenʃn/",
+          "pos": "verb",
+          "meaning_vi": "nhắc đến",
+          "example": "Did he mention the new plan?",
+          "example_vi": "Anh ấy có nhắc đến kế hoạch mới không?"
+        },
+        {
+          "word": "set up",
+          "ipa": "/ˌset ˈʌp/",
+          "pos": "verb",
+          "meaning_vi": "lên lịch, thiết lập",
+          "example": "Let's set up a video call.",
+          "example_vi": "Mình lên lịch một cuộc gọi video nhé."
+        },
+        {
+          "word": "in charge of",
+          "ipa": "/ɪn ˈtʃɑːdʒ əv/",
+          "pos": "phrase",
+          "meaning_vi": "phụ trách",
+          "example": "Who is in charge of this project?",
+          "example_vi": "Ai phụ trách dự án này?"
+        },
+        {
+          "word": "agreement",
+          "ipa": "/əˈɡriːmənt/",
+          "pos": "noun",
+          "meaning_vi": "sự thỏa thuận",
+          "example": "We finally reached an agreement.",
+          "example_vi": "Cuối cùng chúng tôi đã đạt được thỏa thuận."
+        },
+        {
+          "word": "specific",
+          "ipa": "/spəˈsɪfɪk/",
+          "pos": "adjective",
+          "meaning_vi": "cụ thể",
+          "example": "Could you be more specific?",
+          "example_vi": "Bạn nói cụ thể hơn được không?"
+        },
+        {
+          "word": "consider",
+          "ipa": "/kənˈsɪdə(r)/",
+          "pos": "verb",
+          "meaning_vi": "cân nhắc",
+          "example": "We will consider your idea.",
+          "example_vi": "Chúng tôi sẽ cân nhắc ý tưởng của bạn."
+        },
+        {
+          "word": "gather",
+          "ipa": "/ˈɡæðə(r)/",
+          "pos": "verb",
+          "meaning_vi": "thu thập",
+          "example": "I need time to gather information.",
+          "example_vi": "Tôi cần thời gian để thu thập thông tin."
+        },
+        {
+          "word": "practice",
+          "ipa": "/ˈpræktɪs/",
+          "pos": "noun",
+          "meaning_vi": "thông lệ, cách làm",
+          "example": "It's common practice to take notes.",
+          "example_vi": "Ghi chép lại là cách làm thông thường.",
+          "accept": [
+            "practise"
+          ]
+        },
+        {
+          "word": "currently",
+          "ipa": "/ˈkʌrəntli/",
+          "pos": "adverb",
+          "meaning_vi": "hiện tại",
+          "example": "I am currently working from home.",
+          "example_vi": "Hiện tại tôi đang làm việc ở nhà."
+        }
+      ]
+    },
+    {
+      "id": "v_b1_computer",
+      "level": "B1",
+      "title_vi": "Máy tính",
+      "icon": "computer",
+      "words": [
+        {
+          "word": "access",
+          "ipa": "/ˈækses/",
+          "pos": "verb",
+          "meaning_vi": "truy cập",
+          "example": "I can't access my email.",
+          "example_vi": "Tôi không truy cập được email."
+        },
+        {
+          "word": "delete",
+          "ipa": "/dɪˈliːt/",
+          "pos": "verb",
+          "meaning_vi": "xóa",
+          "example": "Don't delete that file, please.",
+          "example_vi": "Xin đừng xóa tệp đó."
+        },
+        {
+          "word": "display",
+          "ipa": "/dɪˈspleɪ/",
+          "pos": "verb",
+          "meaning_vi": "hiển thị",
+          "example": "The screen displays the time.",
+          "example_vi": "Màn hình hiển thị giờ."
+        },
+        {
+          "word": "failure",
+          "ipa": "/ˈfeɪljə(r)/",
+          "pos": "noun",
+          "meaning_vi": "sự cố",
+          "example": "There was a power failure last night.",
+          "example_vi": "Tối qua có sự cố mất điện."
+        },
+        {
+          "word": "figure out",
+          "ipa": "/ˌfɪɡər ˈaʊt/",
+          "pos": "verb",
+          "meaning_vi": "tìm ra",
+          "example": "I can't figure out the problem.",
+          "example_vi": "Tôi không tìm ra được vấn đề."
+        },
+        {
+          "word": "ignore",
+          "ipa": "/ɪɡˈnɔː(r)/",
+          "pos": "verb",
+          "meaning_vi": "phớt lờ",
+          "example": "Don't ignore this message.",
+          "example_vi": "Đừng phớt lờ tin nhắn này."
+        },
+        {
+          "word": "warning",
+          "ipa": "/ˈwɔːnɪŋ/",
+          "pos": "noun",
+          "meaning_vi": "lời cảnh báo",
+          "example": "I got a low battery warning.",
+          "example_vi": "Tôi nhận được cảnh báo sắp hết pin."
+        },
+        {
+          "word": "network",
+          "ipa": "/ˈnetwɜːk/",
+          "pos": "noun",
+          "meaning_vi": "mạng",
+          "example": "The network is slow today.",
+          "example_vi": "Hôm nay mạng chậm."
+        },
+        {
+          "word": "process",
+          "ipa": "/ˈprəʊses/",
+          "pos": "noun",
+          "meaning_vi": "quy trình",
+          "example": "The process takes about five minutes.",
+          "example_vi": "Quy trình này mất khoảng năm phút."
+        },
+        {
+          "word": "replace",
+          "ipa": "/rɪˈpleɪs/",
+          "pos": "verb",
+          "meaning_vi": "thay thế",
+          "example": "I need to replace the battery.",
+          "example_vi": "Tôi cần thay pin."
+        },
+        {
+          "word": "store",
+          "ipa": "/stɔː(r)/",
+          "pos": "verb",
+          "meaning_vi": "lưu trữ",
+          "example": "I store my photos online.",
+          "example_vi": "Tôi lưu trữ ảnh trên mạng."
+        },
+        {
+          "word": "update",
+          "ipa": "/ʌpˈdeɪt/",
+          "pos": "verb",
+          "meaning_vi": "cập nhật",
+          "example": "Please update the app first.",
+          "example_vi": "Vui lòng cập nhật ứng dụng trước."
+        },
+        {
+          "word": "disk",
+          "ipa": "/dɪsk/",
+          "pos": "noun",
+          "meaning_vi": "ổ đĩa",
+          "example": "The disk is almost full.",
+          "example_vi": "Ổ đĩa gần đầy rồi.",
+          "accept": [
+            "disc"
+          ]
+        },
+        {
+          "word": "code",
+          "ipa": "/kəʊd/",
+          "pos": "noun",
+          "meaning_vi": "mã",
+          "example": "Enter the code we sent you.",
+          "example_vi": "Hãy nhập mã chúng tôi đã gửi cho bạn."
+        },
+        {
+          "word": "require",
+          "ipa": "/rɪˈkwaɪə(r)/",
+          "pos": "verb",
+          "meaning_vi": "yêu cầu",
+          "example": "This website requires a password.",
+          "example_vi": "Trang web này yêu cầu mật khẩu."
+        },
+        {
+          "word": "aware of",
+          "ipa": "/əˈweər əv/",
+          "pos": "phrase",
+          "meaning_vi": "biết về, nhận thức được",
+          "example": "Are you aware of the new rules?",
+          "example_vi": "Bạn có biết về quy định mới không?"
+        }
+      ]
+    },
+    {
+      "id": "v_b1_trade",
+      "level": "B1",
+      "title_vi": "Buôn bán và giao hàng",
+      "icon": "local_shipping",
+      "words": [
+        {
+          "word": "competition",
+          "ipa": "/ˌkɒmpəˈtɪʃn/",
+          "pos": "noun",
+          "meaning_vi": "sự cạnh tranh",
+          "example": "There is strong competition between the two shops.",
+          "example_vi": "Hai cửa hàng cạnh tranh với nhau rất mạnh."
+        },
+        {
+          "word": "market",
+          "ipa": "/ˈmɑːkɪt/",
+          "pos": "noun",
+          "meaning_vi": "thị trường",
+          "example": "The phone market changes quickly.",
+          "example_vi": "Thị trường điện thoại thay đổi nhanh."
+        },
+        {
+          "word": "convince",
+          "ipa": "/kənˈvɪns/",
+          "pos": "verb",
+          "meaning_vi": "thuyết phục",
+          "example": "She convinced me to buy it.",
+          "example_vi": "Cô ấy đã thuyết phục tôi mua nó."
+        },
+        {
+          "word": "risk",
+          "ipa": "/rɪsk/",
+          "pos": "noun",
+          "meaning_vi": "rủi ro",
+          "example": "Starting a business is a risk.",
+          "example_vi": "Khởi nghiệp là một việc có rủi ro."
+        },
+        {
+          "word": "avoid",
+          "ipa": "/əˈvɔɪd/",
+          "pos": "verb",
+          "meaning_vi": "tránh",
+          "example": "Order early to avoid delays.",
+          "example_vi": "Hãy đặt sớm để tránh bị chậm."
+        },
+        {
+          "word": "ship",
+          "ipa": "/ʃɪp/",
+          "pos": "verb",
+          "meaning_vi": "gửi hàng",
+          "example": "Can you ship it to Hanoi?",
+          "example_vi": "Bạn gửi hàng ra Hà Nội được không?"
+        },
+        {
+          "word": "supply",
+          "ipa": "/səˈplaɪ/",
+          "pos": "verb",
+          "meaning_vi": "cung cấp",
+          "example": "They supply fresh fruit to hotels.",
+          "example_vi": "Họ cung cấp trái cây tươi cho khách sạn."
+        },
+        {
+          "word": "source",
+          "ipa": "/sɔːs/",
+          "pos": "noun",
+          "meaning_vi": "nguồn",
+          "example": "Tourism is their main source of income.",
+          "example_vi": "Du lịch là nguồn thu nhập chính của họ.",
+          "accept": [
+            "sauce"
+          ]
+        },
+        {
+          "word": "cover",
+          "ipa": "/ˈkʌvə(r)/",
+          "pos": "verb",
+          "meaning_vi": "bao gồm",
+          "example": "Does the price cover delivery?",
+          "example_vi": "Giá này đã bao gồm phí giao hàng chưa?"
+        },
+        {
+          "word": "frequently",
+          "ipa": "/ˈfriːkwəntli/",
+          "pos": "adverb",
+          "meaning_vi": "thường xuyên",
+          "example": "Prices change frequently.",
+          "example_vi": "Giá cả thay đổi thường xuyên."
+        },
+        {
+          "word": "smooth",
+          "ipa": "/smuːð/",
+          "pos": "adjective",
+          "meaning_vi": "suôn sẻ",
+          "example": "The delivery was quick and smooth.",
+          "example_vi": "Việc giao hàng nhanh và suôn sẻ."
+        },
+        {
+          "word": "sharp",
+          "ipa": "/ʃɑːp/",
+          "pos": "adjective",
+          "meaning_vi": "đột ngột, mạnh",
+          "example": "There was a sharp rise in prices.",
+          "example_vi": "Giá đã tăng đột ngột."
+        },
+        {
+          "word": "fold",
+          "ipa": "/fəʊld/",
+          "pos": "verb",
+          "meaning_vi": "gấp",
+          "example": "Fold the shirt and put it in the box.",
+          "example_vi": "Gấp áo lại rồi cho vào hộp."
+        },
+        {
+          "word": "disturb",
+          "ipa": "/dɪˈstɜːb/",
+          "pos": "verb",
+          "meaning_vi": "làm phiền",
+          "example": "Sorry to disturb you, your order is here.",
+          "example_vi": "Xin lỗi đã làm phiền, đơn hàng của bạn đến rồi."
+        },
+        {
+          "word": "subtract",
+          "ipa": "/səbˈtrækt/",
+          "pos": "verb",
+          "meaning_vi": "trừ đi",
+          "example": "Subtract the discount from the total.",
+          "example_vi": "Lấy tổng tiền trừ đi phần giảm giá."
         }
       ]
     },
@@ -1261,6 +2305,62 @@
           "meaning_vi": "sự chủ động",
           "example": "She often takes the initiative.",
           "example_vi": "Cô ấy thường chủ động."
+        },
+        {
+          "word": "candidate",
+          "ipa": "/ˈkændɪdət/",
+          "pos": "noun",
+          "meaning_vi": "ứng viên",
+          "example": "The company interviewed five candidates.",
+          "example_vi": "Công ty đã phỏng vấn năm ứng viên."
+        },
+        {
+          "word": "qualification",
+          "ipa": "/ˌkwɒlɪfɪˈkeɪʃn/",
+          "pos": "noun",
+          "meaning_vi": "bằng cấp",
+          "example": "What qualifications do you have?",
+          "example_vi": "Bạn có những bằng cấp gì?"
+        },
+        {
+          "word": "weakness",
+          "ipa": "/ˈwiːknəs/",
+          "pos": "noun",
+          "meaning_vi": "điểm yếu",
+          "example": "My weakness is public speaking.",
+          "example_vi": "Điểm yếu của tôi là nói trước đám đông."
+        },
+        {
+          "word": "teamwork",
+          "ipa": "/ˈtiːmwɜːk/",
+          "pos": "noun",
+          "meaning_vi": "làm việc nhóm",
+          "example": "Good teamwork helped us finish early.",
+          "example_vi": "Làm việc nhóm tốt giúp chúng tôi xong sớm."
+        },
+        {
+          "word": "challenge",
+          "ipa": "/ˈtʃælɪndʒ/",
+          "pos": "noun",
+          "meaning_vi": "thử thách",
+          "example": "Tell me about a challenge you faced.",
+          "example_vi": "Hãy kể về một thử thách bạn từng gặp."
+        },
+        {
+          "word": "negotiate",
+          "ipa": "/nɪˈɡəʊʃieɪt/",
+          "pos": "verb",
+          "meaning_vi": "thương lượng",
+          "example": "I'd like to negotiate my salary.",
+          "example_vi": "Tôi muốn thương lượng mức lương."
+        },
+        {
+          "word": "motivated",
+          "ipa": "/ˈməʊtɪveɪtɪd/",
+          "pos": "adjective",
+          "meaning_vi": "có động lực",
+          "example": "I'm highly motivated to learn new skills.",
+          "example_vi": "Tôi rất có động lực học kỹ năng mới."
         }
       ]
     },
@@ -1333,6 +2433,1417 @@
           "meaning_vi": "nhận thức",
           "example": "We must raise public awareness.",
           "example_vi": "Chúng ta phải nâng cao nhận thức của cộng đồng."
+        },
+        {
+          "word": "pollution",
+          "ipa": "/pəˈluːʃn/",
+          "pos": "noun",
+          "meaning_vi": "ô nhiễm",
+          "example": "Air pollution is a big problem in Hanoi.",
+          "example_vi": "Ô nhiễm không khí là vấn đề lớn ở Hà Nội."
+        },
+        {
+          "word": "deforestation",
+          "ipa": "/diːˌfɒrɪˈsteɪʃn/",
+          "pos": "noun",
+          "meaning_vi": "nạn phá rừng",
+          "example": "Deforestation destroys animal habitats.",
+          "example_vi": "Phá rừng phá hủy môi trường sống của động vật."
+        },
+        {
+          "word": "endangered",
+          "ipa": "/ɪnˈdeɪndʒəd/",
+          "pos": "adjective",
+          "meaning_vi": "có nguy cơ tuyệt chủng",
+          "example": "Tigers are an endangered species.",
+          "example_vi": "Hổ là loài có nguy cơ tuyệt chủng."
+        },
+        {
+          "word": "conserve",
+          "ipa": "/kənˈsɜːv/",
+          "pos": "verb",
+          "meaning_vi": "tiết kiệm, bảo tồn",
+          "example": "We should conserve water and energy.",
+          "example_vi": "Chúng ta nên tiết kiệm nước và năng lượng."
+        },
+        {
+          "word": "waste",
+          "ipa": "/weɪst/",
+          "pos": "noun",
+          "meaning_vi": "rác thải",
+          "example": "Plastic waste ends up in the ocean.",
+          "example_vi": "Rác thải nhựa trôi ra đại dương."
+        },
+        {
+          "word": "climate change",
+          "ipa": "/ˈklaɪmət tʃeɪndʒ/",
+          "pos": "phrase",
+          "meaning_vi": "biến đổi khí hậu",
+          "example": "Climate change affects farmers in the Mekong Delta.",
+          "example_vi": "Biến đổi khí hậu ảnh hưởng tới nông dân ở đồng bằng sông Cửu Long."
+        },
+        {
+          "word": "flood",
+          "ipa": "/flʌd/",
+          "pos": "noun",
+          "meaning_vi": "lũ lụt",
+          "example": "The flood damaged many houses.",
+          "example_vi": "Trận lũ làm hư hại nhiều ngôi nhà."
+        }
+      ]
+    },
+    {
+      "id": "v_b2_contract",
+      "level": "B2",
+      "title_vi": "Hợp đồng",
+      "icon": "handshake",
+      "words": [
+        {
+          "word": "party",
+          "ipa": "/ˈpɑːti/",
+          "pos": "noun",
+          "meaning_vi": "bên (trong hợp đồng)",
+          "example": "Each party keeps one copy.",
+          "example_vi": "Mỗi bên giữ một bản."
+        },
+        {
+          "word": "terms",
+          "ipa": "/tɜːmz/",
+          "pos": "noun",
+          "meaning_vi": "điều khoản",
+          "example": "Please read the terms carefully.",
+          "example_vi": "Vui lòng đọc kỹ các điều khoản."
+        },
+        {
+          "word": "cancellation",
+          "ipa": "/ˌkænsəˈleɪʃn/",
+          "pos": "noun",
+          "meaning_vi": "sự hủy bỏ",
+          "example": "Is there a fee for cancellation?",
+          "example_vi": "Hủy thì có mất phí không?"
+        },
+        {
+          "word": "resolve",
+          "ipa": "/rɪˈzɒlv/",
+          "pos": "verb",
+          "meaning_vi": "giải quyết",
+          "example": "We resolved the problem in one day.",
+          "example_vi": "Chúng tôi giải quyết vấn đề trong một ngày."
+        },
+        {
+          "word": "address",
+          "ipa": "/əˈdres/",
+          "pos": "verb",
+          "meaning_vi": "đề cập đến",
+          "example": "The contract doesn't address late payment.",
+          "example_vi": "Hợp đồng không đề cập đến việc trả tiền chậm."
+        },
+        {
+          "word": "establish",
+          "ipa": "/ɪˈstæblɪʃ/",
+          "pos": "verb",
+          "meaning_vi": "thành lập",
+          "example": "They established the company in 2015.",
+          "example_vi": "Họ thành lập công ty năm 2015."
+        },
+        {
+          "word": "determine",
+          "ipa": "/dɪˈtɜːmɪn/",
+          "pos": "verb",
+          "meaning_vi": "xác định",
+          "example": "We need to determine the final price.",
+          "example_vi": "Chúng ta cần xác định giá cuối cùng."
+        },
+        {
+          "word": "fulfill",
+          "ipa": "/fʊlˈfɪl/",
+          "pos": "verb",
+          "meaning_vi": "thực hiện đúng",
+          "example": "They didn't fulfill their promise.",
+          "example_vi": "Họ đã không thực hiện đúng lời hứa.",
+          "accept": [
+            "fulfil"
+          ]
+        },
+        {
+          "word": "obtain",
+          "ipa": "/əbˈteɪn/",
+          "pos": "verb",
+          "meaning_vi": "có được",
+          "example": "You must obtain a permit first.",
+          "example_vi": "Bạn phải có được giấy phép trước."
+        },
+        {
+          "word": "strictly",
+          "ipa": "/ˈstrɪktli/",
+          "pos": "adverb",
+          "meaning_vi": "một cách nghiêm ngặt",
+          "example": "Smoking is strictly forbidden here.",
+          "example_vi": "Ở đây nghiêm cấm hút thuốc."
+        },
+        {
+          "word": "proof",
+          "ipa": "/pruːf/",
+          "pos": "noun",
+          "meaning_vi": "bằng chứng",
+          "example": "Do you have proof of payment?",
+          "example_vi": "Bạn có bằng chứng đã thanh toán không?"
+        },
+        {
+          "word": "revise",
+          "ipa": "/rɪˈvaɪz/",
+          "pos": "verb",
+          "meaning_vi": "chỉnh sửa",
+          "example": "Could you revise the second page?",
+          "example_vi": "Bạn chỉnh sửa trang hai được không?"
+        },
+        {
+          "word": "submit",
+          "ipa": "/səbˈmɪt/",
+          "pos": "verb",
+          "meaning_vi": "nộp",
+          "example": "Submit the form before Friday.",
+          "example_vi": "Hãy nộp đơn trước thứ sáu."
+        },
+        {
+          "word": "imply",
+          "ipa": "/ɪmˈplaɪ/",
+          "pos": "verb",
+          "meaning_vi": "ngụ ý",
+          "example": "Are you implying that I'm wrong?",
+          "example_vi": "Ý bạn là tôi sai à?"
+        },
+        {
+          "word": "basis",
+          "ipa": "/ˈbeɪsɪs/",
+          "pos": "noun",
+          "meaning_vi": "cơ sở",
+          "example": "What is the basis for this price?",
+          "example_vi": "Mức giá này dựa trên cơ sở nào?",
+          "accept": [
+            "bases"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v_b2_recruit",
+      "level": "B2",
+      "title_vi": "Tuyển dụng",
+      "icon": "person_add",
+      "words": [
+        {
+          "word": "recruit",
+          "ipa": "/rɪˈkruːt/",
+          "pos": "verb",
+          "meaning_vi": "tuyển dụng",
+          "example": "We plan to recruit ten people.",
+          "example_vi": "Chúng tôi dự định tuyển mười người."
+        },
+        {
+          "word": "profile",
+          "ipa": "/ˈprəʊfaɪl/",
+          "pos": "noun",
+          "meaning_vi": "hồ sơ",
+          "example": "I saw your profile online.",
+          "example_vi": "Tôi đã xem hồ sơ của bạn trên mạng."
+        },
+        {
+          "word": "reject",
+          "ipa": "/rɪˈdʒekt/",
+          "pos": "verb",
+          "meaning_vi": "từ chối",
+          "example": "They rejected my application.",
+          "example_vi": "Họ đã từ chối đơn của tôi."
+        },
+        {
+          "word": "call in",
+          "ipa": "/ˌkɔːl ˈɪn/",
+          "pos": "verb",
+          "meaning_vi": "mời đến",
+          "example": "They'll call in three people for interviews.",
+          "example_vi": "Họ sẽ mời ba người đến phỏng vấn."
+        },
+        {
+          "word": "follow up",
+          "ipa": "/ˌfɒləʊ ˈʌp/",
+          "pos": "verb",
+          "meaning_vi": "liên hệ lại",
+          "example": "I'll follow up with an email.",
+          "example_vi": "Tôi sẽ liên hệ lại qua email."
+        },
+        {
+          "word": "hesitant",
+          "ipa": "/ˈhezɪtənt/",
+          "pos": "adjective",
+          "meaning_vi": "do dự",
+          "example": "He sounded hesitant on the phone.",
+          "example_vi": "Qua điện thoại nghe anh ấy có vẻ do dự."
+        },
+        {
+          "word": "conduct",
+          "ipa": "/kənˈdʌkt/",
+          "pos": "verb",
+          "meaning_vi": "tiến hành",
+          "example": "Two managers conducted the interview.",
+          "example_vi": "Hai quản lý đã tiến hành buổi phỏng vấn."
+        },
+        {
+          "word": "promote",
+          "ipa": "/prəˈməʊt/",
+          "pos": "verb",
+          "meaning_vi": "thăng chức",
+          "example": "She was promoted after one year.",
+          "example_vi": "Cô ấy được thăng chức sau một năm."
+        },
+        {
+          "word": "recognition",
+          "ipa": "/ˌrekəɡˈnɪʃn/",
+          "pos": "noun",
+          "meaning_vi": "sự công nhận",
+          "example": "Good work deserves recognition.",
+          "example_vi": "Làm tốt thì xứng đáng được công nhận."
+        },
+        {
+          "word": "contribute",
+          "ipa": "/kənˈtrɪbjuːt/",
+          "pos": "verb",
+          "meaning_vi": "đóng góp",
+          "example": "I want to contribute to the team.",
+          "example_vi": "Tôi muốn đóng góp cho nhóm."
+        },
+        {
+          "word": "loyal",
+          "ipa": "/ˈlɔɪəl/",
+          "pos": "adjective",
+          "meaning_vi": "trung thành",
+          "example": "He has been loyal to the company for years.",
+          "example_vi": "Anh ấy trung thành với công ty nhiều năm nay."
+        },
+        {
+          "word": "look up to",
+          "ipa": "/ˌlʊk ˈʌp tə/",
+          "pos": "phrase",
+          "meaning_vi": "ngưỡng mộ",
+          "example": "I really look up to my manager.",
+          "example_vi": "Tôi rất ngưỡng mộ quản lý của mình.",
+          "accept": [
+            "look up two"
+          ]
+        },
+        {
+          "word": "appreciation",
+          "ipa": "/əˌpriːʃiˈeɪʃn/",
+          "pos": "noun",
+          "meaning_vi": "sự cảm kích",
+          "example": "We gave her a gift in appreciation.",
+          "example_vi": "Chúng tôi tặng cô ấy món quà để tỏ lòng cảm kích."
+        },
+        {
+          "word": "inspiration",
+          "ipa": "/ˌɪnspəˈreɪʃn/",
+          "pos": "noun",
+          "meaning_vi": "nguồn cảm hứng",
+          "example": "My first boss was an inspiration to me.",
+          "example_vi": "Người sếp đầu tiên là nguồn cảm hứng của tôi."
+        },
+        {
+          "word": "weakly",
+          "ipa": "/ˈwiːkli/",
+          "pos": "adverb",
+          "meaning_vi": "yếu ớt",
+          "example": "He smiled weakly and left.",
+          "example_vi": "Anh ấy cười yếu ớt rồi đi.",
+          "accept": [
+            "weekly"
+          ]
+        },
+        {
+          "word": "flexibly",
+          "ipa": "/ˈfleksəbli/",
+          "pos": "adverb",
+          "meaning_vi": "một cách linh hoạt",
+          "example": "We can work flexibly from home.",
+          "example_vi": "Chúng tôi có thể làm việc linh hoạt tại nhà."
+        }
+      ]
+    },
+    {
+      "id": "v_b2_productive",
+      "level": "B2",
+      "title_vi": "Làm việc hiệu quả",
+      "icon": "task_alt",
+      "words": [
+        {
+          "word": "productive",
+          "ipa": "/prəˈdʌktɪv/",
+          "pos": "adjective",
+          "meaning_vi": "năng suất",
+          "example": "I'm more productive in the morning.",
+          "example_vi": "Buổi sáng tôi làm việc năng suất hơn."
+        },
+        {
+          "word": "efficient",
+          "ipa": "/ɪˈfɪʃnt/",
+          "pos": "adjective",
+          "meaning_vi": "hiệu quả",
+          "example": "This is a more efficient way to work.",
+          "example_vi": "Đây là cách làm việc hiệu quả hơn."
+        },
+        {
+          "word": "time-consuming",
+          "ipa": "/ˈtaɪm kənsjuːmɪŋ/",
+          "pos": "adjective",
+          "meaning_vi": "tốn thời gian",
+          "example": "Writing reports is time-consuming.",
+          "example_vi": "Viết báo cáo rất tốn thời gian."
+        },
+        {
+          "word": "on track",
+          "ipa": "/ˌɒn ˈtræk/",
+          "pos": "phrase",
+          "meaning_vi": "đúng tiến độ",
+          "example": "Is the project still on track?",
+          "example_vi": "Dự án vẫn đúng tiến độ chứ?"
+        },
+        {
+          "word": "keep up with",
+          "ipa": "/ˌkiːp ˈʌp wɪð/",
+          "pos": "phrase",
+          "meaning_vi": "theo kịp",
+          "example": "I can't keep up with all these emails.",
+          "example_vi": "Tôi không theo kịp đống email này."
+        },
+        {
+          "word": "stay on top of",
+          "ipa": "/ˌsteɪ ɒn ˈtɒp əv/",
+          "pos": "phrase",
+          "meaning_vi": "kiểm soát tốt",
+          "example": "Lists help me stay on top of my work.",
+          "example_vi": "Danh sách giúp tôi kiểm soát tốt công việc."
+        },
+        {
+          "word": "come up with",
+          "ipa": "/ˌkʌm ˈʌp wɪð/",
+          "pos": "phrase",
+          "meaning_vi": "nghĩ ra",
+          "example": "We need to come up with a new plan.",
+          "example_vi": "Chúng ta cần nghĩ ra kế hoạch mới."
+        },
+        {
+          "word": "bring together",
+          "ipa": "/ˌbrɪŋ təˈɡeðə(r)/",
+          "pos": "verb",
+          "meaning_vi": "tập hợp, gắn kết",
+          "example": "The event will bring together people from five teams.",
+          "example_vi": "Sự kiện sẽ tập hợp mọi người từ năm nhóm."
+        },
+        {
+          "word": "beforehand",
+          "ipa": "/bɪˈfɔːhænd/",
+          "pos": "adverb",
+          "meaning_vi": "từ trước",
+          "example": "Please read the report beforehand.",
+          "example_vi": "Vui lòng đọc báo cáo từ trước."
+        },
+        {
+          "word": "promptly",
+          "ipa": "/ˈprɒmptli/",
+          "pos": "adverb",
+          "meaning_vi": "nhanh chóng, đúng hẹn",
+          "example": "She always replies promptly.",
+          "example_vi": "Cô ấy luôn trả lời nhanh chóng."
+        },
+        {
+          "word": "constantly",
+          "ipa": "/ˈkɒnstəntli/",
+          "pos": "adverb",
+          "meaning_vi": "liên tục",
+          "example": "My phone is constantly ringing.",
+          "example_vi": "Điện thoại tôi đổ chuông liên tục."
+        },
+        {
+          "word": "strategy",
+          "ipa": "/ˈstrætədʒi/",
+          "pos": "noun",
+          "meaning_vi": "chiến lược",
+          "example": "We need a better strategy.",
+          "example_vi": "Chúng ta cần chiến lược tốt hơn."
+        },
+        {
+          "word": "evaluate",
+          "ipa": "/ɪˈvæljueɪt/",
+          "pos": "verb",
+          "meaning_vi": "đánh giá",
+          "example": "Let's evaluate the results first.",
+          "example_vi": "Mình đánh giá kết quả trước đã."
+        },
+        {
+          "word": "crucial",
+          "ipa": "/ˈkruːʃl/",
+          "pos": "adjective",
+          "meaning_vi": "rất quan trọng",
+          "example": "Good planning is crucial.",
+          "example_vi": "Lên kế hoạch tốt là điều rất quan trọng."
+        },
+        {
+          "word": "generate",
+          "ipa": "/ˈdʒenəreɪt/",
+          "pos": "verb",
+          "meaning_vi": "tạo ra",
+          "example": "This meeting generated many good ideas.",
+          "example_vi": "Cuộc họp này đã tạo ra nhiều ý tưởng hay."
+        }
+      ]
+    },
+    {
+      "id": "v_b2_office",
+      "level": "B2",
+      "title_vi": "Thiết bị văn phòng",
+      "icon": "print",
+      "words": [
+        {
+          "word": "outdated",
+          "ipa": "/ˌaʊtˈdeɪtɪd/",
+          "pos": "adjective",
+          "meaning_vi": "lỗi thời",
+          "example": "Our printer is old and outdated.",
+          "example_vi": "Máy in của chúng tôi cũ và lỗi thời."
+        },
+        {
+          "word": "durable",
+          "ipa": "/ˈdjʊərəbl/",
+          "pos": "adjective",
+          "meaning_vi": "bền",
+          "example": "This desk is cheap but durable.",
+          "example_vi": "Cái bàn này rẻ mà bền."
+        },
+        {
+          "word": "affordable",
+          "ipa": "/əˈfɔːdəbl/",
+          "pos": "adjective",
+          "meaning_vi": "giá phải chăng",
+          "example": "Is there a more affordable option?",
+          "example_vi": "Có lựa chọn nào giá phải chăng hơn không?"
+        },
+        {
+          "word": "function",
+          "ipa": "/ˈfʌŋkʃn/",
+          "pos": "noun",
+          "meaning_vi": "chức năng",
+          "example": "This button has two functions.",
+          "example_vi": "Nút này có hai chức năng."
+        },
+        {
+          "word": "maintain",
+          "ipa": "/meɪnˈteɪn/",
+          "pos": "verb",
+          "meaning_vi": "bảo trì",
+          "example": "Who maintains the computers here?",
+          "example_vi": "Ở đây ai bảo trì máy tính?"
+        },
+        {
+          "word": "shut down",
+          "ipa": "/ˌʃʌt ˈdaʊn/",
+          "pos": "verb",
+          "meaning_vi": "tắt máy",
+          "example": "My laptop shut down suddenly.",
+          "example_vi": "Máy tính xách tay của tôi tự nhiên tắt."
+        },
+        {
+          "word": "automatically",
+          "ipa": "/ˌɔːtəˈmætɪkli/",
+          "pos": "adverb",
+          "meaning_vi": "tự động",
+          "example": "The lights turn off automatically.",
+          "example_vi": "Đèn tự động tắt."
+        },
+        {
+          "word": "technically",
+          "ipa": "/ˈteknɪkli/",
+          "pos": "adverb",
+          "meaning_vi": "về mặt kỹ thuật",
+          "example": "It's technically possible, but expensive.",
+          "example_vi": "Về mặt kỹ thuật thì làm được, nhưng tốn kém."
+        },
+        {
+          "word": "scan",
+          "ipa": "/skæn/",
+          "pos": "verb",
+          "meaning_vi": "quét",
+          "example": "Can you scan this page for me?",
+          "example_vi": "Bạn quét trang này giúp tôi được không?"
+        },
+        {
+          "word": "layout",
+          "ipa": "/ˈleɪaʊt/",
+          "pos": "noun",
+          "meaning_vi": "cách bố trí",
+          "example": "I like the layout of the new office.",
+          "example_vi": "Tôi thích cách bố trí của văn phòng mới."
+        },
+        {
+          "word": "stationery",
+          "ipa": "/ˈsteɪʃənri/",
+          "pos": "noun",
+          "meaning_vi": "văn phòng phẩm",
+          "example": "The stationery is in the top drawer.",
+          "example_vi": "Văn phòng phẩm ở ngăn kéo trên cùng.",
+          "accept": [
+            "stationary"
+          ]
+        },
+        {
+          "word": "as needed",
+          "ipa": "/əz ˈniːdɪd/",
+          "pos": "phrase",
+          "meaning_vi": "khi cần",
+          "example": "Add more paper as needed.",
+          "example_vi": "Thêm giấy khi cần."
+        },
+        {
+          "word": "assemble",
+          "ipa": "/əˈsembl/",
+          "pos": "verb",
+          "meaning_vi": "lắp ráp",
+          "example": "It took an hour to assemble the chair.",
+          "example_vi": "Lắp cái ghế mất một tiếng."
+        },
+        {
+          "word": "capacity",
+          "ipa": "/kəˈpæsəti/",
+          "pos": "noun",
+          "meaning_vi": "sức chứa",
+          "example": "This room has a capacity of fifty.",
+          "example_vi": "Phòng này có sức chứa năm mươi người."
+        },
+        {
+          "word": "casually",
+          "ipa": "/ˈkæʒuəli/",
+          "pos": "adverb",
+          "meaning_vi": "một cách thoải mái",
+          "example": "Everyone was casually dressed.",
+          "example_vi": "Mọi người đều ăn mặc thoải mái."
+        },
+        {
+          "word": "verbally",
+          "ipa": "/ˈvɜːbəli/",
+          "pos": "adverb",
+          "meaning_vi": "bằng lời nói",
+          "example": "They agreed verbally, not in writing.",
+          "example_vi": "Họ đồng ý bằng lời nói, không có văn bản."
+        }
+      ]
+    },
+    {
+      "id": "v_b2_shipping",
+      "level": "B2",
+      "title_vi": "Kho và vận chuyển",
+      "icon": "inventory",
+      "words": [
+        {
+          "word": "courier",
+          "ipa": "/ˈkʊriə(r)/",
+          "pos": "noun",
+          "meaning_vi": "người giao hàng",
+          "example": "The courier will be here at three.",
+          "example_vi": "Ba giờ người giao hàng sẽ đến."
+        },
+        {
+          "word": "express",
+          "ipa": "/ɪkˈspres/",
+          "pos": "adjective",
+          "meaning_vi": "hỏa tốc",
+          "example": "How much is express delivery?",
+          "example_vi": "Giao hỏa tốc giá bao nhiêu?"
+        },
+        {
+          "word": "carrier",
+          "ipa": "/ˈkæriə(r)/",
+          "pos": "noun",
+          "meaning_vi": "hãng vận chuyển",
+          "example": "Which carrier do you use?",
+          "example_vi": "Bên bạn dùng hãng vận chuyển nào?"
+        },
+        {
+          "word": "inventory",
+          "ipa": "/ˈɪnvəntri/",
+          "pos": "noun",
+          "meaning_vi": "hàng tồn kho",
+          "example": "We check the inventory every month.",
+          "example_vi": "Tháng nào chúng tôi cũng kiểm tra hàng tồn kho."
+        },
+        {
+          "word": "on hand",
+          "ipa": "/ˌɒn ˈhænd/",
+          "pos": "phrase",
+          "meaning_vi": "có sẵn",
+          "example": "Do we have enough boxes on hand?",
+          "example_vi": "Mình có sẵn đủ hộp không?"
+        },
+        {
+          "word": "accurately",
+          "ipa": "/ˈækjərətli/",
+          "pos": "adverb",
+          "meaning_vi": "một cách chính xác",
+          "example": "Please write the address accurately.",
+          "example_vi": "Vui lòng ghi địa chỉ chính xác."
+        },
+        {
+          "word": "estimate",
+          "ipa": "/ˈestɪmeɪt/",
+          "pos": "verb",
+          "meaning_vi": "ước tính",
+          "example": "I estimate it will take two days.",
+          "example_vi": "Tôi ước tính sẽ mất hai ngày."
+        },
+        {
+          "word": "adjustment",
+          "ipa": "/əˈdʒʌstmənt/",
+          "pos": "noun",
+          "meaning_vi": "sự điều chỉnh",
+          "example": "We made a small adjustment to the order.",
+          "example_vi": "Chúng tôi đã điều chỉnh nhỏ đơn hàng."
+        },
+        {
+          "word": "minimize",
+          "ipa": "/ˈmɪnɪmaɪz/",
+          "pos": "verb",
+          "meaning_vi": "giảm thiểu",
+          "example": "We try to minimize mistakes.",
+          "example_vi": "Chúng tôi cố gắng giảm thiểu sai sót.",
+          "accept": [
+            "minimise"
+          ]
+        },
+        {
+          "word": "sufficiently",
+          "ipa": "/səˈfɪʃntli/",
+          "pos": "adverb",
+          "meaning_vi": "đủ mức",
+          "example": "The box isn't sufficiently strong.",
+          "example_vi": "Cái hộp không đủ chắc."
+        },
+        {
+          "word": "reduction",
+          "ipa": "/rɪˈdʌkʃn/",
+          "pos": "noun",
+          "meaning_vi": "sự cắt giảm",
+          "example": "We need a reduction in shipping costs.",
+          "example_vi": "Chúng tôi cần cắt giảm chi phí vận chuyển."
+        },
+        {
+          "word": "provider",
+          "ipa": "/prəˈvaɪdə(r)/",
+          "pos": "noun",
+          "meaning_vi": "nhà cung cấp",
+          "example": "We found a cheaper service provider.",
+          "example_vi": "Chúng tôi đã tìm được nhà cung cấp dịch vụ rẻ hơn."
+        },
+        {
+          "word": "overcrowded",
+          "ipa": "/ˌəʊvəˈkraʊdɪd/",
+          "pos": "adjective",
+          "meaning_vi": "quá đông",
+          "example": "The bus was overcrowded this morning.",
+          "example_vi": "Sáng nay xe buýt quá đông."
+        },
+        {
+          "word": "physically",
+          "ipa": "/ˈfɪzɪkli/",
+          "pos": "adverb",
+          "meaning_vi": "về thể chất",
+          "example": "This job is physically hard.",
+          "example_vi": "Công việc này nặng về thể chất."
+        },
+        {
+          "word": "bring in",
+          "ipa": "/ˌbrɪŋ ˈɪn/",
+          "pos": "verb",
+          "meaning_vi": "thuê thêm",
+          "example": "We'll bring in extra staff this week.",
+          "example_vi": "Tuần này chúng tôi sẽ thuê thêm nhân viên."
+        }
+      ]
+    },
+    {
+      "id": "v_b2_market",
+      "level": "B2",
+      "title_vi": "Thị trường",
+      "icon": "trending_up",
+      "words": [
+        {
+          "word": "reputation",
+          "ipa": "/ˌrepjuˈteɪʃn/",
+          "pos": "noun",
+          "meaning_vi": "danh tiếng",
+          "example": "This brand has a good reputation.",
+          "example_vi": "Thương hiệu này có danh tiếng tốt."
+        },
+        {
+          "word": "popularity",
+          "ipa": "/ˌpɒpjuˈlærəti/",
+          "pos": "noun",
+          "meaning_vi": "sự phổ biến",
+          "example": "The popularity of this app is growing.",
+          "example_vi": "Ứng dụng này ngày càng phổ biến."
+        },
+        {
+          "word": "consume",
+          "ipa": "/kənˈsjuːm/",
+          "pos": "verb",
+          "meaning_vi": "tiêu thụ",
+          "example": "We consume too much sugar.",
+          "example_vi": "Chúng ta tiêu thụ quá nhiều đường."
+        },
+        {
+          "word": "expand",
+          "ipa": "/ɪkˈspænd/",
+          "pos": "verb",
+          "meaning_vi": "mở rộng",
+          "example": "They want to expand to Da Nang.",
+          "example_vi": "Họ muốn mở rộng ra Đà Nẵng."
+        },
+        {
+          "word": "enterprise",
+          "ipa": "/ˈentəpraɪz/",
+          "pos": "noun",
+          "meaning_vi": "doanh nghiệp",
+          "example": "She runs a small enterprise.",
+          "example_vi": "Cô ấy điều hành một doanh nghiệp nhỏ."
+        },
+        {
+          "word": "association",
+          "ipa": "/əˌsəʊsiˈeɪʃn/",
+          "pos": "noun",
+          "meaning_vi": "hiệp hội",
+          "example": "He joined a business association.",
+          "example_vi": "Anh ấy đã tham gia một hiệp hội kinh doanh."
+        },
+        {
+          "word": "characteristic",
+          "ipa": "/ˌkærəktəˈrɪstɪk/",
+          "pos": "noun",
+          "meaning_vi": "đặc điểm",
+          "example": "What is the main characteristic of this product?",
+          "example_vi": "Đặc điểm chính của sản phẩm này là gì?"
+        },
+        {
+          "word": "demonstrate",
+          "ipa": "/ˈdemənstreɪt/",
+          "pos": "verb",
+          "meaning_vi": "trình diễn, minh họa",
+          "example": "Let me demonstrate how it works.",
+          "example_vi": "Để tôi minh họa cách nó hoạt động."
+        },
+        {
+          "word": "primarily",
+          "ipa": "/praɪˈmerəli/",
+          "pos": "adverb",
+          "meaning_vi": "chủ yếu",
+          "example": "Our customers are primarily students.",
+          "example_vi": "Khách hàng của chúng tôi chủ yếu là sinh viên."
+        },
+        {
+          "word": "essentially",
+          "ipa": "/ɪˈsenʃəli/",
+          "pos": "adverb",
+          "meaning_vi": "về cơ bản",
+          "example": "The two products are essentially the same.",
+          "example_vi": "Hai sản phẩm này về cơ bản là giống nhau."
+        },
+        {
+          "word": "revolution",
+          "ipa": "/ˌrevəˈluːʃn/",
+          "pos": "noun",
+          "meaning_vi": "cuộc cách mạng",
+          "example": "AI is a revolution in advertising.",
+          "example_vi": "AI là một cuộc cách mạng trong quảng cáo."
+        },
+        {
+          "word": "look to",
+          "ipa": "/ˈlʊk tə/",
+          "pos": "phrase",
+          "meaning_vi": "trông cậy vào",
+          "example": "Many buyers look to reviews for advice.",
+          "example_vi": "Nhiều người mua trông cậy vào các bài đánh giá để tham khảo.",
+          "accept": [
+            "look two"
+          ]
+        },
+        {
+          "word": "expose",
+          "ipa": "/ɪkˈspəʊz/",
+          "pos": "verb",
+          "meaning_vi": "cho tiếp xúc",
+          "example": "Travel exposes you to new ideas.",
+          "example_vi": "Đi nhiều giúp bạn tiếp xúc với ý tưởng mới."
+        },
+        {
+          "word": "bear",
+          "ipa": "/beə(r)/",
+          "pos": "verb",
+          "meaning_vi": "chịu đựng",
+          "example": "I can't bear loud adverts.",
+          "example_vi": "Tôi không chịu được quảng cáo ồn ào.",
+          "accept": [
+            "bare"
+          ]
+        },
+        {
+          "word": "reflection",
+          "ipa": "/rɪˈflekʃn/",
+          "pos": "noun",
+          "meaning_vi": "sự phản ánh",
+          "example": "The price is a reflection of the quality.",
+          "example_vi": "Giá cả là sự phản ánh chất lượng."
+        }
+      ]
+    },
+    {
+      "id": "v_b2_study",
+      "level": "B2",
+      "title_vi": "Học tập và thuyết trình",
+      "icon": "school",
+      "words": [
+        {
+          "word": "presentation",
+          "ipa": "/ˌpreznˈteɪʃn/",
+          "pos": "noun",
+          "meaning_vi": "bài thuyết trình",
+          "example": "My presentation is tomorrow morning.",
+          "example_vi": "Sáng mai tôi có bài thuyết trình."
+        },
+        {
+          "word": "audience",
+          "ipa": "/ˈɔːdiəns/",
+          "pos": "noun",
+          "meaning_vi": "khán giả",
+          "example": "Look at the audience when you speak.",
+          "example_vi": "Hãy nhìn khán giả khi bạn nói."
+        },
+        {
+          "word": "feedback",
+          "ipa": "/ˈfiːdbæk/",
+          "pos": "noun",
+          "meaning_vi": "nhận xét, góp ý",
+          "example": "Thanks for your helpful feedback.",
+          "example_vi": "Cảm ơn góp ý hữu ích của bạn."
+        },
+        {
+          "word": "conclusion",
+          "ipa": "/kənˈkluːʒn/",
+          "pos": "noun",
+          "meaning_vi": "kết luận",
+          "example": "Your conclusion is too short.",
+          "example_vi": "Phần kết luận của bạn ngắn quá."
+        },
+        {
+          "word": "argument",
+          "ipa": "/ˈɑːɡjumənt/",
+          "pos": "noun",
+          "meaning_vi": "lập luận",
+          "example": "That is a strong argument.",
+          "example_vi": "Đó là một lập luận thuyết phục."
+        },
+        {
+          "word": "relevant",
+          "ipa": "/ˈreləvənt/",
+          "pos": "adjective",
+          "meaning_vi": "có liên quan",
+          "example": "Is this question relevant to the topic?",
+          "example_vi": "Câu hỏi này có liên quan đến chủ đề không?"
+        },
+        {
+          "word": "appropriate",
+          "ipa": "/əˈprəʊpriət/",
+          "pos": "adjective",
+          "meaning_vi": "phù hợp",
+          "example": "Jeans are not appropriate for an interview.",
+          "example_vi": "Quần bò không phù hợp để đi phỏng vấn."
+        },
+        {
+          "word": "familiar",
+          "ipa": "/fəˈmɪliə(r)/",
+          "pos": "adjective",
+          "meaning_vi": "quen thuộc",
+          "example": "Your face looks familiar.",
+          "example_vi": "Gương mặt bạn trông quen thuộc."
+        },
+        {
+          "word": "independent",
+          "ipa": "/ˌɪndɪˈpendənt/",
+          "pos": "adjective",
+          "meaning_vi": "độc lập, tự lập",
+          "example": "Living alone made me more independent.",
+          "example_vi": "Sống một mình giúp tôi tự lập hơn."
+        },
+        {
+          "word": "encouraging",
+          "ipa": "/ɪnˈkʌrɪdʒɪŋ/",
+          "pos": "adjective",
+          "meaning_vi": "đáng khích lệ",
+          "example": "The first results are encouraging.",
+          "example_vi": "Kết quả ban đầu rất đáng khích lệ."
+        },
+        {
+          "word": "assignment",
+          "ipa": "/əˈsaɪnmənt/",
+          "pos": "noun",
+          "meaning_vi": "bài tập được giao",
+          "example": "I have two assignments this week.",
+          "example_vi": "Tuần này tôi có hai bài tập phải nộp."
+        },
+        {
+          "word": "lecture",
+          "ipa": "/ˈlektʃə(r)/",
+          "pos": "noun",
+          "meaning_vi": "bài giảng",
+          "example": "The lecture was hard to follow.",
+          "example_vi": "Bài giảng khó theo dõi."
+        },
+        {
+          "word": "tutor",
+          "ipa": "/ˈtjuːtə(r)/",
+          "pos": "noun",
+          "meaning_vi": "gia sư",
+          "example": "My English tutor is very patient.",
+          "example_vi": "Gia sư tiếng Anh của tôi rất kiên nhẫn."
+        },
+        {
+          "word": "guidance",
+          "ipa": "/ˈɡaɪdns/",
+          "pos": "noun",
+          "meaning_vi": "sự hướng dẫn",
+          "example": "I need some guidance on this topic.",
+          "example_vi": "Tôi cần được hướng dẫn về chủ đề này."
+        },
+        {
+          "word": "enthusiasm",
+          "ipa": "/ɪnˈθjuːziæzəm/",
+          "pos": "noun",
+          "meaning_vi": "sự nhiệt tình",
+          "example": "She speaks with great enthusiasm.",
+          "example_vi": "Cô ấy nói rất nhiệt tình."
+        },
+        {
+          "word": "emphasize",
+          "ipa": "/ˈemfəsaɪz/",
+          "pos": "verb",
+          "meaning_vi": "nhấn mạnh",
+          "example": "I want to emphasize one point.",
+          "example_vi": "Tôi muốn nhấn mạnh một điểm.",
+          "accept": [
+            "emphasise"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v_b2_business",
+      "level": "B2",
+      "title_vi": "Tài chính và quản lý",
+      "icon": "payments",
+      "words": [
+        {
+          "word": "financial",
+          "ipa": "/faɪˈnænʃl/",
+          "pos": "adjective",
+          "meaning_vi": "thuộc tài chính",
+          "example": "We have some financial problems.",
+          "example_vi": "Chúng tôi gặp một số vấn đề tài chính."
+        },
+        {
+          "word": "expense",
+          "ipa": "/ɪkˈspens/",
+          "pos": "noun",
+          "meaning_vi": "chi phí",
+          "example": "Rent is our biggest expense.",
+          "example_vi": "Tiền thuê nhà là chi phí lớn nhất của chúng tôi."
+        },
+        {
+          "word": "funding",
+          "ipa": "/ˈfʌndɪŋ/",
+          "pos": "noun",
+          "meaning_vi": "kinh phí",
+          "example": "The project needs more funding.",
+          "example_vi": "Dự án cần thêm kinh phí."
+        },
+        {
+          "word": "profitable",
+          "ipa": "/ˈprɒfɪtəbl/",
+          "pos": "adjective",
+          "meaning_vi": "có lãi",
+          "example": "The café became profitable last year.",
+          "example_vi": "Năm ngoái quán cà phê bắt đầu có lãi."
+        },
+        {
+          "word": "competitive",
+          "ipa": "/kəmˈpetətɪv/",
+          "pos": "adjective",
+          "meaning_vi": "có tính cạnh tranh",
+          "example": "Our prices are very competitive.",
+          "example_vi": "Giá của chúng tôi rất cạnh tranh."
+        },
+        {
+          "word": "competitor",
+          "ipa": "/kəmˈpetɪtə(r)/",
+          "pos": "noun",
+          "meaning_vi": "đối thủ cạnh tranh",
+          "example": "Our main competitor is cheaper.",
+          "example_vi": "Đối thủ cạnh tranh chính của chúng tôi bán rẻ hơn."
+        },
+        {
+          "word": "contract",
+          "ipa": "/ˈkɒntrækt/",
+          "pos": "noun",
+          "meaning_vi": "hợp đồng",
+          "example": "I signed the contract yesterday.",
+          "example_vi": "Hôm qua tôi đã ký hợp đồng."
+        },
+        {
+          "word": "supplier",
+          "ipa": "/səˈplaɪə(r)/",
+          "pos": "noun",
+          "meaning_vi": "nhà cung cấp",
+          "example": "We need to call the supplier.",
+          "example_vi": "Chúng ta cần gọi cho nhà cung cấp."
+        },
+        {
+          "word": "consultant",
+          "ipa": "/kənˈsʌltənt/",
+          "pos": "noun",
+          "meaning_vi": "chuyên gia tư vấn",
+          "example": "She works as a consultant.",
+          "example_vi": "Cô ấy là chuyên gia tư vấn."
+        },
+        {
+          "word": "approval",
+          "ipa": "/əˈpruːvl/",
+          "pos": "noun",
+          "meaning_vi": "sự phê duyệt",
+          "example": "I need my manager's approval.",
+          "example_vi": "Tôi cần quản lý phê duyệt."
+        },
+        {
+          "word": "priority",
+          "ipa": "/praɪˈɒrəti/",
+          "pos": "noun",
+          "meaning_vi": "sự ưu tiên",
+          "example": "Safety is our top priority.",
+          "example_vi": "An toàn là ưu tiên hàng đầu của chúng tôi."
+        },
+        {
+          "word": "guarantee",
+          "ipa": "/ˌɡærənˈtiː/",
+          "pos": "verb",
+          "meaning_vi": "bảo đảm",
+          "example": "I can't guarantee the delivery date.",
+          "example_vi": "Tôi không bảo đảm được ngày giao hàng."
+        },
+        {
+          "word": "management",
+          "ipa": "/ˈmænɪdʒmənt/",
+          "pos": "noun",
+          "meaning_vi": "ban quản lý",
+          "example": "Management agreed to our plan.",
+          "example_vi": "Ban quản lý đã đồng ý với kế hoạch của chúng tôi."
+        },
+        {
+          "word": "leadership",
+          "ipa": "/ˈliːdəʃɪp/",
+          "pos": "noun",
+          "meaning_vi": "khả năng lãnh đạo",
+          "example": "The job requires leadership skills.",
+          "example_vi": "Công việc này cần kỹ năng lãnh đạo."
+        },
+        {
+          "word": "compromise",
+          "ipa": "/ˈkɒmprəmaɪz/",
+          "pos": "noun",
+          "meaning_vi": "sự thỏa hiệp",
+          "example": "Let's find a compromise.",
+          "example_vi": "Chúng ta hãy tìm một phương án thỏa hiệp."
+        },
+        {
+          "word": "inflation",
+          "ipa": "/ɪnˈfleɪʃn/",
+          "pos": "noun",
+          "meaning_vi": "lạm phát",
+          "example": "Inflation makes everything more expensive.",
+          "example_vi": "Lạm phát làm mọi thứ đắt hơn."
+        }
+      ]
+    },
+    {
+      "id": "v_b2_health",
+      "level": "B2",
+      "title_vi": "Y tế và dinh dưỡng",
+      "icon": "medical_services",
+      "words": [
+        {
+          "word": "lifestyle",
+          "ipa": "/ˈlaɪfstaɪl/",
+          "pos": "noun",
+          "meaning_vi": "lối sống",
+          "example": "He has an active lifestyle.",
+          "example_vi": "Anh ấy có lối sống năng động."
+        },
+        {
+          "word": "balanced",
+          "ipa": "/ˈbælənst/",
+          "pos": "adjective",
+          "meaning_vi": "cân bằng",
+          "example": "Try to eat a balanced diet.",
+          "example_vi": "Hãy cố gắng ăn uống cân bằng."
+        },
+        {
+          "word": "nutrition",
+          "ipa": "/njuˈtrɪʃn/",
+          "pos": "noun",
+          "meaning_vi": "dinh dưỡng",
+          "example": "Good nutrition helps children grow.",
+          "example_vi": "Dinh dưỡng tốt giúp trẻ em phát triển."
+        },
+        {
+          "word": "ingredient",
+          "ipa": "/ɪnˈɡriːdiənt/",
+          "pos": "noun",
+          "meaning_vi": "nguyên liệu",
+          "example": "What is the main ingredient in this soup?",
+          "example_vi": "Nguyên liệu chính của món súp này là gì?"
+        },
+        {
+          "word": "infection",
+          "ipa": "/ɪnˈfekʃn/",
+          "pos": "noun",
+          "meaning_vi": "sự nhiễm trùng",
+          "example": "You have an ear infection.",
+          "example_vi": "Bạn bị nhiễm trùng tai."
+        },
+        {
+          "word": "vaccine",
+          "ipa": "/ˈvæksiːn/",
+          "pos": "noun",
+          "meaning_vi": "vắc xin",
+          "example": "Have you had the flu vaccine?",
+          "example_vi": "Bạn đã tiêm vắc xin cúm chưa?"
+        },
+        {
+          "word": "therapy",
+          "ipa": "/ˈθerəpi/",
+          "pos": "noun",
+          "meaning_vi": "trị liệu",
+          "example": "She needs therapy for her back.",
+          "example_vi": "Cô ấy cần trị liệu cho lưng."
+        },
+        {
+          "word": "diagnosis",
+          "ipa": "/ˌdaɪəɡˈnəʊsɪs/",
+          "pos": "noun",
+          "meaning_vi": "sự chẩn đoán",
+          "example": "The doctor gave me a clear diagnosis.",
+          "example_vi": "Bác sĩ đã chẩn đoán rõ ràng cho tôi."
+        },
+        {
+          "word": "recovery",
+          "ipa": "/rɪˈkʌvəri/",
+          "pos": "noun",
+          "meaning_vi": "sự hồi phục",
+          "example": "I wish you a quick recovery.",
+          "example_vi": "Chúc bạn mau hồi phục."
+        },
+        {
+          "word": "severe",
+          "ipa": "/sɪˈvɪə(r)/",
+          "pos": "adjective",
+          "meaning_vi": "dữ dội, nghiêm trọng",
+          "example": "I have severe pain in my knee.",
+          "example_vi": "Đầu gối tôi đau dữ dội."
+        },
+        {
+          "word": "mental",
+          "ipa": "/ˈmentl/",
+          "pos": "adjective",
+          "meaning_vi": "thuộc tinh thần",
+          "example": "Sleep is good for your mental health.",
+          "example_vi": "Ngủ đủ tốt cho sức khỏe tinh thần."
+        },
+        {
+          "word": "sensitive",
+          "ipa": "/ˈsensətɪv/",
+          "pos": "adjective",
+          "meaning_vi": "nhạy cảm",
+          "example": "My skin is sensitive to the sun.",
+          "example_vi": "Da tôi nhạy cảm với nắng."
+        },
+        {
+          "word": "breathe",
+          "ipa": "/briːð/",
+          "pos": "verb",
+          "meaning_vi": "hít thở",
+          "example": "Breathe slowly and relax.",
+          "example_vi": "Hãy hít thở chậm và thư giãn."
+        },
+        {
+          "word": "immune",
+          "ipa": "/ɪˈmjuːn/",
+          "pos": "adjective",
+          "meaning_vi": "miễn dịch",
+          "example": "Vitamin C supports your immune system.",
+          "example_vi": "Vitamin C hỗ trợ hệ miễn dịch."
+        },
+        {
+          "word": "beneficial",
+          "ipa": "/ˌbenɪˈfɪʃl/",
+          "pos": "adjective",
+          "meaning_vi": "có lợi",
+          "example": "Walking is beneficial for your heart.",
+          "example_vi": "Đi bộ có lợi cho tim."
+        },
+        {
+          "word": "elderly",
+          "ipa": "/ˈeldəli/",
+          "pos": "adjective",
+          "meaning_vi": "cao tuổi",
+          "example": "My elderly neighbor lives alone.",
+          "example_vi": "Người hàng xóm cao tuổi của tôi sống một mình."
+        }
+      ]
+    },
+    {
+      "id": "v_b2_tech",
+      "level": "B2",
+      "title_vi": "Công nghệ",
+      "icon": "devices",
+      "words": [
+        {
+          "word": "digital",
+          "ipa": "/ˈdɪdʒɪtl/",
+          "pos": "adjective",
+          "meaning_vi": "kỹ thuật số",
+          "example": "I bought a digital camera.",
+          "example_vi": "Tôi đã mua một máy ảnh kỹ thuật số."
+        },
+        {
+          "word": "artificial",
+          "ipa": "/ˌɑːtɪˈfɪʃl/",
+          "pos": "adjective",
+          "meaning_vi": "nhân tạo",
+          "example": "Artificial light makes my eyes tired.",
+          "example_vi": "Ánh sáng nhân tạo làm mắt tôi mỏi."
+        },
+        {
+          "word": "alternative",
+          "ipa": "/ɔːlˈtɜːnətɪv/",
+          "pos": "noun",
+          "meaning_vi": "lựa chọn thay thế",
+          "example": "Is there a free alternative?",
+          "example_vi": "Có lựa chọn thay thế nào miễn phí không?"
+        },
+        {
+          "word": "advanced",
+          "ipa": "/ədˈvɑːnst/",
+          "pos": "adjective",
+          "meaning_vi": "tiên tiến",
+          "example": "This phone has advanced features.",
+          "example_vi": "Điện thoại này có các tính năng tiên tiến."
+        },
+        {
+          "word": "invention",
+          "ipa": "/ɪnˈvenʃn/",
+          "pos": "noun",
+          "meaning_vi": "phát minh",
+          "example": "The internet is a great invention.",
+          "example_vi": "Internet là một phát minh tuyệt vời."
+        },
+        {
+          "word": "efficiency",
+          "ipa": "/ɪˈfɪʃnsi/",
+          "pos": "noun",
+          "meaning_vi": "hiệu suất",
+          "example": "The new system improves efficiency.",
+          "example_vi": "Hệ thống mới giúp tăng hiệu suất."
+        },
+        {
+          "word": "maintenance",
+          "ipa": "/ˈmeɪntənəns/",
+          "pos": "noun",
+          "meaning_vi": "sự bảo trì",
+          "example": "The website is down for maintenance.",
+          "example_vi": "Trang web tạm ngừng để bảo trì."
+        },
+        {
+          "word": "accessible",
+          "ipa": "/əkˈsesəbl/",
+          "pos": "adjective",
+          "meaning_vi": "dễ tiếp cận",
+          "example": "The app is accessible to everyone.",
+          "example_vi": "Ai cũng dễ dàng tiếp cận ứng dụng này."
+        },
+        {
+          "word": "straightforward",
+          "ipa": "/ˌstreɪtˈfɔːwəd/",
+          "pos": "adjective",
+          "meaning_vi": "đơn giản, dễ hiểu",
+          "example": "The setup is quite straightforward.",
+          "example_vi": "Việc thiết lập khá đơn giản."
+        },
+        {
+          "word": "interactive",
+          "ipa": "/ˌɪntərˈæktɪv/",
+          "pos": "adjective",
+          "meaning_vi": "có tính tương tác",
+          "example": "I like interactive lessons.",
+          "example_vi": "Tôi thích các bài học có tính tương tác."
+        },
+        {
+          "word": "installation",
+          "ipa": "/ˌɪnstəˈleɪʃn/",
+          "pos": "noun",
+          "meaning_vi": "sự cài đặt, lắp đặt",
+          "example": "Installation takes ten minutes.",
+          "example_vi": "Việc cài đặt mất mười phút."
+        },
+        {
+          "word": "compact",
+          "ipa": "/kəmˈpækt/",
+          "pos": "adjective",
+          "meaning_vi": "nhỏ gọn",
+          "example": "This camera is light and compact.",
+          "example_vi": "Máy ảnh này nhẹ và nhỏ gọn."
+        },
+        {
+          "word": "drawback",
+          "ipa": "/ˈdrɔːbæk/",
+          "pos": "noun",
+          "meaning_vi": "nhược điểm",
+          "example": "The only drawback is the price.",
+          "example_vi": "Nhược điểm duy nhất là giá."
+        },
+        {
+          "word": "reliability",
+          "ipa": "/rɪˌlaɪəˈbɪləti/",
+          "pos": "noun",
+          "meaning_vi": "độ tin cậy",
+          "example": "People buy this car for its reliability.",
+          "example_vi": "Người ta mua xe này vì độ tin cậy của nó."
+        },
+        {
+          "word": "interface",
+          "ipa": "/ˈɪntəfeɪs/",
+          "pos": "noun",
+          "meaning_vi": "giao diện",
+          "example": "The interface is simple and clean.",
+          "example_vi": "Giao diện đơn giản và gọn gàng."
+        },
+        {
+          "word": "navigate",
+          "ipa": "/ˈnævɪɡeɪt/",
+          "pos": "verb",
+          "meaning_vi": "điều hướng",
+          "example": "This website is easy to navigate.",
+          "example_vi": "Trang web này dễ điều hướng."
         }
       ]
     }

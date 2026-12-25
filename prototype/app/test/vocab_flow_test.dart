@@ -339,7 +339,7 @@ void main() {
     );
     await tap(tester, find.text('Bài ôn tập'));
     await tap(tester, find.text('Ăn uống'));
-    expect(find.text('Bài 1 · 12 từ'), findsOneWidget);
+    expect(find.text('Bài 1 · 15 từ'), findsOneWidget);
     expect(find.text('Cao nhất 90%'), findsOneWidget);
   });
 

@@ -98,14 +98,22 @@ void main() {
     });
   });
 
-  test('Nội dung: đủ trường, mã không trùng, A1 có 6 bài 92 từ', () {
+  test('Nội dung: đủ trường, mã không trùng, đủ số bài và số từ', () {
     final lessons = path.vocabLessons;
     expect(lessons.map((l) => l.id).toSet().length, lessons.length);
-    expect(a1.length, 6);
-    expect(a1.fold(0, (n, l) => n + l.words.length), 92);
+    const want = {
+      'A1': (6, 92),
+      'A2': (3, 48),
+      'B1': (7, 109),
+      'B2': (12, 186),
+    };
+    for (final e in want.entries) {
+      final ls = lessons.where((l) => l.level == e.key);
+      expect((ls.length, ls.fold(0, (n, l) => n + l.words.length)), e.value);
+    }
     for (final l in lessons) {
       expect(Labels.lessonIcons, contains(l.icon), reason: l.id);
-      if (l.level == 'A1') expect(l.words.length, inInclusiveRange(15, 20));
+      expect(l.words.length, inInclusiveRange(15, 20), reason: l.id);
       expect(l.words.map((w) => w.word).toSet().length, l.words.length);
       for (final w in l.words) {
         expect(Labels.partsOfSpeech, contains(w.pos), reason: w.word);
