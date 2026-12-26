@@ -271,10 +271,12 @@ return { frames: Object.values(S).map(f => f.name), links: links.length - failed
   if (!p01 || p01.type !== 'PAGE') return figma.closePlugin('Chưa vẽ gì: hãy mở file WeeSay rồi chạy lại plugin.');
   try {
     await p01.loadAsync(); // component nằm ở trang 01, plugin chỉ tự tải trang đang mở
+    let luu = false; // lưu một bản trong Version history để khôi phục nếu vẽ hỏng; không lưu được thì vẫn vẽ và báo rõ
+    try { luu = !!await figma.saveVersionHistoryAsync('Trước khi vẽ khung từ vựng (PB-62)'); } catch (e) { console.error(e); }
     const r = await main();
     console.log(r);
     const check = await Promise.all(r.check.map(id => figma.getNodeByIdAsync(id)));
     figma.currentPage.selection = check; figma.viewport.scrollAndZoomIntoView(check.slice(0, -1)); // chọn sẵn 14 khung để xuất ảnh kiểm tra
-    figma.closePlugin(`Xong ${r.frames.length} khung, ${r.links} liên kết${r.failed.length ? `, ${r.failed.length} liên kết lỗi (xem console)` : ''}`);
+    figma.closePlugin(`Xong ${r.frames.length} khung, ${r.links} liên kết${r.failed.length ? `, ${r.failed.length} liên kết lỗi (xem console)` : ''}${luu ? '' : ' (không lưu được bản dự phòng)'}`);
   } catch (e) { console.error(e); figma.closePlugin('Lỗi: ' + e.message + '. Bấm Ctrl+Z để hoàn tác.'); }
 })();
