@@ -1,0 +1,121 @@
+{
+  "properties": {
+    "grammar": {
+      "properties": {
+        "errors": {
+          "items": {
+            "properties": {
+              "span": {
+                "description": "Shortest wrong part, copied exactly from the learner turn",
+                "type": "string"
+              },
+              "correction": {
+                "description": "Replacement for span only (minimal edit)",
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "tense",
+                  "article",
+                  "sva",
+                  "preposition",
+                  "word_order",
+                  "word_form",
+                  "plural",
+                  "other"
+                ],
+                "type": "string"
+              },
+              "needs_context": {
+                "description": "True if correct alone but wrong given the AI line",
+                "type": "boolean"
+              },
+              "affects_meaning": {
+                "description": "True if the error changes meaning or blocks understanding",
+                "type": "boolean"
+              },
+              "explanation_vi": {
+                "description": "One short friendly sentence in Vietnamese",
+                "type": "string"
+              }
+            },
+            "required": [
+              "span",
+              "correction",
+              "type",
+              "needs_context",
+              "affects_meaning",
+              "explanation_vi"
+            ],
+            "type": "object"
+          },
+          "maxItems": 3,
+          "type": "array"
+        },
+        "corrected": {
+          "description": "Learner turn with only the listed corrections applied",
+          "type": "string"
+        }
+      },
+      "required": [
+        "errors",
+        "corrected"
+      ],
+      "type": "object"
+    },
+    "relevance": {
+      "properties": {
+        "label": {
+          "enum": [
+            "relevant",
+            "partially_relevant",
+            "off_topic"
+          ],
+          "type": "string"
+        },
+        "reason_vi": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "reason_vi"
+      ],
+      "type": "object"
+    },
+    "vocab": {
+      "properties": {
+        "used": {
+          "description": "Target items used, copied exactly as in the target list",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "used"
+      ],
+      "type": "object"
+    },
+    "milestones_reached": {
+      "description": "Ids of milestones completed by this turn",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "praise_vi": {
+      "description": "One specific encouraging sentence in Vietnamese",
+      "type": "string"
+    }
+  },
+  "required": [
+    "grammar",
+    "relevance",
+    "vocab",
+    "milestones_reached",
+    "praise_vi"
+  ],
+  "type": "object"
+}

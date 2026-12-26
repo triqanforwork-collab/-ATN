@@ -1,0 +1,221 @@
+{
+  "valid": [
+    {
+      "note": "câu đúng, có từ mục tiêu, đạt hai mốc",
+      "source": "Gemini 3.5 Flash-Lite, prompt v1.1, câu S101",
+      "scenario": "weekend_smalltalk",
+      "ai_line": "Hi! What did you do last weekend?",
+      "turn": "I went to Ha Long Bay with my family.",
+      "output": {
+        "grammar": {
+          "errors": [],
+          "corrected": "I went to Ha Long Bay with my family."
+        },
+        "relevance": {
+          "label": "relevant",
+          "reason_vi": "Trả lời đúng trọng tâm câu hỏi về việc bạn đã làm vào cuối tuần."
+        },
+        "vocab": {
+          "used": [
+            "went"
+          ]
+        },
+        "milestones_reached": [
+          "m1",
+          "m2"
+        ],
+        "praise_vi": "Bạn dùng từ vựng rất chuẩn xác và chia thì quá khứ hoàn hảo!"
+      }
+    },
+    {
+      "note": "một lỗi làm sai nghĩa",
+      "source": "Gemini 3.5 Flash-Lite, prompt v1.1, câu S198",
+      "scenario": "job_interview",
+      "ai_line": "Why do you want this internship?",
+      "turn": "I am interesting in your products.",
+      "output": {
+        "grammar": {
+          "errors": [
+            {
+              "span": "interesting",
+              "correction": "interested",
+              "type": "word_form",
+              "needs_context": false,
+              "affects_meaning": true,
+              "explanation_vi": "Dùng 'interested in' để nói về sự quan tâm của bản thân (interesting dùng để tả sự vật)."
+            }
+          ],
+          "corrected": "I am interested in your products."
+        },
+        "relevance": {
+          "label": "relevant",
+          "reason_vi": "Trả lời hợp lý cho câu hỏi lý do muốn ứng tuyển."
+        },
+        "vocab": {
+          "used": []
+        },
+        "milestones_reached": [
+          "m4"
+        ],
+        "praise_vi": "Bạn đã diễn đạt trực tiếp lý do ứng tuyển vào công ty rất tốt."
+      }
+    },
+    {
+      "note": "ba lỗi (mức tối đa), có lỗi chỉ sai khi xét ngữ cảnh",
+      "source": "soạn tay",
+      "scenario": "weekend_smalltalk",
+      "ai_line": "Hi! What did you do last weekend?",
+      "turn": "I go to zoo with two friend because I love animals.",
+      "output": {
+        "grammar": {
+          "errors": [
+            {
+              "span": "go",
+              "correction": "went",
+              "type": "tense",
+              "needs_context": true,
+              "affects_meaning": false,
+              "explanation_vi": "Bạn đang kể việc cuối tuần trước nên dùng thì quá khứ: go → went."
+            },
+            {
+              "span": "zoo",
+              "correction": "the zoo",
+              "type": "article",
+              "needs_context": false,
+              "affects_meaning": false,
+              "explanation_vi": "Nói về sở thú thì cần mạo từ: the zoo."
+            },
+            {
+              "span": "friend",
+              "correction": "friends",
+              "type": "plural",
+              "needs_context": false,
+              "affects_meaning": false,
+              "explanation_vi": "Có hai người bạn nên danh từ ở số nhiều: friends."
+            }
+          ],
+          "corrected": "I went to the zoo with two friends because I love animals."
+        },
+        "relevance": {
+          "label": "relevant",
+          "reason_vi": "Trả lời đúng câu hỏi cuối tuần đã làm gì."
+        },
+        "vocab": {
+          "used": [
+            "because"
+          ]
+        },
+        "milestones_reached": [
+          "m1"
+        ],
+        "praise_vi": "Bạn nêu được lý do bằng because, câu trả lời đủ ý."
+      }
+    },
+    {
+      "note": "câu đúng ngữ pháp nhưng lạc đề",
+      "source": "Gemini 3.5 Flash-Lite, prompt v1.1, câu S042",
+      "scenario": "restaurant_order",
+      "ai_line": "How was your meal?",
+      "turn": "I am a student at a university in Hanoi.",
+      "output": {
+        "grammar": {
+          "errors": [],
+          "corrected": "I am a student at a university in Hanoi."
+        },
+        "relevance": {
+          "label": "off_topic",
+          "reason_vi": "Câu trả lời không liên quan đến bữa ăn mà nhân viên vừa hỏi."
+        },
+        "vocab": {
+          "used": []
+        },
+        "milestones_reached": [],
+        "praise_vi": "Cấu trúc câu tự giới thiệu rất rõ ràng và trôi chảy."
+      }
+    },
+    {
+      "note": "phù hợp một phần, không đạt mốc nào",
+      "source": "Gemini 3.5 Flash-Lite, prompt v1.1, câu S191",
+      "scenario": "job_interview",
+      "ai_line": "Can you describe a time you worked in a team?",
+      "turn": "I prefer working alone because it is faster.",
+      "output": {
+        "grammar": {
+          "errors": [],
+          "corrected": "I prefer working alone because it is faster."
+        },
+        "relevance": {
+          "label": "partially_relevant",
+          "reason_vi": "Bạn nói về sở thích làm việc thay vì kể về một lần làm việc nhóm cụ thể."
+        },
+        "vocab": {
+          "used": []
+        },
+        "milestones_reached": [],
+        "praise_vi": "Cấu trúc câu \"I prefer working alone because...\" rất rõ ràng và trôi chảy."
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "note": "loại lỗi nằm ngoài 8 loại",
+      "source": "sửa từ mẫu S198",
+      "scenario": "job_interview",
+      "ai_line": "Why do you want this internship?",
+      "turn": "I am interesting in your products.",
+      "output": {
+        "grammar": {
+          "errors": [
+            {
+              "span": "interesting",
+              "correction": "interested",
+              "type": "spelling",
+              "needs_context": false,
+              "affects_meaning": true,
+              "explanation_vi": "Dùng 'interested in' để nói về sự quan tâm của bản thân (interesting dùng để tả sự vật)."
+            }
+          ],
+          "corrected": "I am interested in your products."
+        },
+        "relevance": {
+          "label": "relevant",
+          "reason_vi": "Trả lời hợp lý cho câu hỏi lý do muốn ứng tuyển."
+        },
+        "vocab": {
+          "used": []
+        },
+        "milestones_reached": [
+          "m4"
+        ],
+        "praise_vi": "Bạn đã diễn đạt trực tiếp lý do ứng tuyển vào công ty rất tốt."
+      },
+      "error_at": [
+        "grammar",
+        "errors",
+        0,
+        "type"
+      ]
+    },
+    {
+      "note": "thiếu mức độ phù hợp",
+      "source": "sửa từ mẫu S042",
+      "scenario": "restaurant_order",
+      "ai_line": "How was your meal?",
+      "turn": "I am a student at a university in Hanoi.",
+      "output": {
+        "grammar": {
+          "errors": [],
+          "corrected": "I am a student at a university in Hanoi."
+        },
+        "vocab": {
+          "used": []
+        },
+        "milestones_reached": [],
+        "praise_vi": "Cấu trúc câu tự giới thiệu rất rõ ràng và trôi chảy."
+      },
+      "error_at": [
+        "relevance"
+      ]
+    }
+  ]
+}
