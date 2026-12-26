@@ -1,0 +1,247 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 677" width="680" height="677" role="img" aria-labelledby="erd_tai_khoan-title erd_tai_khoan-desc" font-family="Arial, sans-serif" fill="#111">
+<title id="erd_tai_khoan-title">ERD: tài khoản, ôn tập, quản trị</title><desc id="erd_tai_khoan-desc">Các bảng tài khoản, lộ trình ôn tập, tiến độ, ngày học, cấu hình, nhật ký quản trị và khóa ngoại giữa chúng.</desc>
+<defs><marker id="day" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#193B2B"/></marker>
+<marker id="ho" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 .5L9.5 5L0 9.5" fill="none" stroke="#193B2B" stroke-width="1.4"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<path d="M34 34V14a4 4 0 0 1 4-4H296a4 4 0 0 1 4 4V34z" fill="#EEF5F0"/><path d="M34 34H300" stroke="#193B2B" stroke-width="1.4"/><rect x="34" y="10" width="266" height="432" rx="4" fill="none" stroke="#193B2B" stroke-width="1.4"/>
+<path d="M34 490V470a4 4 0 0 1 4-4H296a4 4 0 0 1 4 4V490z" fill="#EEF5F0"/><path d="M34 490H300" stroke="#193B2B" stroke-width="1.4"/><rect x="34" y="466" width="266" height="177" rx="4" fill="none" stroke="#193B2B" stroke-width="1.4"/>
+<path d="M380 34V14a4 4 0 0 1 4-4H642a4 4 0 0 1 4 4V34z" fill="#EEF5F0"/><path d="M380 34H646" stroke="#193B2B" stroke-width="1.4"/><rect x="380" y="10" width="266" height="58" rx="4" fill="none" stroke="#193B2B" stroke-width="1.4"/>
+<path d="M380 112V92a4 4 0 0 1 4-4H642a4 4 0 0 1 4 4V112z" fill="#EEF5F0"/><path d="M380 112H646" stroke="#193B2B" stroke-width="1.4"/><rect x="380" y="88" width="266" height="160" rx="4" fill="none" stroke="#193B2B" stroke-width="1.4"/>
+<path d="M380 292V272a4 4 0 0 1 4-4H642a4 4 0 0 1 4 4V292z" fill="#EEF5F0"/><path d="M380 292H646" stroke="#193B2B" stroke-width="1.4"/><rect x="380" y="268" width="266" height="92" rx="4" fill="none" stroke="#193B2B" stroke-width="1.4"/>
+<path d="M380 404V384a4 4 0 0 1 4-4H642a4 4 0 0 1 4 4V404z" fill="#EEF5F0"/><path d="M380 404H646" stroke="#193B2B" stroke-width="1.4"/><rect x="380" y="380" width="266" height="160" rx="4" fill="none" stroke="#193B2B" stroke-width="1.4"/>
+<path d="M380 42.5L300 42.5" fill="none" stroke="#193B2B" stroke-width="1.3"/>
+<path d="M368 42.5L380 36.5M368 42.5L380 48.5" fill="none" stroke="#193B2B" stroke-width="1.3"/>
+<circle cx="364" cy="42.5" r="4" fill="#fff" stroke="#193B2B" stroke-width="1.3"/>
+<path d="M307 36.5L307 48.5M312 36.5L312 48.5" fill="none" stroke="#193B2B" stroke-width="1.3"/>
+<path d="M380 120.5L300 120.5" fill="none" stroke="#193B2B" stroke-width="1.3"/>
+<path d="M368 120.5L380 114.5M368 120.5L380 126.5" fill="none" stroke="#193B2B" stroke-width="1.3"/>
+<circle cx="364" cy="120.5" r="4" fill="#fff" stroke="#193B2B" stroke-width="1.3"/>
+<path d="M307 114.5L307 126.5M312 114.5L312 126.5" fill="none" stroke="#193B2B" stroke-width="1.3"/>
+<path d="M380 334.5L300 334.5" fill="none" stroke="#193B2B" stroke-width="1.3"/>
+<path d="M368 334.5L380 328.5M368 334.5L380 340.5" fill="none" stroke="#193B2B" stroke-width="1.3"/>
+<circle cx="364" cy="334.5" r="4" fill="#fff" stroke="#193B2B" stroke-width="1.3"/>
+<path d="M307 328.5L307 340.5" fill="none" stroke="#193B2B" stroke-width="1.3"/>
+<circle cx="316" cy="334.5" r="4" fill="#fff" stroke="#193B2B" stroke-width="1.3"/>
+<path d="M380 429.5L300 429.5" fill="none" stroke="#193B2B" stroke-width="1.3"/>
+<path d="M368 429.5L380 423.5M368 429.5L380 435.5" fill="none" stroke="#193B2B" stroke-width="1.3"/>
+<circle cx="364" cy="429.5" r="4" fill="#fff" stroke="#193B2B" stroke-width="1.3"/>
+<path d="M307 423.5L307 435.5" fill="none" stroke="#193B2B" stroke-width="1.3"/>
+<circle cx="316" cy="429.5" r="4" fill="#fff" stroke="#193B2B" stroke-width="1.3"/>
+<path d="M646 137.5L666.0 137.5Q670 137.5 670.0 141.5L670 582Q670 590 662 590L300 590" fill="none" stroke="#193B2B" stroke-width="1.3"/>
+<path d="M658 137.5L646 143.5M658 137.5L646 131.5" fill="none" stroke="#193B2B" stroke-width="1.3"/>
+<circle cx="662" cy="137.5" r="4" fill="#fff" stroke="#193B2B" stroke-width="1.3"/>
+<path d="M307 584L307 596M312 584L312 596" fill="none" stroke="#193B2B" stroke-width="1.3"/>
+<path d="M340.75 664H366.75" stroke="#193B2B" stroke-width="1.3"/>
+<path d="M359.75 670L359.75 658M354.75 670L354.75 658" fill="none" stroke="#193B2B" stroke-width="1.3"/>
+<path d="M429.84000000000003 664H455.84000000000003" stroke="#193B2B" stroke-width="1.3"/>
+<path d="M448.84000000000003 670L448.84000000000003 658" fill="none" stroke="#193B2B" stroke-width="1.3"/>
+<circle cx="439.84000000000003" cy="664" r="4" fill="#fff" stroke="#193B2B" stroke-width="1.3"/>
+<path d="M551.49 664H577.49" stroke="#193B2B" stroke-width="1.3"/>
+<path d="M565.49 664L577.49 658M565.49 664L577.49 670" fill="none" stroke="#193B2B" stroke-width="1.3"/>
+<circle cx="561.49" cy="664" r="4" fill="#fff" stroke="#193B2B" stroke-width="1.3"/>
+<text x="167.0" y="26.4" font-size="12.5" text-anchor="middle" font-weight="700">users</text>
+<text x="40.0" y="45.8" font-size="9.5" text-anchor="start" font-weight="700">PK</text>
+<text x="74.0" y="46.5" font-size="11.5" text-anchor="start" font-weight="700">id</text>
+<text x="280.0" y="46.5" font-size="11.5" text-anchor="end">bigint</text>
+<text x="40.0" y="62.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="74.0" y="63.5" font-size="11.5" text-anchor="start">role</text>
+<text x="280.0" y="63.5" font-size="11.5" text-anchor="end">account_role</text>
+<text x="40.0" y="79.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="74.0" y="80.5" font-size="11.5" text-anchor="start">full_name</text>
+<text x="280.0" y="80.5" font-size="11.5" text-anchor="end">text</text>
+<text x="40.0" y="96.8" font-size="9.5" text-anchor="start" font-weight="700">UQ</text>
+<text x="74.0" y="97.5" font-size="11.5" text-anchor="start">email</text>
+<text x="280.0" y="97.5" font-size="11.5" text-anchor="end">text</text>
+<circle cx="290" cy="93.5" r="3" fill="none" stroke="#193B2B" stroke-width="1.1"/>
+<text x="40.0" y="113.8" font-size="9.5" text-anchor="start" font-weight="700">UQ</text>
+<text x="74.0" y="114.5" font-size="11.5" text-anchor="start">phone</text>
+<text x="280.0" y="114.5" font-size="11.5" text-anchor="end">text</text>
+<circle cx="290" cy="110.5" r="3" fill="none" stroke="#193B2B" stroke-width="1.1"/>
+<text x="40.0" y="130.8" font-size="9.5" text-anchor="start" font-weight="700">UQ</text>
+<text x="74.0" y="131.5" font-size="11.5" text-anchor="start">google_sub</text>
+<text x="280.0" y="131.5" font-size="11.5" text-anchor="end">text</text>
+<circle cx="290" cy="127.5" r="3" fill="none" stroke="#193B2B" stroke-width="1.1"/>
+<text x="40.0" y="147.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="74.0" y="148.5" font-size="11.5" text-anchor="start">password_hash</text>
+<text x="280.0" y="148.5" font-size="11.5" text-anchor="end">text</text>
+<circle cx="290" cy="144.5" r="3" fill="none" stroke="#193B2B" stroke-width="1.1"/>
+<text x="40.0" y="164.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="74.0" y="165.5" font-size="11.5" text-anchor="start">is_locked</text>
+<text x="280.0" y="165.5" font-size="11.5" text-anchor="end">boolean</text>
+<text x="40.0" y="181.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="74.0" y="182.5" font-size="11.5" text-anchor="start">token_version</text>
+<text x="280.0" y="182.5" font-size="11.5" text-anchor="end">integer</text>
+<text x="40.0" y="198.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="74.0" y="199.5" font-size="11.5" text-anchor="start">failed_logins</text>
+<text x="280.0" y="199.5" font-size="11.5" text-anchor="end">smallint</text>
+<text x="40.0" y="215.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="74.0" y="216.5" font-size="11.5" text-anchor="start">login_locked_until</text>
+<text x="280.0" y="216.5" font-size="11.5" text-anchor="end">timestamptz</text>
+<circle cx="290" cy="212.5" r="3" fill="none" stroke="#193B2B" stroke-width="1.1"/>
+<text x="40.0" y="232.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="74.0" y="233.5" font-size="11.5" text-anchor="start">otp_hash</text>
+<text x="280.0" y="233.5" font-size="11.5" text-anchor="end">text</text>
+<circle cx="290" cy="229.5" r="3" fill="none" stroke="#193B2B" stroke-width="1.1"/>
+<text x="40.0" y="249.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="74.0" y="250.5" font-size="11.5" text-anchor="start">otp_expires_at</text>
+<text x="280.0" y="250.5" font-size="11.5" text-anchor="end">timestamptz</text>
+<circle cx="290" cy="246.5" r="3" fill="none" stroke="#193B2B" stroke-width="1.1"/>
+<text x="40.0" y="266.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="74.0" y="267.5" font-size="11.5" text-anchor="start">otp_attempts</text>
+<text x="280.0" y="267.5" font-size="11.5" text-anchor="end">smallint</text>
+<text x="40.0" y="283.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="74.0" y="284.5" font-size="11.5" text-anchor="start">consent_at</text>
+<text x="280.0" y="284.5" font-size="11.5" text-anchor="end">timestamptz</text>
+<circle cx="290" cy="280.5" r="3" fill="none" stroke="#193B2B" stroke-width="1.1"/>
+<text x="40.0" y="300.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="74.0" y="301.5" font-size="11.5" text-anchor="start">survey_done_at</text>
+<text x="280.0" y="301.5" font-size="11.5" text-anchor="end">timestamptz</text>
+<circle cx="290" cy="297.5" r="3" fill="none" stroke="#193B2B" stroke-width="1.1"/>
+<text x="40.0" y="317.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="74.0" y="318.5" font-size="11.5" text-anchor="start">level</text>
+<text x="280.0" y="318.5" font-size="11.5" text-anchor="end">cefr_level</text>
+<circle cx="290" cy="314.5" r="3" fill="none" stroke="#193B2B" stroke-width="1.1"/>
+<text x="40.0" y="334.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="74.0" y="335.5" font-size="11.5" text-anchor="start">goal</text>
+<text x="280.0" y="335.5" font-size="11.5" text-anchor="end">practice_goal</text>
+<circle cx="290" cy="331.5" r="3" fill="none" stroke="#193B2B" stroke-width="1.1"/>
+<text x="40.0" y="351.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="74.0" y="352.5" font-size="11.5" text-anchor="start">field</text>
+<text x="280.0" y="352.5" font-size="11.5" text-anchor="end">text</text>
+<circle cx="290" cy="348.5" r="3" fill="none" stroke="#193B2B" stroke-width="1.1"/>
+<text x="40.0" y="368.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="74.0" y="369.5" font-size="11.5" text-anchor="start">minutes_per_day</text>
+<text x="280.0" y="369.5" font-size="11.5" text-anchor="end">smallint</text>
+<circle cx="290" cy="365.5" r="3" fill="none" stroke="#193B2B" stroke-width="1.1"/>
+<text x="40.0" y="385.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="74.0" y="386.5" font-size="11.5" text-anchor="start">self_weaknesses</text>
+<text x="280.0" y="386.5" font-size="11.5" text-anchor="end">text[]</text>
+<text x="40.0" y="402.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="74.0" y="403.5" font-size="11.5" text-anchor="start">settings</text>
+<text x="280.0" y="403.5" font-size="11.5" text-anchor="end">jsonb</text>
+<text x="40.0" y="419.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="74.0" y="420.5" font-size="11.5" text-anchor="start">last_active_at</text>
+<text x="280.0" y="420.5" font-size="11.5" text-anchor="end">timestamptz</text>
+<text x="40.0" y="436.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="74.0" y="437.5" font-size="11.5" text-anchor="start">created_at</text>
+<text x="280.0" y="437.5" font-size="11.5" text-anchor="end">timestamptz</text>
+<text x="167.0" y="482.4" font-size="12.5" text-anchor="middle" font-weight="700">learning_items</text>
+<text x="40.0" y="501.8" font-size="9.5" text-anchor="start" font-weight="700">PK</text>
+<text x="74.0" y="502.5" font-size="11.5" text-anchor="start" font-weight="700">id</text>
+<text x="280.0" y="502.5" font-size="11.5" text-anchor="end">text</text>
+<text x="40.0" y="518.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="74.0" y="519.5" font-size="11.5" text-anchor="start">kind</text>
+<text x="280.0" y="519.5" font-size="11.5" text-anchor="end">learning_kind</text>
+<text x="40.0" y="535.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="74.0" y="536.5" font-size="11.5" text-anchor="start">level</text>
+<text x="280.0" y="536.5" font-size="11.5" text-anchor="end">cefr_level</text>
+<circle cx="290" cy="532.5" r="3" fill="none" stroke="#193B2B" stroke-width="1.1"/>
+<text x="40.0" y="552.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="74.0" y="553.5" font-size="11.5" text-anchor="start">title_vi</text>
+<text x="280.0" y="553.5" font-size="11.5" text-anchor="end">text</text>
+<text x="40.0" y="569.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="74.0" y="570.5" font-size="11.5" text-anchor="start">icon</text>
+<text x="280.0" y="570.5" font-size="11.5" text-anchor="end">text</text>
+<circle cx="290" cy="566.5" r="3" fill="none" stroke="#193B2B" stroke-width="1.1"/>
+<text x="40.0" y="586.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="74.0" y="587.5" font-size="11.5" text-anchor="start">content</text>
+<text x="280.0" y="587.5" font-size="11.5" text-anchor="end">jsonb</text>
+<text x="40.0" y="603.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="74.0" y="604.5" font-size="11.5" text-anchor="start">error_type</text>
+<text x="280.0" y="604.5" font-size="11.5" text-anchor="end">error_type</text>
+<circle cx="290" cy="600.5" r="3" fill="none" stroke="#193B2B" stroke-width="1.1"/>
+<text x="40.0" y="620.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="74.0" y="621.5" font-size="11.5" text-anchor="start">position</text>
+<text x="280.0" y="621.5" font-size="11.5" text-anchor="end">smallint</text>
+<text x="40.0" y="637.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="74.0" y="638.5" font-size="11.5" text-anchor="start">is_active</text>
+<text x="280.0" y="638.5" font-size="11.5" text-anchor="end">boolean</text>
+<text x="513.0" y="26.4" font-size="12.5" text-anchor="middle" font-weight="700">study_days</text>
+<text x="386.0" y="45.8" font-size="9.5" text-anchor="start" font-weight="700">PK FK</text>
+<text x="420.0" y="46.5" font-size="11.5" text-anchor="start" font-weight="700">user_id</text>
+<text x="626.0" y="46.5" font-size="11.5" text-anchor="end">bigint</text>
+<text x="386.0" y="62.8" font-size="9.5" text-anchor="start" font-weight="700">PK</text>
+<text x="420.0" y="63.5" font-size="11.5" text-anchor="start" font-weight="700">study_date</text>
+<text x="626.0" y="63.5" font-size="11.5" text-anchor="end">date</text>
+<text x="513.0" y="104.4" font-size="12.5" text-anchor="middle" font-weight="700">learning_progress</text>
+<text x="386.0" y="123.8" font-size="9.5" text-anchor="start" font-weight="700">PK FK</text>
+<text x="420.0" y="124.5" font-size="11.5" text-anchor="start" font-weight="700">user_id</text>
+<text x="626.0" y="124.5" font-size="11.5" text-anchor="end">bigint</text>
+<text x="386.0" y="140.8" font-size="9.5" text-anchor="start" font-weight="700">PK FK</text>
+<text x="420.0" y="141.5" font-size="11.5" text-anchor="start" font-weight="700">item_id</text>
+<text x="626.0" y="141.5" font-size="11.5" text-anchor="end">text</text>
+<text x="386.0" y="157.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="420.0" y="158.5" font-size="11.5" text-anchor="start">cards_seen</text>
+<text x="626.0" y="158.5" font-size="11.5" text-anchor="end">smallint</text>
+<text x="386.0" y="174.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="420.0" y="175.5" font-size="11.5" text-anchor="start">practice_best</text>
+<text x="626.0" y="175.5" font-size="11.5" text-anchor="end">smallint</text>
+<circle cx="636" cy="171.5" r="3" fill="none" stroke="#193B2B" stroke-width="1.1"/>
+<text x="386.0" y="191.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="420.0" y="192.5" font-size="11.5" text-anchor="start">dictation_best</text>
+<text x="626.0" y="192.5" font-size="11.5" text-anchor="end">smallint</text>
+<circle cx="636" cy="188.5" r="3" fill="none" stroke="#193B2B" stroke-width="1.1"/>
+<text x="386.0" y="208.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="420.0" y="209.5" font-size="11.5" text-anchor="start">learned_at</text>
+<text x="626.0" y="209.5" font-size="11.5" text-anchor="end">timestamptz</text>
+<circle cx="636" cy="205.5" r="3" fill="none" stroke="#193B2B" stroke-width="1.1"/>
+<text x="386.0" y="225.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="420.0" y="226.5" font-size="11.5" text-anchor="start">started_at</text>
+<text x="626.0" y="226.5" font-size="11.5" text-anchor="end">timestamptz</text>
+<text x="386.0" y="242.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="420.0" y="243.5" font-size="11.5" text-anchor="start">updated_at</text>
+<text x="626.0" y="243.5" font-size="11.5" text-anchor="end">timestamptz</text>
+<text x="513.0" y="284.4" font-size="12.5" text-anchor="middle" font-weight="700">system_settings</text>
+<text x="386.0" y="303.8" font-size="9.5" text-anchor="start" font-weight="700">PK</text>
+<text x="420.0" y="304.5" font-size="11.5" text-anchor="start" font-weight="700">key</text>
+<text x="626.0" y="304.5" font-size="11.5" text-anchor="end">text</text>
+<text x="386.0" y="320.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="420.0" y="321.5" font-size="11.5" text-anchor="start">value</text>
+<text x="626.0" y="321.5" font-size="11.5" text-anchor="end">jsonb</text>
+<text x="386.0" y="337.8" font-size="9.5" text-anchor="start" font-weight="700">FK</text>
+<text x="420.0" y="338.5" font-size="11.5" text-anchor="start">updated_by</text>
+<text x="626.0" y="338.5" font-size="11.5" text-anchor="end">bigint</text>
+<circle cx="636" cy="334.5" r="3" fill="none" stroke="#193B2B" stroke-width="1.1"/>
+<text x="386.0" y="354.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="420.0" y="355.5" font-size="11.5" text-anchor="start">updated_at</text>
+<text x="626.0" y="355.5" font-size="11.5" text-anchor="end">timestamptz</text>
+<text x="513.0" y="396.4" font-size="12.5" text-anchor="middle" font-weight="700">admin_audit_log</text>
+<text x="386.0" y="415.8" font-size="9.5" text-anchor="start" font-weight="700">PK</text>
+<text x="420.0" y="416.5" font-size="11.5" text-anchor="start" font-weight="700">id</text>
+<text x="626.0" y="416.5" font-size="11.5" text-anchor="end">bigint</text>
+<text x="386.0" y="432.8" font-size="9.5" text-anchor="start" font-weight="700">FK</text>
+<text x="420.0" y="433.5" font-size="11.5" text-anchor="start">admin_id</text>
+<text x="626.0" y="433.5" font-size="11.5" text-anchor="end">bigint</text>
+<circle cx="636" cy="429.5" r="3" fill="none" stroke="#193B2B" stroke-width="1.1"/>
+<text x="386.0" y="449.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="420.0" y="450.5" font-size="11.5" text-anchor="start">action</text>
+<text x="626.0" y="450.5" font-size="11.5" text-anchor="end">text</text>
+<text x="386.0" y="466.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="420.0" y="467.5" font-size="11.5" text-anchor="start">target_type</text>
+<text x="626.0" y="467.5" font-size="11.5" text-anchor="end">text</text>
+<text x="386.0" y="483.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="420.0" y="484.5" font-size="11.5" text-anchor="start">target_id</text>
+<text x="626.0" y="484.5" font-size="11.5" text-anchor="end">text</text>
+<text x="386.0" y="500.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="420.0" y="501.5" font-size="11.5" text-anchor="start">before</text>
+<text x="626.0" y="501.5" font-size="11.5" text-anchor="end">jsonb</text>
+<circle cx="636" cy="497.5" r="3" fill="none" stroke="#193B2B" stroke-width="1.1"/>
+<text x="386.0" y="517.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="420.0" y="518.5" font-size="11.5" text-anchor="start">after</text>
+<text x="626.0" y="518.5" font-size="11.5" text-anchor="end">jsonb</text>
+<circle cx="636" cy="514.5" r="3" fill="none" stroke="#193B2B" stroke-width="1.1"/>
+<text x="386.0" y="534.8" font-size="9.5" text-anchor="start" font-weight="700"></text>
+<text x="420.0" y="535.5" font-size="11.5" text-anchor="start">created_at</text>
+<text x="626.0" y="535.5" font-size="11.5" text-anchor="end">timestamptz</text>
+<text x="12.0" y="667.3" font-size="9.5" text-anchor="start" font-weight="700">PK</text>
+<text x="29.2" y="667.9" font-size="11" text-anchor="start">khóa chính</text>
+<text x="94.3" y="667.3" font-size="9.5" text-anchor="start" font-weight="700">FK</text>
+<text x="111.0" y="667.9" font-size="11" text-anchor="start">khóa ngoại</text>
+<text x="176.1" y="667.3" font-size="9.5" text-anchor="start" font-weight="700">UQ</text>
+<text x="194.3" y="667.9" font-size="11" text-anchor="start">duy nhất</text>
+<circle cx="251.79000000000002" cy="664" r="3" fill="none" stroke="#193B2B" stroke-width="1.1"/>
+<text x="259.8" y="667.9" font-size="11" text-anchor="start">được để trống</text>
+<text x="372.8" y="667.9" font-size="11" text-anchor="start">đúng một</text>
+<text x="461.8" y="667.9" font-size="11" text-anchor="start">không hoặc một</text>
+<text x="583.5" y="667.9" font-size="11" text-anchor="start">không hoặc nhiều</text>
+</svg>
