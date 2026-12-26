@@ -61,26 +61,26 @@ Việc của sinh viên trong sprint: đọc lại và chuyển trạng thái tr
 
 **Produces:** 15 bảng; mỗi cột một dòng dạng `ten kieu rang_buoc, -- mô tả` để script ở Task 3 đọc được
 
-- [ ] `test_schema.sql`: nạp 15 tình huống và toàn bộ lộ trình ôn tập thật từ `prototype/app/assets/mock/`, tạo phiên mẫu, `ASSERT` từng mục ở Review Focus, các truy vấn hồ sơ lỗi, chuỗi ngày học, p50/p95; các câu ghi sai phải bị từ chối
-- [ ] Chạy trên PostgreSQL 16 trong Docker, sửa tới khi đạt
-- [ ] Danh sách giá trị `error_type`, `relevance_label` trong SQL bằng danh sách trong `analysis.py` (thêm vào `test_analysis.py`); commit `PB-18:`
+- [x] `test_schema.sql`: nạp 15 tình huống và toàn bộ lộ trình ôn tập thật từ `prototype/app/assets/mock/`, tạo phiên mẫu, `ASSERT` từng mục ở Review Focus, các truy vấn hồ sơ lỗi, chuỗi ngày học, p50/p95; các câu ghi sai phải bị từ chối
+- [x] Chạy trên PostgreSQL 16 trong Docker, sửa tới khi đạt
+- [x] Danh sách giá trị `error_type`, `relevance_label` trong SQL bằng danh sách trong `analysis.py` (thêm vào `test_analysis.py`); commit `PB-18:`
 
 ### Task 3: Hình ERD và sơ đồ thành phần (PB-18, PB-17)
 
-**Files:** Create `Docs/so_do/ve_thiet_ke.py` → `erd_tong_quat`, `erd_luyen_noi`, `erd_tai_khoan_on_tap`, `erd_quan_tri`, `tp_he_thong`, `tp_backend` (`.svg`, `.png`)
+**Files:** Create `Docs/so_do/ve_thiet_ke.py` → `erd_tong_quat`, `erd_luyen_noi`, `erd_danh_gia`, `erd_tai_khoan`, `tp_he_thong`, `tp_backend` (`.svg`, `.png`)
 
-- [ ] Đọc `schema.sql`; số bảng, cột, khóa ngoại đọc được phải bằng số trong CSDL thật
-- [ ] Script tự dừng nếu đường nối cắt qua bảng khác, hai đường chồng nhau hoặc chữ tràn ô
-- [ ] Xuất PNG, mở từng hình xem lại; commit `PB-18:`, `PB-17:`
+- [x] Đọc `schema.sql`; số bảng, cột, khóa ngoại đọc được phải bằng số trong CSDL thật
+- [x] Script tự dừng nếu đường nối cắt qua bảng khác, hai đường chồng nhau hoặc chữ tràn ô
+- [x] Xuất PNG, mở từng hình xem lại; commit `PB-18:`, `PB-17:`
 
 ### Task 4: Tài liệu
 
 **Files:** Modify `Docs/SRS_WeeSay.docx` (v0.7), `Docs/Bao_cao_DATN.docx`
 
-- [ ] SRS: hình thành phần (2.1), sửa 5.1, ERD (5.2), từ điển dữ liệu (5.3), bảng API (6.3), phụ lục A; sửa FR-STRK-01, FR-STRK-02 và ghi chú "chưa chốt" ở SD-03 theo quyết định 1 và 5
-- [ ] Báo cáo: viết mục 2.4 và 2.9; đánh lại số hình, số bảng phía sau và mọi chỗ nhắc tới chúng
-- [ ] Xuất PDF bằng Word, xem lại từng trang đã đổi; commit `PB-17:`, `PB-18:`
+- [x] SRS: hình thành phần (2.1), sửa 5.1, ERD (5.2), từ điển dữ liệu (5.3), bảng API (6.3), phụ lục A; sửa FR-STRK-01, FR-STRK-02 và ghi chú "chưa chốt" ở SD-03 theo quyết định 1 và 5
+- [x] Báo cáo: viết mục 2.4 và 2.9; đánh lại số hình, số bảng phía sau và mọi chỗ nhắc tới chúng
+- [x] Xuất PDF bằng Word, xem lại từng trang đã đổi; commit `PB-17:`, `PB-18:`
 
 ### Task 5: Ghi nhận
 
-- [ ] `AGENTS.md` (quyết định, cấu trúc repo), `PROGRESS.md` (đồng bộ Sheet, nhật ký); commit
+- [x] `AGENTS.md` (quyết định, cấu trúc repo), `PROGRESS.md` (đồng bộ Sheet, nhật ký); commit

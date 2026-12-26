@@ -3,14 +3,14 @@
 Bản chụp ngắn của Google Sheet "Tiến độ đồ án tốt nghiệp" cho agent không đọc được Sheet. Lệch nhau thì theo Sheet:
 https://docs.google.com/spreadsheets/d/1qoR48O5YfPbe9g1Nq3n3hfsmzd9y-R3H5yKsKuLvH9s/edit
 
-**Đồng bộ lần cuối:** 25/12/2026 (Claude Code).
+**Đồng bộ lần cuối:** 26/12/2026 (Claude Code).
 
 ## Sprint hiện tại
 
-- **Sprint 2** (15/12 – 28/12/2026), còn 3 ngày. Mục tiêu: phân tích yêu cầu (BPMN, yêu cầu, use case, user story, ma trận truy vết, kiểm chứng bằng prototype), viết chương tổng quan.
-- Cam kết 20 điểm, đã xong 0: 6 việc đã có sản phẩm chờ sinh viên đọc lại và chuyển sang Xong, PB-16 còn buổi thử với người dùng. Toàn dự án: 7/216 điểm (3%), vận tốc trung bình 3,5 điểm/sprint.
+- **Sprint 2** (15/12 – 28/12/2026), còn 2 ngày. Mục tiêu: phân tích yêu cầu (BPMN, yêu cầu, use case, user story, ma trận truy vết, kiểm chứng bằng prototype), viết chương tổng quan.
+- Cam kết 20 điểm, đã xong 0: 6 việc đã có sản phẩm chờ sinh viên đọc lại và chuyển sang Xong, PB-16 còn buổi thử với người dùng. Toàn dự án: 23/216 điểm (11%, gồm PB-20, PB-21, PB-68 của sprint 4 và 7 làm xong sớm), vận tốc trung bình 3,5 điểm/sprint.
 - Sprint 1 đã kết thúc: xong 2/16 điểm (PB-05), PB-06..PB-10 còn "Đang làm". Sprint 0: 5/7 điểm, còn PB-01 chờ GVHD.
-- Sprint 3 (29/12/2026 – 11/01/2027): kiến trúc, CSDL, JSON Schema, cam kết 8 điểm.
+- Sprint 3 (29/12/2026 – 11/01/2027): kiến trúc, CSDL, JSON Schema, cam kết 8 điểm. Làm trước hạn từ 26/12: PB-17, PB-18, PB-19 đã có đủ sản phẩm, chờ sinh viên đọc lại và chuyển sang Xong. Kế hoạch: `Docs/superpowers/plans/2026-12-26-sprint-3-thiet-ke.md`.
 
 ## Việc đang làm
 
@@ -31,18 +31,23 @@ Trạng thái theo Sheet. Cột "Agent" là phân công đề xuất (Sheet chư
 | PB-14 | Rà soát user story, bổ sung tiêu chí chấp nhận | Đang làm (Sprint 2) | Claude | Đã sửa cột "Tiêu chí chấp nhận" trên Sheet; chờ duyệt |
 | PB-15 | Ma trận truy vết | Đang làm (Sprint 2) | Claude | `Docs/Ma_tran_truy_vet_WeeSay.xlsx`, 98 ca kiểm thử chưa chạy (`f7b44ef`); chờ duyệt |
 | PB-16 | Kiểm chứng bằng prototype | Đang làm (Sprint 2) | Sinh viên | Bộ kiểm chứng xong (`1c29a89`); sinh viên thử với 3–5 người và cô |
-| PB-17 | Kiến trúc hệ thống | Đang làm (Sprint 3) | Claude | 6 biểu đồ tuần tự làm trước (`717439a`); còn sơ đồ thành phần |
+| PB-17 | Kiến trúc hệ thống | Đang làm (Sprint 3) | Claude | 2 sơ đồ thành phần, vẽ lại luồng một lượt nói (`344cf7e`); SRS v0.7 mục 2.1 (`411be52`), báo cáo mục 2.4 (`ec6596d`); chờ duyệt |
+| PB-18 | Thiết kế CSDL (ERD) | Backlog (Sprint 3) | Claude | `backend/db/schema.sql` 15 bảng, chạy đạt trên PostgreSQL 16 (`01f1ab9`); 4 ERD (`d7cee52`); SRS mục 5 và 47 API ở mục 6.3 (`411be52`), báo cáo mục 2.9 (`ec6596d`); chờ duyệt |
+| PB-19 | JSON Schema và Pydantic model | Backlog (Sprint 3) | Claude | `backend/app/analysis.py`, đạt 5 mẫu hợp lệ và 2 mẫu lỗi (`1e4224e`); SRS phụ lục A (`411be52`); chờ duyệt |
+| PB-20, PB-21 | 15 tình huống; prompt v1 | Xong (Sprint 4) | Claude | `Docs/Tinh_huong_15.md`; `experiments/pb21_prompt_v1/` |
 | PB-54 | Chương tổng quan | Đang làm (Sprint 2) | Claude | Chương 1 viết đủ (`79185c2`); chờ duyệt |
-| PB-55 | Chương phân tích và thiết kế | Đang làm (Sprint 4) | Claude | Mục 2.1, 2.2.2, 2.3, 2.5–2.7 làm trước (`36693c9`) |
+| PB-55 | Chương phân tích và thiết kế | Đang làm (Sprint 4) | Claude | Mục 2.1, 2.2.2, 2.3, 2.5–2.7 (`36693c9`), 2.4 và 2.9 (`ec6596d`) làm trước; còn 2.2.1, 2.2.3, 2.8, 2.10–2.12 |
 | PB-61..PB-67 | Chuỗi ngày học, lộ trình ôn tập (từ vựng, ngữ pháp, IPA), lịch sử bài ôn, cài đặt, đăng xuất | Đang làm | Claude | Prototype xong (commit `0c738ac`), bố cục gọn (`a90fdf5`); PB-62..64: nút nghe phát tiếng thật, tiến độ lưu trên máy (24/12); PB-62: làm lại phần từ vựng thành lộ trình có học thẻ, luyện tập, nghe viết, nút nói (25/12); còn nội dung đầy đủ (PB-68) và backend ở sprint 6–8 |
-| PB-68 | Soạn đủ nội dung lộ trình ôn tập | Backlog (Sprint 7) | Sinh viên | Từ vựng đủ 28 bài, 435 từ (25/12), nội dung ở Google Sheet "Nội dung lộ trình ôn tập WeeSay", nạp bằng `backend/import_learning.py`; chờ sinh viên duyệt từng bài (cột Duyệt). Ngữ pháp và IPA vẫn là bản mẫu |
+| PB-68 | Soạn đủ nội dung lộ trình ôn tập | Xong (Sprint 7) | Sinh viên | Từ vựng đủ 28 bài, 435 từ (25/12), nội dung ở Google Sheet "Nội dung lộ trình ôn tập WeeSay", nạp bằng `backend/import_learning.py`; chờ sinh viên duyệt từng bài (cột Duyệt). Ngữ pháp và IPA vẫn là bản mẫu |
 
 ## Vướng mắc / đề xuất
 
 - Codex rời nhóm từ 11/12/2026 (hết gói): các việc test, review, script thử nghiệm ghi cho Codex dưới đây chuyển cho Claude Code. Sinh viên đổi cột "Agent phụ trách" trong Sheet (PB-09 và các việc khác đang ghi Codex).
 
 - PB-01 chờ GVHD chốt bản đề cương cuối.
-- Sprint 2, cần sinh viên chốt (25/12/2026): (1) các chỉ số đề xuất của NFR trong SRS; (2) NFR-09 chỉ cho gửi dữ liệu thật tới Gemini, trái với dự phòng GPT/Claude ở NFR-02 và FR-ADM-25..27: đề xuất cho dự phòng nếu màn đồng ý nêu đủ 3 nhà cung cấp và đều dùng gói trả phí; (3) Gemini 3.5 Flash-Lite giá 0,30/2,50 USD mỗi 1 triệu token vào/ra, GPT-6 Luna và Claude Haiku 5.5 là 0,10/0,50: xem lại mô hình chính theo số liệu chương 4; (4) điểm PB-25, PB-29, PB-65 và ưu tiên PB-39, PB-40 (thấp hơn UR-09, UR-10); (5) PB-18 ghi "ERD 9 bảng" nhưng thiết kế có 14 thực thể; (6) mục 2.2.1 và 2.2.3 của báo cáo chưa có việc trong backlog.
+- Sprint 2, cần sinh viên chốt (25/12/2026): (1) các chỉ số đề xuất của NFR trong SRS; (2) NFR-09 chỉ cho gửi dữ liệu thật tới Gemini, trái với dự phòng GPT/Claude ở NFR-02 và FR-ADM-25..27: đề xuất cho dự phòng nếu màn đồng ý nêu đủ 3 nhà cung cấp và đều dùng gói trả phí; (3) Gemini 3.5 Flash-Lite giá 0,30/2,50 USD mỗi 1 triệu token vào/ra, GPT-6 Luna và Claude Haiku 5.5 là 0,10/0,50: xem lại mô hình chính theo số liệu chương 4; (4) điểm PB-25, PB-29, PB-65 và ưu tiên PB-39, PB-40 (thấp hơn UR-09, UR-10); (5) PB-18 ghi "ERD 9 bảng" nhưng thiết kế chốt 15 bảng: đổi chữ trên Sheet; (6) mục 2.2.1 và 2.2.3 của báo cáo chưa có việc trong backlog.
+- Sprint 3, cần sinh viên xem (26/12/2026): (1) PB-68 đang Xong nhưng tiêu chí trên Sheet ghi mỗi cấp ngữ pháp từ 8 chủ điểm, app mới có 3 mỗi cấp (18/48): sửa tiêu chí hoặc mở lại việc; (2) PB-61 trên Sheet ghi chuỗi ngày học tính từ bảng `sessions`, nay tính từ `study_days`; (3) đăng xuất ở một máy là đăng xuất mọi máy (`token_version`, SRS mục 5.2): đồng ý thì giữ, không thì thêm bảng phiên đăng nhập; (4) tệp ghi âm tối đa 60 giây, 5 MB (SRS mục 6.3) là đề xuất, chưa chốt.
+- Khi làm backend và nối app (Claude): (1) PB-26: không lấy thẳng `vocab.used` của LLM: 5/57 lượt dev của v1.1 few-shot liệt kê từ mục tiêu không có trong câu (S021 "order", S033 "recommend", S087 và S090 "breakfast", S236 "contact"), backend tự so khớp trong câu; (2) PB-31..PB-34: đổi tên trường trong `prototype/app/lib/models/session.dart` theo SRS mục 6.3 (`positive_note_vi` → `praise_vi`, `vocab.missed` → `vocab.unused`, `milestones_completed` → `milestones_reached`…) và bỏ `overall_comment_vi` vì không màn nào hiện; (3) PB-40: cần nhớ lần đã hỏi lên trình độ để không hỏi lặp lại.
 - PB-21: prompt v1.1 few-shot trên `gemini-3.5-flash-lite` là cấu hình đề xuất (chi tiết tab "Thử nghiệm prompt"). Sinh viên xem các dòng "Cần xem nhãn" (S008, S015, S079, S183, S176, S237) khi duyệt file nháp; thống nhất loại lỗi cho cấu trúc động từ (S183, S280) trong hướng dẫn gán nhãn (PB-22). Đề cương còn ghi Gemini 3.1 Flash-Lite (SRS đã sửa thành 3.5): báo cô việc đổi sang 3.5. Văn bản prompt mẫu ở ADM-08 (`lib/admin/admin_data.dart`) vẫn là bản rút gọn.
 - Antigravity tạm dừng từ 10/12/2026 (hết gói). Việc giao diện tạm giao cho Claude Code.
 - PB-62, PB-68 (25/12/2026): sinh viên duyệt 28 bài từ vựng ở cột Duyệt trong Google Sheet "Nội dung lộ trình ôn tập WeeSay" (16 bài lấy từ TL-18 do Claude viết nghĩa và câu ví dụ), thử nút nghe, nút nói trên điện thoại thật, và cho biết TL-18 lấy từ nguồn nào để ghi vào báo cáo.
@@ -117,3 +122,4 @@ Mỗi phiên thêm một dòng ở cuối: ngày | agent | mã PB | đã làm | 
 - 25/12/2026 | Claude Code | PB-68 | Đưa từ vựng TL-18 vào app theo cách sinh viên chọn (chọn lọc A2–B2): thêm 16 bài, 253 từ (tổng 28 bài, 435 từ); dựng lại tab Bài từ vựng và Từ vựng trong Sheet nội dung (3 tab cũ đổi tên và ẩn); script `backend/import_learning.py` kiểm tra CSV rồi sinh phần từ vựng của `learning_path.json`; thêm 16 biểu tượng bài; ô chữ nghe viết dễ đọc hơn với từ trên 10 chữ. Analyze sạch, 39/39 test; quét 343 từ A2–B2 qua học thẻ và nghe viết ở 360×640, cỡ chữ 1,0 và 1,3: không tràn. Chưa thử trên điện thoại thật | commit này
 - 26/12/2026 | Claude Code | PB-62 | Thử vẽ nốt 12 khung từ vựng trên Figma: chưa vẽ được vì hết lượt gọi MCP. Đã đọc file thật và đối chiếu 56 mã nút; sửa số liệu trong `experiments/pb62_figma_vocab/code.js` theo 28 bài, 435 từ; gộp vẽ và chụp kiểm tra vào một lượt gọi; chạy lại trên bản giả lập đạt cả 3 cách chạy. Cách chạy tiếp ghi ở mục Vướng mắc | commit này
 - 26/12/2026 | Claude Code | PB-62 | Sinh viên chọn tự chạy plugin trong Figma desktop. Sửa plugin: mở nhầm file thì dừng, không vẽ; tải trang 01 (chứa component) trước khi vẽ; vẽ xong chọn sẵn 14 khung để xuất ảnh kiểm tra. Chạy đạt trên bản giả lập, chưa chạy trong Figma thật | commit này
+- 26/12/2026 | Claude Code | PB-17, PB-18, PB-19 | Lên kế hoạch và làm sớm Sprint 3. `schema.sql` 15 bảng (thêm `study_days` vì `learning_progress` làm mất ngày học cũ), kiểm tra trên PostgreSQL 16 bằng 15 tình huống, 90 mục ôn tập, 5 kết quả mẫu, 20 câu ghi sai đều bị chặn; `analysis.py` thành nguồn duy nhất của schema phân tích, JSON Schema không đổi so với bản đã đo ngày 14/12; script vẽ ERD và sơ đồ thành phần đọc thẳng `schema.sql`; SRS v0.7 (2.1, 5, 6.3 với 47 API phủ 92 yêu cầu, phụ lục A), ma trận truy vết theo v0.7, báo cáo mục 2.4 và 2.9. PostgreSQL dùng image Docker `postgres:16`. Chưa ghi Sheet, chưa push | f53fb09 → commit này
