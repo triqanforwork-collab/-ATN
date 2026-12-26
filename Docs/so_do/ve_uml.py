@@ -185,12 +185,14 @@ def tuan_tu():
     s.frag('loop', 'tới khi đúng mã; hết hạn thì gửi lại mã'); s.msg('nh', 'ud', 'Nhập mã'); s.msg('ud', 'be', 'Xác minh mã', act=True); s.msg('be', 'db', 'Đọc mã, thời hạn'); s.self_('be', 'Đối chiếu mã, thời hạn', 100); s.ret('be', 'ud', 'Đúng, sai hoặc hết hạn'); s.off('be'); s.end()
     s.msg('nh', 'ud', 'Nhập mật khẩu mới hai lần'); s.msg('ud', 'be', 'Đặt mật khẩu mới', act=True); s.msg('be', 'db', 'Lưu mật khẩu đã băm, hủy mã'); s.ret('be', 'ud', 'Đã đổi mật khẩu'); s.off('be'); s.ret('ud', 'nh', 'Màn đăng nhập'); s.off('ud'); s.save()
     # SD-03
-    s = Seq('sd_03_mot_luot_noi', 'Biểu đồ tuần tự: một lượt nói', 'Ghi âm, nhận dạng giọng nói, gọi LLM song song để nhập vai và phân tích, lưu kết quả, hiển thị góp ý.', [NH, UD, BE, ('wh', 'Whisper (Groq)'), ('lm', 'Lớp trung gian LLM'), DB])
+    s = Seq('sd_03_mot_luot_noi', 'Biểu đồ tuần tự: một lượt nói', 'Ghi âm, nhận dạng giọng nói, gọi LLM song song để nhập vai và phân tích; ứng dụng nhận lời đáp ngay rồi hỏi lại góp ý.', [NH, UD, BE, ('wh', 'Whisper (Groq)'), ('lm', 'Lớp trung gian LLM'), DB])
     s.msg('nh', 'ud', 'Giữ nút micro, nói, nhả nút', act=True); s.msg('ud', 'be', 'Gửi tệp ghi âm', act=True); s.self_('be', 'Lưu tệp ghi âm', 100); s.msg('be', 'wh', 'Nhận dạng giọng nói', act=True); s.ret('wh', 'be', 'Văn bản, mốc thời gian'); s.off('wh')
     s.frag('break', 'bản ghi không có lời nói'); s.ret('be', 'ud', 'Chưa nghe rõ'); s.ret('ud', 'nh', 'Mời nói lại'); s.end()
-    s.frag('par', 'nhập vai'); s.msg('be', 'lm', 'Tạo lời đáp theo vai, mốc và lịch sử hội thoại', act=True); s.ret('lm', 'be', 'Lời đáp'); s.off('lm'); s.ret('be', 'ud', 'Câu đã nhận dạng, lời đáp'); s.ret('ud', 'nh', 'Hiển thị, đọc lời đáp')
-    s.els('phân tích'); s.msg('be', 'lm', 'Phân tích câu nói theo ngữ cảnh, từ vựng mục tiêu', act=True); s.ret('lm', 'be', 'Kết quả phân tích đúng schema'); s.off('lm'); s.self_('be', 'Tính độ trôi chảy từ mốc thời gian', 150); s.end(); s.msg('be', 'db', 'Lưu lượt nói, lời đáp, góp ý và lỗi')
-    s.ret('be', 'ud', 'Góp ý, số mốc đã đạt'); s.off('be'); s.ret('ud', 'nh', 'Cập nhật số mốc'); s.frag('opt', 'chế độ luyện tập'); s.ret('ud', 'nh', 'Chấm xanh hoặc vàng'); s.end(); s.off('ud'); s.save()
+    s.msg('be', 'db', 'Lưu lượt nói, độ trôi chảy tính từ mốc thời gian')
+    s.frag('par', 'nhập vai'); s.msg('be', 'lm', 'Tạo lời đáp theo vai, mốc và lịch sử hội thoại', act=True); s.ret('lm', 'be', 'Lời đáp'); s.off('lm'); s.msg('be', 'db', 'Lưu lời đáp'); s.ret('be', 'ud', 'Câu nghe được, lời đáp'); s.ret('ud', 'nh', 'Hiển thị, đọc lời đáp')
+    s.els('phân tích'); s.msg('be', 'lm', 'Phân tích câu nói theo ngữ cảnh, từ vựng mục tiêu', act=True); s.ret('lm', 'be', 'Kết quả phân tích đúng schema'); s.off('lm'); s.msg('be', 'db', 'Lưu góp ý, lỗi, từ mục tiêu đã dùng'); s.end()
+    s.frag('loop', 'mỗi giây, tới khi chấm xong hoặc quá 30 giây'); s.msg('ud', 'be', 'Hỏi góp ý của lượt'); s.ret('be', 'ud', 'Đang chấm, hoặc góp ý'); s.end(); s.off('be')
+    s.ret('ud', 'nh', 'Cập nhật mốc, góp ý'); s.off('ud'); s.save()
     # SD-04
     s = Seq('sd_04_goi_llm', 'Biểu đồ tuần tự: gọi LLM có thử lại và dự phòng', 'Lớp trung gian gọi mô hình chính, thử lại, chuyển mô hình dự phòng và báo lỗi trung thực khi mọi mô hình lỗi.', [('be', 'Backend'), ('lt', 'Lớp trung gian LLM'), ('m1', 'Mô hình chính'), ('m2', 'Mô hình dự phòng'), DB])
     s.msg('be', 'lt', 'Prompt, schema', act=True); s.msg('lt', 'db', 'Đọc cấu hình: thứ tự mô hình, thời gian chờ', act=True); s.ret('db', 'lt', 'Cấu hình đang áp dụng'); s.off('db')
@@ -201,7 +203,7 @@ def tuan_tu():
     s = Seq('sd_05_tong_ket_goi_y', 'Biểu đồ tuần tự: kết thúc phiên, tổng kết và gợi ý', 'Tính tổng kết phiên khi kết thúc, rồi tính hồ sơ lỗi và gợi ý tình huống khi về trang chủ.', [NH, UD, BE, DB])
     s.msg('nh', 'ud', 'Bấm Kết thúc', act=True); s.frag('opt', 'còn mốc chưa đạt'); s.ret('ud', 'nh', 'Hỏi xác nhận'); s.msg('nh', 'ud', 'Chọn Kết thúc'); s.end(); s.msg('ud', 'be', 'Kết thúc phiên', act=True)
     s.frag('break', 'phiên chưa có lượt nói'); s.ret('be', 'ud', 'Không có tổng kết'); s.ret('ud', 'nh', 'Trang chủ'); s.end()
-    s.msg('be', 'db', 'Đọc lượt nói, góp ý, lỗi', act=True); s.ret('db', 'be', 'Dữ liệu của phiên'); s.off('db'); s.self_('be', 'Tính điểm 4 tiêu chí, lỗi lặp lại, mốc đã đạt', 160); s.msg('be', 'db', 'Lưu tổng kết, đóng phiên'); s.ret('be', 'ud', 'Tổng kết phiên'); s.off('be'); s.ret('ud', 'nh', 'Màn tổng kết')
+    s.msg('be', 'db', 'Đọc lượt nói, góp ý, lỗi', act=True); s.ret('db', 'be', 'Dữ liệu của phiên'); s.off('db'); s.self_('be', 'Tính điểm 4 tiêu chí, lỗi lặp lại, mốc đã đạt', 160); s.msg('be', 'db', 'Lưu tổng kết, ngày học, đóng phiên'); s.ret('be', 'ud', 'Tổng kết phiên'); s.off('be'); s.ret('ud', 'nh', 'Màn tổng kết')
     s.msg('nh', 'ud', 'Về trang chủ'); s.msg('ud', 'be', 'Lấy gợi ý tình huống', act=True); s.msg('be', 'db', 'Đọc hồ sơ, lỗi các phiên gần nhất, tình huống', act=True); s.ret('db', 'be', 'Dữ liệu tính gợi ý'); s.off('db'); s.self_('be', 'Tính hồ sơ lỗi, chọn tình huống theo luật', 160); s.msg('be', 'db', 'Lưu gợi ý kèm lý do')
     s.ret('be', 'ud', '1–2 tình huống kèm lý do'); s.off('be'); s.ret('ud', 'nh', 'Trang chủ có gợi ý mới'); s.off('ud'); s.save()
     # SD-06
