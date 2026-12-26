@@ -11,7 +11,9 @@ await Promise.all([...['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold', 'Bl
 
 // ---------- hàm dựng hình
 const vars = {}; for (const v of await figma.variables.getLocalVariablesAsync('COLOR')) vars[v.name.replace('color/', '')] = v;
-const P = n => figma.variables.setBoundVariableForPaint({ type: 'SOLID', color: { r: 0, g: 0, b: 0 } }, 'color', vars[n]);
+// Đặt sẵn màu thật của biến vào nền: khung cũ đã gắn đúng biến đó thì Figma không tính lại màu, để nền đen là hiện đen
+const rgb = v => { const x = Object.values(v.valuesByMode)[0]; return x.type === 'VARIABLE_ALIAS' ? rgb(Object.values(vars).find(w => w.id === x.id)) : { r: x.r, g: x.g, b: x.b }; };
+const P = n => figma.variables.setBoundVariableForPaint({ type: 'SOLID', color: rgb(vars[n]) }, 'color', vars[n]);
 const styleBy = {}; for (const s of await figma.getLocalTextStylesAsync()) { const k = s.fontSize + s.fontName.style; styleBy[k] = styleBy[k] || s.id; }
 const N = {}; const get = async id => N[id] || (N[id] = await figma.getNodeByIdAsync(id));
 const T = async (ch, size, st, color, o = {}) => {
@@ -187,9 +189,10 @@ const quiz = async (f, pct, label, ask, prompt, opts) => {
   for (const [t, s] of opts) { const o = await inst('42:516', s || 'Thường', { 'Đáp án': t }); o.name = 'Đáp án · ' + t; os.push(o); }
   put(f, box('VERTICAL', { name: 'Câu hỏi', w: 350 }, [await T(ask, 16, 'Regular', 'textMuted', { lh: 145 }), await T(prompt, 32, 'Black', 'darkGreen'), box('VERTICAL', { name: 'Các đáp án', gap: 12, p: [14, 0, 0, 0] }, os)]), 20, 116);
 };
-await quiz(S['05'], .4, '4/10', 'Từ nào có nghĩa là', 'mẹ', [['father'], ['mother', 'Đúng'], ['sister'], ['aunt']]);
+// Số câu theo buildQuiz của app: câu lẻ cho nghĩa chọn từ, câu chẵn cho từ chọn nghĩa
+await quiz(S['05'], .5, '5/10', 'Từ nào có nghĩa là', 'mẹ', [['father'], ['mother', 'Đúng'], ['sister'], ['aunt']]);
 await feedback(S['05'], true, 'Đúng rồi!', null, 'Câu tiếp', S['05a'].id);
-await quiz(S['05a'], .5, '5/10', 'Từ này nghĩa là gì', 'sister', [['bố mẹ'], ['anh trai, em trai', 'Sai'], ['em bé'], ['chị gái, em gái', 'Đúng']]);
+await quiz(S['05a'], .6, '6/10', 'Từ này nghĩa là gì', 'sister', [['bố mẹ'], ['anh trai, em trai', 'Sai'], ['em bé'], ['chị gái, em gái', 'Đúng']]);
 await feedback(S['05a'], false, 'Đáp án: chị gái, em gái', null, 'Câu tiếp', S['05b'].id);
 
 // ---------- LEARN-06, 06a nghe viết
@@ -267,15 +270,17 @@ return { frames: Object.values(S).map(f => f.name), links: links.length - failed
 
 // ---------- phần chạy như plugin trong Figma desktop (use_figma không cần phần này)
 (async () => {
-  const p01 = await figma.getNodeByIdAsync('13:168');
-  if (!p01 || p01.type !== 'PAGE') return figma.closePlugin('Chưa vẽ gì: hãy mở file WeeSay rồi chạy lại plugin.');
+  const pages = await Promise.all(['13:168', '13:169'].map(id => figma.getNodeByIdAsync(id)));
+  if (!pages.every(p => p && p.type === 'PAGE')) return figma.closePlugin('Chưa vẽ gì: hãy mở file WeeSay rồi chạy lại plugin.');
   try {
-    await p01.loadAsync(); // component nằm ở trang 01, plugin chỉ tự tải trang đang mở
-    let luu = false; // lưu một bản trong Version history để khôi phục nếu vẽ hỏng; không lưu được thì vẫn vẽ và báo rõ
-    try { luu = !!await figma.saveVersionHistoryAsync('Trước khi vẽ khung từ vựng (PB-62)'); } catch (e) { console.error(e); }
+    for (const p of pages) await p.loadAsync(); // component nằm ở trang 01, khung vẽ ở trang 03
+    // Lưu một bản trong Version history để khôi phục nếu vẽ hỏng; chỉ lưu ở lần vẽ đầu. Không lưu được thì vẫn vẽ và báo rõ
+    let luu = (await figma.getNodeByIdAsync('25:2084')).children.some(c => c.name.startsWith('LEARN-04b'));
+    if (!luu) try { luu = !!await figma.saveVersionHistoryAsync('Trước khi vẽ khung từ vựng (PB-62)'); } catch (e) { console.error(e); }
     const r = await main();
     console.log(r);
     const check = await Promise.all(r.check.map(id => figma.getNodeByIdAsync(id)));
+    for (const f of check) f.exportSettings = [{ format: 'PNG', constraint: { type: 'SCALE', value: 2 } }]; // Ctrl+Shift+E là xuất được ngay
     figma.currentPage.selection = check; figma.viewport.scrollAndZoomIntoView(check.slice(0, -1)); // chọn sẵn 14 khung để xuất ảnh kiểm tra
     figma.closePlugin(`Xong ${r.frames.length} khung, ${r.links} liên kết${r.failed.length ? `, ${r.failed.length} liên kết lỗi (xem console)` : ''}${luu ? '' : ' (không lưu được bản dự phòng)'}`);
   } catch (e) { console.error(e); figma.closePlugin('Lỗi: ' + e.message + '. Bấm Ctrl+Z để hoàn tác.'); }
