@@ -1,6 +1,7 @@
 // PB-62: vẽ lại mockup từ vựng (LEARN-01..06a, ACC-01b) trong file Figma WeeSay cho khớp app.
 // Chạy trong Figma desktop: Plugins → Development → Import plugin from manifest… → chọn manifest.json.
-// Hoặc chạy thân hàm main() qua công cụ use_figma của Figma MCP.
+// Hoặc chạy thân hàm main() qua công cụ use_figma của Figma MCP. Gói Starter rất ít lượt gọi: gửi lệnh vẽ này
+// trước tiên, đừng tốn lượt đọc file để kiểm tra (mã nút đã đối chiếu với file ngày 26/12/2026).
 // Chạy lại nhiều lần được: khung có sẵn thì vẽ đè, không tạo bản trùng.
 // Mã nút (vd '42:79') là của file TSfKMIgJf5YuuRQGrnnFB5, chỉ dùng cho file đó.
 async function main() {
@@ -214,8 +215,8 @@ const dictation = async (f, pct, typed, checked) => {
 await dictation(S['06'], 2 / 15, 'mot', false); await dictation(S['06a'], 3 / 15, 'mother', true);
 
 // ---------- LEARN-01 số bài, số từ; tên trình độ và biểu tượng ABC ở cả tab Ngữ pháp
-for (const [id, ch] of [['25:1436', '12 bài · 144 từ · đã xong 2 bài'], ['25:1472', 'A1 · 6 bài · 92 từ'], ['25:1476', '1/6'], ['25:1485', 'A2 · 2 bài · 20 từ'], ['25:1498', 'B1 · 2 bài · 16 từ'], ['25:1511', 'B2 · 2 bài · 16 từ']]) await setText(id, ch);
-const a1 = await get('25:1474'); a1.children[0].resize(a1.width / 6, a1.children[0].height);
+for (const [id, ch] of [['25:1436', '28 bài · 435 từ · đã xong 2 bài'], ['25:1472', 'A1 · 6 bài · 92 từ'], ['25:1476', '1/6'], ['25:1485', 'A2 · 3 bài · 48 từ'], ['25:1489', '1/3'], ['25:1498', 'B1 · 7 bài · 109 từ'], ['25:1502', '0/7'], ['25:1511', 'B2 · 12 bài · 186 từ'], ['25:1515', '0/12']]) await setText(id, ch);
+for (const [id, pct] of [['25:1474', 1 / 6], ['25:1487', 1 / 3]]) { const b = await get(id); b.children[0].resize(b.width * pct, b.children[0].height); }
 for (const id of ['25:1409', '25:1559']) for (const t of (await get(id)).findAllWithCriteria({ types: ['TEXT'] })) if (/^(Sơ cấp|Tiền trung cấp|Trung cấp|Cao cấp|Thành thạo)$/.test(t.characters)) await setText(t.id, 'Trình độ ' + t.characters.toLowerCase());
 for (const id of ['25:1468', '25:1618']) { const n = await get(id); n.swapComponent(await get('42:51')); tint(n, 'level/A1-fg'); }
 
@@ -256,6 +257,11 @@ for (const [n, id] of links) {
   try { await n.setReactionsAsync([{ trigger: { type: 'ON_CLICK' }, actions: [{ type: 'NODE', destinationId: id, navigation: 'NAVIGATE', transition: { type: 'DISSOLVE', easing: { type: 'EASE_OUT' }, duration: .2 }, preserveScrollPosition: false }] }]); }
   catch (e) { failed.push(`${n.name} (${n.id}) → ${id}`); }
 }
+// ---------- qua use_figma thì chụp luôn trong cùng lượt gọi; plugin thường không có screenshot() nên bỏ qua
+try {
+  let acc = await get('25:2355'); while (acc.parent.type !== 'SECTION') acc = acc.parent;
+  for (const f of [await get('25:1409'), ...Object.values(S), acc]) await f.screenshot({ scale: .75 });
+} catch (e) { /* phần đã vẽ không bị ảnh hưởng */ }
 return { frames: Object.values(S).map(f => f.name), links: links.length - failed.length, failed };
 }
 main().then(r => { console.log(r); figma.closePlugin(`Xong ${r.frames.length} khung, ${r.links} liên kết${r.failed.length ? `, ${r.failed.length} liên kết lỗi (xem console)` : ''}`); }, e => { console.error(e); figma.closePlugin('Lỗi: ' + e.message + '. Bấm Ctrl+Z để hoàn tác.'); });
