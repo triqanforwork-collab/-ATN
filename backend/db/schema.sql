@@ -108,7 +108,7 @@ CREATE INDEX sessions_by_user ON sessions (user_id, started_at);
 CREATE TABLE turns (
     id               bigint      GENERATED ALWAYS AS IDENTITY PRIMARY KEY, -- mã lượt
     session_id       bigint      NOT NULL REFERENCES sessions ON DELETE CASCADE, -- phiên luyện
-    turn_no          smallint    NOT NULL CHECK (turn_no >= 1), -- thứ tự lượt trong phiên; ứng dụng gửi trùng thì bị từ chối
+    turn_no          smallint    NOT NULL CHECK (turn_no >= 1), -- thứ tự lượt trong phiên; ứng dụng gửi lại cùng một lượt thì chỉ lưu một lần
     audio_path       text        NOT NULL, -- đường dẫn tệp ghi âm trong thư mục riêng của người học
     transcript       text        NOT NULL CHECK (transcript <> ''), -- câu đã nhận dạng
     words            jsonb       NOT NULL, -- mốc bắt đầu và kết thúc của từng từ
