@@ -258,10 +258,23 @@ for (const [n, id] of links) {
   catch (e) { failed.push(`${n.name} (${n.id}) → ${id}`); }
 }
 // ---------- qua use_figma thì chụp luôn trong cùng lượt gọi; plugin thường không có screenshot() nên bỏ qua
+let acc = await get('25:2355'); while (acc.parent.type !== 'SECTION') acc = acc.parent; // khung ACC-01b
 try {
-  let acc = await get('25:2355'); while (acc.parent.type !== 'SECTION') acc = acc.parent;
   for (const f of [await get('25:1409'), ...Object.values(S), acc]) await f.screenshot({ scale: .75 });
 } catch (e) { /* phần đã vẽ không bị ảnh hưởng */ }
-return { frames: Object.values(S).map(f => f.name), links: links.length - failed.length, failed };
+return { frames: Object.values(S).map(f => f.name), links: links.length - failed.length, failed, check: ['25:1409', ...Object.values(S).map(f => f.id), acc.id] };
 }
-main().then(r => { console.log(r); figma.closePlugin(`Xong ${r.frames.length} khung, ${r.links} liên kết${r.failed.length ? `, ${r.failed.length} liên kết lỗi (xem console)` : ''}`); }, e => { console.error(e); figma.closePlugin('Lỗi: ' + e.message + '. Bấm Ctrl+Z để hoàn tác.'); });
+
+// ---------- phần chạy như plugin trong Figma desktop (use_figma không cần phần này)
+(async () => {
+  const p01 = await figma.getNodeByIdAsync('13:168');
+  if (!p01 || p01.type !== 'PAGE') return figma.closePlugin('Chưa vẽ gì: hãy mở file WeeSay rồi chạy lại plugin.');
+  try {
+    await p01.loadAsync(); // component nằm ở trang 01, plugin chỉ tự tải trang đang mở
+    const r = await main();
+    console.log(r);
+    const check = await Promise.all(r.check.map(id => figma.getNodeByIdAsync(id)));
+    figma.currentPage.selection = check; figma.viewport.scrollAndZoomIntoView(check.slice(0, -1)); // chọn sẵn 14 khung để xuất ảnh kiểm tra
+    figma.closePlugin(`Xong ${r.frames.length} khung, ${r.links} liên kết${r.failed.length ? `, ${r.failed.length} liên kết lỗi (xem console)` : ''}`);
+  } catch (e) { console.error(e); figma.closePlugin('Lỗi: ' + e.message + '. Bấm Ctrl+Z để hoàn tác.'); }
+})();
