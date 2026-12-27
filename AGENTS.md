@@ -91,6 +91,7 @@ Mục đích so sánh 3 mô hình: **chọn mô hình cho sản phẩm dựa tr�
 - Log máy chủ không có câu nói của người học và khóa API. Lỗi của thư viện HTTP và PostgreSQL chỉ ghi tên lỗi, vì nội dung lỗi có thể in cả khóa hoặc cả dòng dữ liệu.
 - Gọi LLM qua một lớp trung gian có 2 hàm `reply()` (nhập vai) và `analyze()` (phân tích), mỗi hàm 3 cài đặt (Gemini/GPT/Claude); đổi mô hình bằng cấu hình.
 - JWT mang `token_version` của tài khoản; đăng xuất, đổi mật khẩu, khóa tài khoản thì tăng 1 để mọi JWT cũ hết hiệu lực (đăng xuất ở một máy là đăng xuất mọi máy).
+- Mã OTP và đăng nhập Google (sinh viên chốt 27/12/2026): email gửi thật bằng một Gmail riêng của WeeSay, mật khẩu ứng dụng để trong `.env`; SMS giả lập trên máy dev (mã hiện trong log máy chủ, chỉ máy dev được bật), nối SMS thật trước đợt người dùng thử ở sprint 11. Đăng nhập Google làm luôn trong PB-25: ứng dụng lấy ID token, máy chủ tự kiểm tra, không qua Firebase.
 - Đổi CSDL: sửa `schema.sql`, chạy `test_schema.sql` (lệnh ghi ở đầu file), tạo lại CSDL dev (`docker compose down -v` rồi `docker compose up`; lệnh `down -v` xóa sạch dữ liệu nên chỉ dùng trên máy dev), chạy `Docs/so_do/ve_thiet_ke.py` để vẽ lại ERD, rồi sửa SRS mục 5.
 - Timeout, thử lại tối đa 2 lần, rồi chuyển mô hình dự phòng hoặc **báo lỗi trung thực, không bao giờ trả kết quả giả**.
 - Ghi độ trễ, token, chi phí mỗi lần gọi vào `llm_calls`.
