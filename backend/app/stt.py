@@ -1,4 +1,5 @@
 """Nhận dạng giọng nói: gửi bản ghi cho Whisper qua Groq, nhận lại câu nói và mốc thời gian từng từ."""
+import asyncio
 import os
 import re
 
@@ -21,11 +22,12 @@ MIN_SECONDS, MAX_SECONDS = 0.5, 60
 async def transcribe(http: httpx2.AsyncClient, audio: bytes, suffix: str) -> tuple[str, list[dict]]:
     """Trả về câu nói và mốc thời gian từng từ: [{"word", "start", "end"}]. Không có câu nào thì báo ApiError."""
     try:
-        r = await http.post(
-            URL, data=FORM, headers={"Authorization": f"Bearer {os.environ.get('GROQ_API_KEY')}"},
-            files={"file": ("audio" + suffix, audio)})  # không gửi tên tệp gốc vì tên đó do người học đặt
+        async with asyncio.timeout(http.timeout.read):  # hạn cho cả lời gọi; hạn của thư viện HTTP tính riêng từng chặng
+            r = await http.post(
+                URL, data=FORM, headers={"Authorization": f"Bearer {os.environ.get('GROQ_API_KEY')}"},
+                files={"file": ("audio" + suffix, audio)})  # không gửi tên tệp gốc vì tên đó do người học đặt
         failure = f"HTTP {r.status_code}: {r.text[:300]}" if r.is_error else None
-    except httpx2.HTTPError as e:  # mất mạng, hết thời gian chờ, khóa sai dạng
+    except (TimeoutError, httpx2.HTTPError) as e:  # mất mạng, hết thời gian chờ, khóa sai dạng
         failure = type(e).__name__  # chỉ ghi tên lỗi: nội dung lỗi "khóa sai dạng" có in cả khóa
     if failure:
         if any(code in failure for code in UNREADABLE):

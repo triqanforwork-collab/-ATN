@@ -1,4 +1,4 @@
-"""PB-26: kiểm tra một lượt nói, từ gửi tệp ghi âm tới lấy góp ý. Chạy khi `docker compose up` đang bật:
+"""PB-26, PB-27: kiểm tra một lượt nói, từ gửi tệp ghi âm tới lấy góp ý, kể cả lúc AI hỏng rồi thử lại. Chạy khi `docker compose up` đang bật:
 
     docker compose exec backend python tests/test_conversation.py
 
@@ -12,6 +12,7 @@ import logging
 import os
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -21,9 +22,9 @@ import psycopg
 URL = os.environ["DATABASE_URL"]
 TEST_URL = URL.rsplit("/", 1)[0] + "/weesay_test"
 os.environ |= {"DATABASE_URL": TEST_URL, "GROQ_API_KEY": "khoa-groq", "GEMINI_API_KEY": "khoa-gemini",
-               "GEMINI_MODEL": "gemini-thu"}
+               "GEMINI_MODEL": "gemini-3.5-flash-lite"}
 
-from app import conversation
+from app import conversation, llm
 from app.auth import current_user
 from app.db import SCHEMA
 from app.main import app
@@ -35,13 +36,17 @@ with psycopg.connect(URL, autocommit=True) as conn:
 with psycopg.connect(TEST_URL) as conn:
     conn.execute(SCHEMA.read_text("utf-8"))
 conversation.AUDIO_DIR = Path(tempfile.mkdtemp())
+llm.RETRY_DELAY = 0  # đỡ phải chờ giữa hai lần thử
 log = io.StringIO()
 logging.getLogger("uvicorn.error").addHandler(logging.StreamHandler(log))
 
 # ===== Whisper và Gemini giả =====
-answers = {}  # câu trả lời sắp tới của "whisper", "roleplay", "analysis": dữ liệu, httpx2.Response hoặc ngoại lệ
+# Câu trả lời sắp tới của "whisper", "roleplay", "analysis": dữ liệu, httpx2.Response hoặc ngoại lệ.
+# Một danh sách thì mỗi lời gọi lấy một phần tử.
+answers = {}
 calls = []  # các lời gọi đã nhận: (tên dịch vụ, httpx2.Request)
 gates = {}  # tên dịch vụ -> asyncio.Event: dịch vụ chờ mở cổng rồi mới trả lời
+USAGE = {"promptTokenCount": 1000, "cachedContentTokenCount": 400, "candidatesTokenCount": 150, "thoughtsTokenCount": 50}
 
 
 async def fake_ai(request: httpx2.Request) -> httpx2.Response:
@@ -52,7 +57,7 @@ async def fake_ai(request: httpx2.Request) -> httpx2.Response:
     calls.append((who, request))
     if who in gates:
         await gates[who].wait()
-    answer = answers[who]
+    answer = answers[who].pop(0) if isinstance(answers[who], list) else answers[who]
     if isinstance(answer, Exception):
         raise answer
     if isinstance(answer, httpx2.Response):
@@ -60,7 +65,7 @@ async def fake_ai(request: httpx2.Request) -> httpx2.Response:
     if who == "whisper":
         return httpx2.Response(200, json=answer)
     text = answer if isinstance(answer, str) else json.dumps(answer, ensure_ascii=False)
-    return httpx2.Response(200, json={"candidates": [{"content": {"parts": [{"text": text}]}}]})
+    return httpx2.Response(200, json={"candidates": [{"content": {"parts": [{"text": text}]}}], "usageMetadata": USAGE})
 
 
 def heard(text: str, duration: float = 3, end: float = 3) -> dict:
@@ -99,6 +104,17 @@ async def speak(session_id: int, turn_no: int, audio=b"am thanh", name="ten rien
     return await api.post(f"/sessions/{session_id}/turns", data={"turn_no": turn_no}, files={"audio": (name, audio)})
 
 
+async def retry(turn_id: int) -> httpx2.Response:
+    return await api.post(f"/turns/{turn_id}/retry")
+
+
+async def tried(turn_id: int, kind: str) -> list[tuple[int, str]]:
+    """Các lần gọi LLM đã ghi vào llm_calls của một lượt: (lần thứ mấy, kết quả)."""
+    rows = await sql("SELECT attempt, status FROM llm_calls WHERE turn_id = %s AND kind = %s::llm_call_kind ORDER BY id",
+                     turn_id, kind)
+    return [(row["attempt"], row["status"]) for row in rows]
+
+
 async def feedback(turn_id: int) -> httpx2.Response:
     """Hỏi góp ý tới khi hết 202, như ứng dụng làm."""
     while (r := await api.get(f"/turns/{turn_id}/feedback")).status_code == 202:
@@ -124,7 +140,7 @@ async def main() -> None:
                       for email in ("mot@example.com", "hai@example.com")]
 
     # 1. Chưa đăng nhập thì không ai vào được.
-    for r in (await start(), await speak(1, 1), await api.get("/turns/1/feedback")):
+    for r in (await start(), await speak(1, 1), await api.get("/turns/1/feedback"), await retry(1)):
         failed(r, 401, "unauthorized")
     app.dependency_overrides[current_user] = lambda: me  # từ đây bài kiểm tra tự chọn người gọi
     me = learner
@@ -204,6 +220,17 @@ async def main() -> None:
     assert [e["span"] for e in await sql("SELECT span FROM errors ORDER BY position")] == ["go", "reservation"]
     assert await sql("SELECT word FROM vocab_usage") == [{"word": "reservation"}]
 
+    #    Mỗi lời gọi LLM một dòng trong llm_calls. Tính tay chi phí: 600 token vào x 0,30 + 400 token đọc từ bộ đệm x 0,03
+    #    + 200 token ra (cả phần suy nghĩ) x 2,50 = 692 USD cho một triệu lượt.
+    rows = await sql("SELECT c.*, p.version, p.kind AS prompt_kind FROM llm_calls c "
+                     "JOIN prompt_versions p ON p.id = c.prompt_version_id ORDER BY c.kind")
+    assert [row["kind"] for row in rows] == ["roleplay", "analysis"]
+    for row_ in rows:
+        assert row_["turn_id"] == turn_id and row_["prompt_kind"] == row_["kind"] and row_["version"] == 1, row_
+        assert (row_["model"], row_["attempt"], row_["status"]) == ("gemini-3.5-flash-lite", 1, "ok"), row_
+        assert (row_["tokens_in"], row_["tokens_out"], float(row_["cost_usd"])) == (1000, 200, 0.000692), row_
+        assert 50 <= row_["latency_ms"] < 3000, row_  # cổng ở mục 4 giữ mỗi lời gọi ít nhất 0,1 giây
+
     # 6. Gửi đi đúng thứ cần gửi: đủ tham số, đúng khóa ở tiêu đề (không ở đường dẫn), không lộ tên tệp của người học,
     #    dùng prompt và tình huống của lúc bắt đầu phiên.
     sent = dict(calls)
@@ -213,7 +240,7 @@ async def main() -> None:
         assert part in whisper.content, part
     assert b"ten rieng" not in whisper.content
     assert sent["roleplay"].headers["x-goog-api-key"] == "khoa-gemini" and "khoa" not in str(sent["roleplay"].url)
-    assert sent["roleplay"].url.path.endswith("/gemini-thu:generateContent")
+    assert sent["roleplay"].url.path.endswith("/gemini-3.5-flash-lite:generateContent")
     system = lambda request: json.loads(request.content)["systemInstruction"]["parts"][0]["text"]
     chat = lambda request: [(c["role"], c["parts"][0]["text"]) for c in json.loads(request.content)["contents"]]
     assert "You are Waiter" in system(sent["roleplay"]) and "grilled chicken with rice £12" in system(sent["roleplay"])
@@ -292,6 +319,9 @@ async def main() -> None:
         for _ in range(2):
             r = await speak(session, no)
             failed(r, 503, "llm_unavailable")
+        #   Một lần gọi, hai lần thử lại rồi thôi. Gửi lại bằng cùng turn_no thì không gọi thêm: việc đó của /retry.
+        status = "timeout" if isinstance(broken, httpx2.TimeoutException) else "error"
+        assert await tried(r.json()["turn_id"], "roleplay") == [(1, status), (2, status), (3, status)]
         saved = await sql("SELECT * FROM turns WHERE id = %s", r.json()["turn_id"])
         assert saved[0]["transcript"] == turn5 and saved[0]["ai_reply"] is None
         assert (await feedback(r.json()["turn_id"])).status_code == 200  # phần chấm vẫn chạy được
@@ -306,6 +336,8 @@ async def main() -> None:
         r = await speak(session, await turns() + 1)
         assert r.status_code == 201, r.text
         failed(await feedback(r.json()["turn_id"]), 503, "llm_unavailable")
+        status = "timeout" if isinstance(broken, httpx2.TimeoutException) else "invalid_json"
+        assert await tried(r.json()["turn_id"], "analysis") == [(1, status), (2, status), (3, status)]
     #     Chấm được nhưng CSDL không nhận: cũng vậy.
     answers["analysis"] = graded(turn6)
     await sql("ALTER TABLE feedback ADD CONSTRAINT thu CHECK (corrected <> 'Can I have the bill?') NOT VALID")
@@ -314,26 +346,135 @@ async def main() -> None:
     await sql("ALTER TABLE feedback DROP CONSTRAINT thu")
     assert await sql("SELECT count(*) AS n FROM feedback") == before
 
-    # 13. Dữ liệu của người khác thì như không tồn tại; phiên đã kết thúc thì không nhận thêm lượt.
+    # 13. Hỏng một hai lần đầu thì lần sau cứu được, người học không biết gì. Lần nào cũng ghi vào llm_calls.
+    turn7 = "The soup was cold."
+    html = httpx2.Response(200, text="<html>")  # báo thành công mà không phải JSON
+    answers |= {"whisper": heard(turn7), "roleplay": [html, httpx2.ReadTimeout("treo"), "Oh, I am sorry."],
+                "analysis": ["khong phai json", graded(turn7, milestones=["m9"]), graded(turn7)]}
+    r = await speak(session, await turns() + 1)
+    assert (r.status_code, r.json()["ai_reply"]) == (201, "Oh, I am sorry."), r.text
+    saved = r.json()["turn_id"]
+    assert (await feedback(saved)).status_code == 200
+    assert await tried(saved, "roleplay") == [(1, "error"), (2, "timeout"), (3, "ok")]
+    assert await tried(saved, "analysis") == [(1, "invalid_json"), (2, "invalid_json"), (3, "ok")]
+    #     JSON sai vẫn tốn tiền nên vẫn ghi token; không nhận được gì thì ghi 0.
+    rows = await sql("SELECT status, tokens_in > 0 AS paid, cost_usd > 0 AS cost FROM llm_calls WHERE turn_id = %s", saved)
+    assert all(row_["paid"] == row_["cost"] == (row_["status"] in ("ok", "invalid_json")) for row_ in rows), rows
+
+    # 14. AI treo: mỗi lời gọi có hạn, cả lượt cũng có hạn, nên thử lại không bao giờ kéo dài hơn lúc ứng dụng còn chờ.
+    async def hang(who: str) -> tuple[httpx2.Response, float]:
+        gates[who] = asyncio.Event()
+        started = time.monotonic()
+        r = await speak(session, await turns() + 1)
+        return r, time.monotonic() - started
+
+    answers |= {"whisper": heard(turn7), "roleplay": "Sure.", "analysis": graded(turn7)}
+    fake_http.timeout, llm.MIN_SECONDS = 0.1, 0.1
+    r, seconds = await hang("roleplay")
+    failed(r, 503, "llm_unavailable")
+    assert await tried(r.json()["turn_id"], "roleplay") == [(1, "timeout"), (2, "timeout"), (3, "timeout")]
+    assert 0.3 <= seconds < 0.6, seconds
+    #     Hết giờ của lượt thì thôi, dù chưa đủ ba lần: lần gọi cuối bị cắt ngắn, còn quá ít giờ thì không gọi nữa.
+    fake_http.timeout, conversation.TURN_SECONDS = 0.4, 0.6
+    for llm.MIN_SECONDS, times, total in ((0.1, 2, 0.6), (0.3, 1, 0.4)):
+        r, seconds = await hang("roleplay")
+        failed(r, 503, "llm_unavailable")
+        assert len(await tried(r.json()["turn_id"], "roleplay")) == times
+        assert total - 0.05 <= seconds < total + 0.15, seconds
+    del gates["roleplay"]
+    #     Whisper treo cũng có hạn, vì nó ăn vào giờ của cả lượt.
+    r, seconds = await hang("whisper")
+    failed(r, 503, "stt_unavailable")
+    assert seconds < 0.55, seconds
+    del gates["whisper"]
+    fake_http.timeout, llm.MIN_SECONDS, conversation.TURN_SECONDS = 12, 2, 28
+
+    # 15. Không ghi được llm_calls thì người học vẫn có lời đáp và góp ý.
+    await sql("ALTER TABLE llm_calls ADD CONSTRAINT thu CHECK (attempt > 9) NOT VALID")
+    r = await speak(session, await turns() + 1)
+    assert r.status_code == 201 and (await feedback(r.json()["turn_id"])).status_code == 200
+    await sql("ALTER TABLE llm_calls DROP CONSTRAINT thu")
+
+    # 16. Gửi lại một lượt hỏng bằng /retry: chỉ gọi phần còn thiếu, không nhận dạng lại, không tạo lượt mới.
+    down = httpx2.Response(503, json={})
+    asked = lambda: sorted(who for who, _ in calls)
+
+    async def broken_turn(roleplay, analysis) -> dict:
+        answers.update({"whisper": heard(turn7), "roleplay": roleplay, "analysis": analysis})
+        no = await turns() + 1
+        r = await speak(session, no)
+        await feedback(r.json()["turn_id"])  # chờ chấm xong
+        answers.update({"roleplay": "Sure.", "analysis": graded(turn7)})
+        calls.clear()
+        return {"turn_id": r.json()["turn_id"], "turn_no": no, "transcript": turn7, "ai_reply": "Sure."}
+
+    whole = await broken_turn(down, down)  # thiếu cả hai
+    before = await turns()
+    r = await retry(whole["turn_id"])
+    assert (r.status_code, r.json()) == (200, whole), r.text
+    assert (await feedback(whole["turn_id"])).json()["status"] == "green"
+    assert asked() == ["analysis", "roleplay"] and await turns() == before
+    assert (await tried(whole["turn_id"], "roleplay"))[-1] == (1, "ok")  # gửi lại thì đếm lại từ 1
+    calls.clear()
+    assert (await retry(whole["turn_id"])).json() == whole and not calls  # đủ rồi thì không gọi gì
+
+    turn = await broken_turn(down, graded(turn7))  # chỉ thiếu lời đáp
+    assert (await retry(turn["turn_id"])).json() == turn and asked() == ["roleplay"]
+
+    turn = await broken_turn("Sure.", down)  # chỉ thiếu góp ý: trả lời ngay, ứng dụng hỏi góp ý như thường
+    gates["analysis"] = asyncio.Event()
+    assert (await retry(turn["turn_id"])).json() == turn
+    assert (await api.get(f"/turns/{turn['turn_id']}/feedback")).status_code == 202
+    assert (await retry(turn["turn_id"])).json() == turn and asked() == ["analysis"]  # đang chấm thì không chấm thêm lần nữa
+    gates.pop("analysis").set()
+    assert (await feedback(turn["turn_id"])).status_code == 200
+
+    turn = await broken_turn(down, down)  # bấm hai lần liền: chờ chung một kết quả
+    both = await asyncio.gather(retry(turn["turn_id"]), retry(turn["turn_id"]))
+    assert [r.json() for r in both] == [turn, turn] and (await feedback(turn["turn_id"])).status_code == 200
+    assert asked() == ["analysis", "roleplay"]
+
+    turn = await broken_turn(down, down)  # vẫn hỏng: vẫn báo lỗi kèm mã lượt, không có góp ý giả
+    answers |= {"roleplay": down, "analysis": down}
+    r = await retry(turn["turn_id"])
+    assert failed(r, 503, "llm_unavailable") and r.json()["turn_id"] == turn["turn_id"]
+    failed(await feedback(turn["turn_id"]), 503, "llm_unavailable")
+    #     Người học nói câu khác rồi mới gửi lại: AI trả lời theo hội thoại tới đúng lượt đó, không thấy câu nói sau.
+    answers |= {"whisper": heard("Never mind."), "roleplay": "OK.", "analysis": graded("Never mind.")}
+    await feedback((await speak(session, turn["turn_no"] + 1)).json()["turn_id"])
+    calls.clear()
+    answers["analysis"] = graded(turn7)
+    assert (await retry(turn["turn_id"])).json() == turn | {"ai_reply": "OK."}
+    await feedback(turn["turn_id"])
+    sent = dict(calls)
+    assert chat(sent["roleplay"])[-1] == said(turn7) and "Never mind." not in str(chat(sent["roleplay"]))
+    assert "You are Waiter" in system(sent["roleplay"])  # prompt và tình huống vẫn của lúc bắt đầu phiên
+
+    # 17. Dữ liệu của người khác thì như không tồn tại; phiên đã kết thúc thì không nhận thêm lượt.
     me = other
     failed(await api.get(f"/turns/{turn_id}/feedback"), 404, "not_found")
     failed(await speak(session, 1), 404, "not_found")
+    calls.clear()
+    failed(await retry(turn_id), 404, "not_found")
     me = learner
+    failed(await retry(999999), 404, "not_found")
     await sql("UPDATE sessions SET ended_at = now(), summary = '{}' WHERE id = %s", session)
     failed(await speak(session, 99), 409, "session_ended")
+    failed(await retry(turn_id), 409, "session_ended")
+    assert not calls
 
-    # 14. Phiên mới dùng tình huống và prompt mới nhất.
+    # 18. Phiên mới dùng tình huống và prompt mới nhất.
     session = (await start()).json()["session_id"]
     calls.clear()
     answers |= {"whisper": heard(turn6), "roleplay": "Sure.", "analysis": graded(turn6)}
     await feedback((await speak(session, 1)).json()["turn_id"])
     assert system(dict(calls)["roleplay"]) == "BAN 2 Waiter" and system(dict(calls)["analysis"]) == "BAN 2"
 
-    # 15. Log có nguyên nhân lỗi nhưng không có câu nói của người học và không có khóa API.
+    # 19. Log có nguyên nhân lỗi nhưng không có câu nói của người học và không có khóa API.
     text = log.getvalue()
     for reason in ("Invalid API Key", "ReadTimeout", "LocalProtocolError", "HTTP 429", "JSON sai schema", "CheckViolation"):
         assert reason in text, reason
-    for secret in (turn1, turn2, turn5, turn6, "bills", "khoa-"):
+    for secret in (turn1, turn2, turn5, turn6, turn7, "bills", "khoa-"):
         assert secret not in text, secret
 
 

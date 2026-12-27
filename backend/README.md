@@ -49,6 +49,7 @@ Quên mật khẩu bằng số điện thoại thì mã hiện trong log (`SMS g
 2. Mở http://127.0.0.1:8000/docs, bấm vào `POST /api/v1/sessions`, bấm **Try it out**, thay nội dung bằng `{"scenario_id": "restaurant_order", "mode": "practice"}` rồi bấm **Execute**. Nhớ số `session_id` trong phần trả về.
 3. Bấm vào `POST /api/v1/sessions/{session_id}/turns`, bấm **Try it out**, điền `session_id`, chọn tệp ở ô `audio`, để `turn_no` là 1 rồi bấm **Execute**. Khoảng 2 giây sau có câu đã nhận dạng và lời đáp của AI. Nói câu tiếp theo thì tăng `turn_no` thêm 1.
 4. Bấm vào `GET /api/v1/turns/{turn_id}/feedback`, điền `turn_id` vừa nhận. Mã 202 là đang chấm, chờ một giây rồi bấm lại; mã 200 kèm góp ý.
+5. Bước 3 hoặc 4 báo `llm_unavailable` là AI hỏng, câu nói vẫn được giữ. Bấm vào `POST /api/v1/turns/{turn_id}/retry`, điền `turn_id` để gọi lại phần còn thiếu, không phải ghi âm lại. Góp ý thì lấy như bước 4.
 
 Bản ghi được gửi tới Groq, câu nói được gửi tới Google. Khóa miễn phí thì chỉ nói nội dung thử, đừng nói thông tin riêng của mình hay của người khác.
 
@@ -62,6 +63,7 @@ Bản ghi được gửi tới Groq, câu nói được gửi tới Google. Khó
 | Gõ SQL thẳng vào CSDL (`\dt` xem các bảng, `\q` thoát) | `docker compose exec db psql -U weesay` |
 | Chạy lại sau khi đổi `requirements.txt` | `docker compose up --build` |
 | Xem các lượt đã lưu | `docker compose exec db psql -U weesay -c "SELECT id, transcript, ai_reply FROM turns"` |
+| Xem các lần gọi LLM: kết quả, độ trễ, token, chi phí | `docker compose exec db psql -U weesay -c "SELECT turn_id, kind, attempt, status, latency_ms, tokens_in, tokens_out, cost_usd FROM llm_calls ORDER BY id"` |
 | Xóa CSDL dev để tạo lại từ đầu | `docker compose down -v` |
 
 Phải tạo lại CSDL dev khi đổi `schema.sql`, `app/prompts.py` hoặc `seed/scenarios.json`. PostgreSQL chỉ chạy `schema.sql` khi CSDL còn trống; tình huống và prompt đã nạp thì máy chủ không nạp đè, vì đó có thể là bản quản trị viên đã sửa.
@@ -84,8 +86,9 @@ Lấy `GET /health` làm ví dụ:
 2. `take_turn` đọc phiên và các lượt trước trong CSDL.
 3. `stt.py` gửi bản ghi cho Whisper, nhận về câu nói và mốc thời gian từng từ. Không nghe thấy lời nói thì báo `no_speech` và không lưu gì.
 4. Lượt được lưu vào bảng `turns`, bản ghi vào `/data/audio`. Từ đây AI có hỏng thì câu nói vẫn còn.
-5. `llm.py` gọi Gemini hai lần cùng lúc: nhập vai (`reply`) và phân tích (`analyze`). Có lời đáp là trả ngay cho ứng dụng.
+5. `llm.py` gọi Gemini hai lần cùng lúc: nhập vai (`reply`) và phân tích (`analyze`). Lời gọi hỏng thì thử lại tối đa 2 lần, lần nào cũng ghi một dòng vào `llm_calls`. Có lời đáp là trả ngay cho ứng dụng.
 6. Phân tích xong thì `grade` lưu vào `feedback`, `errors`, `vocab_usage`. Ứng dụng hỏi `GET /turns/{turn_id}/feedback` mỗi giây để lấy.
+7. Thử lại vẫn hỏng thì báo 503. Ứng dụng gọi `POST /turns/{turn_id}/retry`: `take_missing` đọc lại lượt trong CSDL và chỉ gọi phần còn thiếu.
 
 ## Từng tệp làm gì
 
@@ -95,9 +98,9 @@ Lấy `GET /health` làm ví dụ:
 | `Dockerfile` | Cách tạo image của backend: Python, thư viện, mã nguồn |
 | `.dockerignore` | Những thứ không được vào image, quan trọng nhất là `.env` chứa khóa API |
 | `app/main.py` | Tạo ứng dụng, mở và đóng kết nối, API `/health` |
-| `app/conversation.py` | Bắt đầu phiên, gửi lượt nói, lấy góp ý (PB-26) |
+| `app/conversation.py` | Bắt đầu phiên, gửi lượt nói, lấy góp ý (PB-26), gửi lại lượt hỏng (PB-27) |
 | `app/stt.py` | Nhận dạng giọng nói bằng Whisper qua Groq |
-| `app/llm.py` | Lớp trung gian LLM: `reply()` nhập vai, `analyze()` phân tích |
+| `app/llm.py` | Lớp trung gian LLM: `reply()` nhập vai, `analyze()` phân tích; thử lại, ghi `llm_calls`, bảng giá mô hình (PB-27) |
 | `app/prompts.py` | Nội dung hai prompt (PB-21) |
 | `app/auth.py` | Ai đang gọi API: phát hành và kiểm tra JWT |
 | `app/account.py` | Đăng ký, đăng nhập, Google, quên mật khẩu, đăng xuất, đồng ý xử lý dữ liệu (PB-25) |
@@ -156,6 +159,10 @@ Mục 9 của tài liệu vẽ nhiều thư mục con (`routers/`, `schemas/`, `
 
 **Vì sao máy chủ tự tìm từ mục tiêu trong câu mà không hỏi LLM?** Lúc chạy thử prompt, 5 trên 57 câu bị LLM kể ra từ không hề có trong câu.
 
+**Vì sao một lượt chỉ có 28 giây cho mọi lời gọi AI?** Ứng dụng chờ tối đa 30 giây. Mỗi lời gọi được 12 giây, nên gọi ba lần mà lần nào cũng treo là 36 giây: người học đã bỏ đi mà máy chủ vẫn gọi và vẫn tốn tiền. Vì vậy hết giờ của lượt thì thôi, dù chưa thử đủ ba lần; 2 giây còn lại để dành cho đường truyền.
+
+**Vì sao JSON sai cũng ghi chi phí?** Google tính tiền theo token đã sinh ra, không cần biết mình có dùng được không. Bỏ qua các lần này thì chi phí trên 1.000 lượt ở chương 4 thấp hơn thật.
+
 **Vì sao phải lưu xong mới trả lời?** Trả lời trước rồi mới lưu thì lúc lưu hỏng, ứng dụng vẫn tưởng là thành công. `scope="function"` trong `db.py` bắt FastAPI làm đúng thứ tự, và `tests/test_api.py` có kiểm tra điều này.
 
 **Vì sao ứng dụng chỉ nhận thông báo lỗi chung chung?** Chi tiết lỗi có thể lộ cấu trúc hệ thống hoặc dữ liệu của người khác, nên chỉ ghi trong log của máy chủ, tức cửa sổ đang chạy `docker compose up`. Log cũng không được có câu nói của người học và khóa API, nên lỗi của thư viện HTTP và PostgreSQL chỉ ghi tên lỗi.
@@ -183,6 +190,7 @@ Mục 9 của tài liệu vẽ nhiều thư mục con (`routers/`, `schemas/`, `
 | `ModuleNotFoundError` hoặc `Form data requires "python-multipart"` | `requirements.txt` có thư viện mới, image còn bản cũ | `docker compose up --build` |
 | `Thiếu GROQ_API_KEY trong tệp .env` | Chưa có tệp `.env` hoặc chưa điền khóa | Chép `.env.example` thành `.env`, điền khóa, chạy lại `docker compose up` |
 | API báo `stt_unavailable` (Whisper) hoặc `llm_unavailable` (Gemini) | Xem dòng `ERROR` trong log: `HTTP 401` hoặc `API key not valid` là khóa sai; `LocalProtocolError` là khóa trống hoặc thừa dấu cách; `HTTP 429` là hết lượt miễn phí; `ConnectError`, `ReadTimeout` là mạng | Sửa khóa trong `.env` rồi chạy lại `docker compose up`, hoặc chờ một phút rồi gửi lại |
+| Log nhắc `Chưa có giá của …` | `GEMINI_MODEL` trong `.env` là mô hình chưa có trong `PRICES` của `app/llm.py`, nên `llm_calls` ghi chi phí 0 | Thêm giá của mô hình đó, lấy ở https://ai.google.dev/pricing |
 | API báo `unauthorized` | Chưa bấm **Authorize**, đã đăng xuất, vừa đổi mật khẩu, hoặc `JWT_SECRET` đã đổi | Đăng nhập lại |
 | Không thấy thư chứa mã OTP | Địa chỉ đó chưa có tài khoản, thư nằm trong mục Spam, hoặc log có dòng `Không gửi được email OTP`: `SMTPAuthenticationError` là sai mật khẩu ứng dụng | Tạo lại mật khẩu ứng dụng, sửa `.env` rồi chạy lại `docker compose up` |
 | API báo `no_speech` | Bản ghi im lặng, chỉ có tiếng ồn hoặc ngắn dưới nửa giây | Ghi lại, nói gần micro hơn |

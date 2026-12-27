@@ -1,9 +1,10 @@
-"""Hội thoại: bắt đầu phiên, gửi một lượt nói, lấy góp ý (SRS mục 3.6, 3.7, 6.3).
+"""Hội thoại: bắt đầu phiên, gửi một lượt nói, lấy góp ý, gửi lại lượt hỏng (SRS mục 3.6, 3.7, 6.3).
 
 Một lượt nói: nhận dạng giọng nói → lưu lượt → gọi song song nhập vai và phân tích → có lời đáp thì trả ngay.
 Phân tích chạy tiếp ở nền; ứng dụng hỏi kết quả bằng GET /turns/{id}/feedback.
 """
 import asyncio
+import time
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -23,6 +24,7 @@ router = APIRouter(prefix="/api/v1", tags=["Hội thoại"])
 AUDIO_DIR = Path("/data/audio")  # thư mục trên volume recordings (compose.yaml), mỗi người học một thư mục con
 AUDIO_TYPES = {".m4a", ".wav", ".webm"}
 MAX_BYTES = 5 * 1024 * 1024
+TURN_SECONDS = 28  # giây tối đa cho mọi lời gọi AI của một lượt: ứng dụng chờ 30 giây (NFR-03), chừa 2 giây cho đường truyền
 
 # Việc đang chạy. Nhờ hai bảng này, ứng dụng gửi lại một lượt đang xử lý thì chờ chung kết quả, và GET feedback
 # phân biệt được "đang chấm" với "không chấm được". asyncio cũng không tự giữ việc chạy nền, phải có chỗ giữ hộ.
@@ -84,11 +86,56 @@ async def send_turn(request: Request, user: CurrentUser, session_id: int, audio:
     return await (taking.get(key) or run(taking, key, take_turn(request.app, *key, recording, suffix)))
 
 
+@router.post("/turns/{turn_id}/retry")
+async def retry_turn(request: Request, turn_id: int, user: CurrentUser) -> Turn:
+    """Gọi lại phần còn thiếu của một lượt (lời đáp, góp ý) sau khi AI hỏng. Người học không phải nói lại."""
+    # Tự mượn kết nối rồi trả ngay thay vì dùng Db, vì sau đó còn chờ AI.
+    async with request.app.state.pool.connection() as db:
+        result = await db.execute("SELECT t.session_id, t.turn_no FROM turns t JOIN sessions s ON s.id = t.session_id "
+                                  "WHERE t.id = %s AND s.user_id = %s", [turn_id, user["id"]])
+        turn = await result.fetchone()
+    if turn is None:
+        raise ApiError(404, "not_found", "Không tìm thấy lượt nói này.")
+    key = (user["id"], turn["session_id"], turn["turn_no"])
+    return await (taking.get(key) or run(taking, key, take_missing(request.app, *key, turn_id)))
+
+
 async def take_turn(app: FastAPI, user_id: int, session_id: int, turn_no: int, recording: bytes, suffix: str) -> Turn:
+    """Lượt mới: nhận dạng, lưu, rồi gọi LLM. Lượt đã lưu thì trả lại thứ đã có, không gọi gì."""
+    deadline = time.monotonic() + TURN_SECONDS
+    session, turns = await load(app, user_id, session_id, turn_no)
+    if turns and turns[-1]["turn_no"] == turn_no:
+        return answer(turns[-1])
+
+    transcript, words = await stt.transcribe(app.state.http, recording, suffix)
+    path = f"{user_id}/{session_id}-{turn_no}{suffix}"
+    async with app.state.pool.connection() as db:
+        result = await db.execute(
+            "INSERT INTO turns (session_id, turn_no, audio_path, transcript, words) VALUES (%s, %s, %s, %s, %s) "
+            "RETURNING id, turn_no, transcript, ai_reply", [session_id, turn_no, path, transcript, Jsonb(words)])
+        turn = await result.fetchone()
+        # Ghi tệp trước khi lưu CSDL: ghi hỏng thì lượt cũng bị hủy, không có lượt nào trỏ tới tệp không tồn tại.
+        await asyncio.to_thread(save_recording, AUDIO_DIR / path, recording)
+    return await call_llm(app, session, [*turns, turn], deadline, to_grade=True)
+
+
+async def take_missing(app: FastAPI, user_id: int, session_id: int, turn_no: int, turn_id: int) -> Turn:
+    """Gửi lại một lượt đã lưu."""
+    deadline = time.monotonic() + TURN_SECONDS
+    still_grading = turn_id in grading  # xem trước khi đọc CSDL, cùng lý do như ở get_feedback
+    session, turns = await load(app, user_id, session_id, turn_no)
+    graded = turns[-1]["milestones_reached"] is not None
+    return await call_llm(app, session, turns, deadline, to_grade=not graded and not still_grading)
+
+
+async def load(app: FastAPI, user_id: int, session_id: int, turn_no: int) -> tuple[dict, list[dict]]:
+    """Phiên đang diễn ra và các lượt từ đầu tới turn_no."""
     # Mỗi lần chỉ mượn kết nối CSDL một lúc ngắn. Giữ suốt lúc chờ AI thì 10 kết nối chỉ đủ cho 10 người nói cùng lúc.
     async with app.state.pool.connection() as db:
         result = await db.execute("""
-            SELECT s.scenario_snapshot AS scenario, s.ended_at, r.content AS roleplay_prompt, a.content AS analysis_prompt
+            SELECT s.scenario_snapshot AS scenario, s.ended_at,
+                   jsonb_build_object('id', r.id, 'content', r.content) AS roleplay_prompt,
+                   jsonb_build_object('id', a.id, 'content', a.content) AS analysis_prompt
             FROM sessions s
             JOIN prompt_versions r ON r.id = s.roleplay_prompt_id
             JOIN prompt_versions a ON a.id = s.analysis_prompt_id
@@ -103,40 +150,34 @@ async def take_turn(app: FastAPI, user_id: int, session_id: int, turn_no: int, r
         raise ApiError(404, "not_found", "Không tìm thấy phiên luyện này.")
     if session["ended_at"]:
         raise ApiError(409, "session_ended", "Phiên luyện này đã kết thúc.")
-    if turns and turns[-1]["turn_no"] == turn_no:
-        saved = turns[-1]
-        return answer(saved["id"], turn_no, saved["transcript"], saved["ai_reply"])
+    return session, turns
 
-    transcript, words = await stt.transcribe(app.state.http, recording, suffix)
-    path = f"{user_id}/{session_id}-{turn_no}{suffix}"
-    async with app.state.pool.connection() as db:
-        result = await db.execute(
-            "INSERT INTO turns (session_id, turn_no, audio_path, transcript, words) VALUES (%s, %s, %s, %s, %s) RETURNING id",
-            [session_id, turn_no, path, transcript, Jsonb(words)])
-        turn_id = (await result.fetchone())["id"]
-        # Ghi tệp trước khi lưu CSDL: ghi hỏng thì lượt cũng bị hủy, không có lượt nào trỏ tới tệp không tồn tại.
-        await asyncio.to_thread(save_recording, AUDIO_DIR / path, recording)
 
+async def call_llm(app: FastAPI, session: dict, turns: list[dict], deadline: float, to_grade: bool) -> Turn:
+    """Gọi LLM cho lượt cuối trong turns: chấm ở nền nếu to_grade, tạo lời đáp nếu chưa có."""
+    *earlier, turn = turns
     scenario = session["scenario"]
     history, done = [("ai", scenario["opening_line"])], set()
-    for turn in turns:
-        history.append(("learner", turn["transcript"]))
-        if turn["ai_reply"]:
-            history.append(("ai", turn["ai_reply"]))
-        done.update(turn["milestones_reached"] or [])
+    for old in earlier:
+        history.append(("learner", old["transcript"]))
+        if old["ai_reply"]:
+            history.append(("ai", old["ai_reply"]))
+        done.update(old["milestones_reached"] or [])
     ai_line = next(text for who, text in reversed(history) if who == "ai")
-    history.append(("learner", transcript))
+    history.append(("learner", turn["transcript"]))
 
-    run(grading, turn_id, grade(app, turn_id, session["analysis_prompt"], scenario, ai_line, transcript))
-    ai_reply = None
-    try:
-        ai_reply = await llm.reply(app.state.http, session["roleplay_prompt"], scenario, history, done)
-    except llm.LlmError as e:
-        log.error("Lượt %s không có lời đáp: %s", turn_id, e)
-    else:
-        async with app.state.pool.connection() as db:
-            await db.execute("UPDATE turns SET ai_reply = %s WHERE id = %s", [ai_reply, turn_id])
-    return answer(turn_id, turn_no, transcript, ai_reply)
+    calls = llm.TurnCalls(app.state.http, app.state.pool, turn["id"], deadline)
+    if to_grade:
+        run(grading, turn["id"], grade(calls, session["analysis_prompt"], scenario, ai_line, turn["transcript"]))
+    if turn["ai_reply"] is None:
+        try:
+            turn["ai_reply"] = await llm.reply(calls, session["roleplay_prompt"], scenario, history, done)
+        except llm.LlmError as e:
+            log.error("Lượt %s không có lời đáp: %s", turn["id"], e)
+        else:
+            async with app.state.pool.connection() as db:
+                await db.execute("UPDATE turns SET ai_reply = %s WHERE id = %s", [turn["ai_reply"], turn["id"]])
+    return answer(turn)
 
 
 def save_recording(path: Path, recording: bytes) -> None:
@@ -144,19 +185,20 @@ def save_recording(path: Path, recording: bytes) -> None:
     path.write_bytes(recording)
 
 
-def answer(turn_id: int, turn_no: int, transcript: str, ai_reply: str | None) -> Turn:
-    if ai_reply is None:
+def answer(turn: dict) -> Turn:
+    if turn["ai_reply"] is None:
         raise ApiError(503, "llm_unavailable", "Dịch vụ AI đang gặp sự cố nên WeeSay chưa trả lời được. "
-                                               "Câu nói của bạn đã được giữ lại.", turn_id=turn_id)
-    return Turn(turn_id=turn_id, turn_no=turn_no, transcript=transcript, ai_reply=ai_reply)
+                                               "Câu nói của bạn đã được giữ lại.", turn_id=turn["id"])
+    return Turn(turn_id=turn["id"], turn_no=turn["turn_no"], transcript=turn["transcript"], ai_reply=turn["ai_reply"])
 
 
-async def grade(app: FastAPI, turn_id: int, prompt: str, scenario: dict, ai_line: str, transcript: str) -> None:
+async def grade(calls: llm.TurnCalls, prompt: dict, scenario: dict, ai_line: str, transcript: str) -> None:
     """Chấm một lượt và lưu góp ý. Hỏng thì chỉ ghi log, không lưu gì: không bao giờ có góp ý giả."""
+    turn_id = calls.turn_id
     try:
-        result = await llm.analyze(app.state.http, prompt, scenario, ai_line, transcript)
+        result = await llm.analyze(calls, prompt, scenario, ai_line, transcript)
         errors = sorted(result.grammar.errors, key=lambda e: not e.affects_meaning)  # lỗi làm sai nghĩa đứng trước
-        async with app.state.pool.connection() as db, db.cursor() as cursor:
+        async with calls.pool.connection() as db, db.cursor() as cursor:
             await cursor.execute(
                 "INSERT INTO feedback (turn_id, praise_vi, corrected, relevance, relevance_reason_vi, milestones_reached, raw) "
                 "VALUES (%s, %s, %s, %s, %s, %s, %s)",

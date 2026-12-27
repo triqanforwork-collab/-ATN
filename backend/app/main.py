@@ -7,7 +7,7 @@ import psycopg
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app import account, conversation
+from app import account, conversation, llm
 from app.db import TABLES, Db, create_pool
 from app.errors import HANDLERS, ApiError, log
 from app.seed import seed
@@ -27,6 +27,8 @@ async def lifespan(app: FastAPI):
                          ("GOOGLE_CLIENT_ID", "chưa đăng nhập bằng Google được")):
         if not os.environ.get(name):
             log.warning("Thiếu %s trong tệp .env nên %s.", name, effect)
+    if (model := os.environ.get("GEMINI_MODEL")) and model not in llm.PRICES:
+        log.warning("Chưa có giá của %s trong llm.py nên chi phí ghi vào llm_calls là 0.", model)
     async with create_pool() as app.state.pool, httpx2.AsyncClient(timeout=AI_TIMEOUT) as app.state.http:
         try:
             async with app.state.pool.connection() as db:
