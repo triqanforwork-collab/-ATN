@@ -122,28 +122,36 @@ class Credentials(BaseModel):
     password: Annotated[str, Field(max_length=128)]
 
 
-@router.post("/auth/login", response_model=LoggedIn)
-async def login(who: Credentials, db: Db):
-    """Đăng nhập bằng mật khẩu. Sai 5 lần liên tiếp thì khóa 15 phút (NFR-04)."""
+async def check_login(who: Credentials, db: Db, admin: bool = False) -> dict:
+    """Kiểm tra mật khẩu. Sai 5 lần liên tiếp thì khóa 15 phút (NFR-04). admin=True thì chỉ nhận quản trị viên."""
     # Tính lượt này là sai ngay từ đầu, đúng mật khẩu thì xóa sau. So xong mới đếm thì 100 lời gọi cùng lúc
     # đều kịp thử mật khẩu trước khi bộ đếm tăng.
     result = await db.execute(f"""
         UPDATE users SET failed_logins = CASE WHEN failed_logins >= 5 THEN 1 ELSE failed_logins + 1 END,
                          login_locked_until = CASE WHEN failed_logins = 4 THEN now() + interval '15 minutes' END
         WHERE (email = %(who)s OR phone = %(who)s) AND NOT is_locked AND password_hash IS NOT NULL
-              AND (login_locked_until IS NULL OR login_locked_until <= now())
-        RETURNING {ME}, token_version, password_hash""", {"who": who.identifier})
+              AND (login_locked_until IS NULL OR login_locked_until <= now()) AND (NOT %(admin)s OR role = 'admin')
+        RETURNING {ME}, token_version, password_hash""", {"who": who.identifier, "admin": admin})
     user = await result.fetchone()
     await db.commit()  # lưu ngay: báo lỗi ở dưới sẽ hủy những gì chưa lưu
     # Không có tài khoản cũng băm một lần, để thời gian trả lời không lộ ra điều đó.
     correct = await asyncio.to_thread(check_password, user["password_hash"] if user else DUMMY_HASH, who.password)
     if not (user and correct):
         # Sai mật khẩu, không có tài khoản, bị khóa, chưa đặt mật khẩu: cùng một câu, để không ai dò được email nào
-        # có tài khoản.
+        # có tài khoản, email nào là quản trị viên.
+        if admin:
+            raise ApiError(401, "login_failed", "Email hoặc mật khẩu không đúng. Sai 5 lần liên tiếp thì phải chờ 15 phút.")
         raise ApiError(401, "login_failed", "Email, số điện thoại hoặc mật khẩu chưa đúng. Nếu bạn đăng ký bằng Google, "
                                             "hãy bấm Tiếp tục với Google. Sai 5 lần liên tiếp thì phải chờ 15 phút.")
-    await db.execute("UPDATE users SET failed_logins = 0, login_locked_until = NULL WHERE id = %s", [user["id"]])
-    return logged_in(user)
+    await db.execute("UPDATE users SET failed_logins = 0, login_locked_until = NULL, last_active_at = now() WHERE id = %s",
+                     [user["id"]])
+    return user
+
+
+@router.post("/auth/login", response_model=LoggedIn)
+async def login(who: Credentials, db: Db):
+    """Đăng nhập bằng mật khẩu."""
+    return logged_in(await check_login(who, db))
 
 
 # ===== Google =====

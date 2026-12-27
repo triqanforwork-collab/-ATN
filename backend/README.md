@@ -55,6 +55,25 @@ Quên mật khẩu bằng số điện thoại thì mã hiện trong log (`SMS g
 
 Bản ghi được gửi tới Groq, câu nói được gửi tới Google. Khóa miễn phí thì chỉ nói nội dung thử, đừng nói thông tin riêng của mình hay của người khác.
 
+## Web quản trị
+
+Tạo quản trị viên: đăng ký một tài khoản bằng email như mục "Thử đăng nhập", rồi nâng quyền bằng lệnh dưới (thay email). Quản trị viên không tạo được từ giao diện.
+
+```powershell
+docker compose exec db psql -U weesay -c "UPDATE users SET role = 'admin' WHERE email = 'thu@example.com'"
+```
+
+Đăng nhập ở `POST /api/v1/admin/login`, dùng `token` trả về như mục "Thử đăng nhập". Token của ứng dụng người học không gọi được API quản trị, kể cả khi tài khoản là quản trị viên. Để yên 30 phút hoặc quá 12 giờ thì phải đăng nhập lại.
+
+Xem trên trình duyệt: ở `prototype/app/` chạy `flutter build web -t lib/main_admin.dart -o build/admin_web`, rồi mở bằng cấu hình `weesay-admin-web` (cổng 8766).
+
+Dữ liệu mẫu để các trang có số mà xem (32 người học, 41 phiên, 205 lời gọi AI). Gỡ ra không đụng tới tài khoản thật:
+
+```powershell
+docker compose exec backend python tests/sample_data.py
+docker compose exec backend python tests/sample_data.py --xoa
+```
+
 ## Lệnh hay dùng
 
 | Việc | Lệnh |
@@ -63,6 +82,7 @@ Bản ghi được gửi tới Groq, câu nói được gửi tới Google. Khó
 | Kiểm tra đăng ký, đăng nhập, quên mật khẩu, khảo sát, không gửi thư thật | `docker compose exec backend python tests/test_account.py` |
 | Kiểm tra kết quả chấm, từ mục tiêu, độ trôi chảy (không cần Docker) | `python backend/tests/test_analysis.py` |
 | Kiểm tra tình huống, lượt nói và tổng kết, dùng AI giả nên không tốn lượt gọi | `docker compose exec backend python tests/test_conversation.py` |
+| Kiểm tra API của web quản trị trên dữ liệu mẫu | `docker compose exec backend python tests/test_admin.py` |
 | Gõ SQL thẳng vào CSDL (`\dt` xem các bảng, `\q` thoát) | `docker compose exec db psql -U weesay` |
 | Chạy lại sau khi đổi `requirements.txt` | `docker compose up --build` |
 | Xem các lượt đã lưu | `docker compose exec db psql -U weesay -c "SELECT id, transcript, words_per_minute, long_pauses, ai_reply FROM turns"` |

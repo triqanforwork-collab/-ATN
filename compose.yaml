@@ -17,7 +17,8 @@ services:
     environment:
       DATABASE_URL: postgresql://weesay:weesay@db/weesay
       SMS_TO_LOG: "1" # SMS giả lập: mã OTP hiện trong log. Không bao giờ bật trên máy chủ thật.
-      WEB_ORIGINS: http://127.0.0.1:8765,http://localhost:8765 # bản xem trên trình duyệt được gọi API
+      # Bản xem trên trình duyệt được gọi API: ứng dụng người học (8765), web quản trị (8766).
+      WEB_ORIGINS: http://127.0.0.1:8765,http://localhost:8765,http://127.0.0.1:8766,http://localhost:8766
     ports:
       - "127.0.0.1:8000:8000" # 127.0.0.1: chỉ máy này gọi được
     depends_on:

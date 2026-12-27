@@ -66,7 +66,7 @@
 
   5 lời gọi Gemini cách đây 40 ngày, mỗi lần 1 USD, để bắt lỗi quên lọc kỳ.
 
-- [ ] **Step 1: Viết `sample_data.py` và phần đầu `test_admin.py`.** Cách dựng và các hàm `sql`, `failed` như `test_account.py`, CSDL riêng `weesay_test_admin`, đặt `GEMINI_MODEL=gemini-3.5-flash-lite`, `AUDIO` là thư mục tạm gán vào `conversation.AUDIO_DIR`; `qt@example.com` tên "Quản Trị", mật khẩu như dữ liệu mẫu. Hàm phụ cho cả các task sau: `call(method, path, token=None, **body)`, `login(identifier)` qua `/auth/login`, `start(token, scenario_id) -> int` mở phiên chế độ luyện tập, `snapshot(session_id)`, `roleplay_prompt(session_id)`, `count(bảng, user_id=None)`, `every_page(path)`, `turn(turn_id)` lấy từ chi tiết phiên. Các bài chỉ đọc số liệu (Task 5, 6, 7) đặt trước các bài có ghi (Task 2, 4, 8, 9)
+- [x] **Step 1: Viết `sample_data.py` và phần đầu `test_admin.py`.** Cách dựng và các hàm `sql`, `failed` như `test_account.py`, CSDL riêng `weesay_test_admin`, đặt `GEMINI_MODEL=gemini-3.5-flash-lite`, `AUDIO` là thư mục tạm gán vào `conversation.AUDIO_DIR`; `qt@example.com` tên "Quản Trị", mật khẩu như dữ liệu mẫu. Hàm phụ cho cả các task sau: `call(method, path, token=None, **body)`, `login(identifier)` qua `/auth/login`, `start(token, scenario_id) -> int` mở phiên chế độ luyện tập, `snapshot(session_id)`, `roleplay_prompt(session_id)`, `count(bảng, user_id=None)`, `every_page(path)`, `turn(turn_id)` lấy từ chi tiết phiên. Các bài chỉ đọc số liệu (Task 5, 6, 7) đặt trước các bài có ghi (Task 2, 4, 8, 9)
 
 ```python
 who = lambda identifier, password="matkhau-mau": call("POST", "/admin/login", identifier=identifier, password=password)
@@ -96,12 +96,12 @@ await idle(31); assert (await call("GET", "/me", HV)).status_code == 200
 await idle(0)                                                    # các bài sau dùng tiếp QT
 ```
 
-- [ ] **Step 2: Chạy, thấy hỏng** `docker compose exec backend python tests/test_admin.py` → `404` ở `/admin/login`
-- [ ] **Step 3: Sửa `auth.py`.** Điều kiện hết phiên nằm ngay trong câu `UPDATE ... SET last_active_at = now()`: thêm `AND (%s = 'app' OR last_active_at > now() - interval '30 minutes')`. `current_admin` nhận `CurrentUser`, báo `ApiError(403, "forbidden", "Tài khoản này không có quyền quản trị.")` khi `kind` khác `admin` hoặc `role` khác `admin`.
-- [ ] **Step 4: Tách `check_login`.** Vai trò kiểm tra ngay trong `WHERE` của câu đếm lần sai (`AND (NOT %(admin)s OR role = 'admin')`), nên người không phải quản trị viên đi đúng nhánh "không có tài khoản" và mất cùng thời gian băm. Đúng mật khẩu thì đặt lại cả `last_active_at = now()`.
-- [ ] **Step 5: Viết `admin.py`** với `POST /admin/login` trả `{"token", "admin": {"id", "full_name", "email"}}` và `audit()`.
-- [ ] **Step 6: README:** mục "Tạo quản trị viên" (đăng ký tài khoản, rồi `docker compose exec db psql -U weesay -c "UPDATE users SET role = 'admin' WHERE email = '...'"`) và mục "Dữ liệu mẫu".
-- [ ] **Step 7:** `test_admin.py`, `test_account.py`, `test_api.py`, `test_conversation.py` đều đạt; commit `PB-42: đăng nhập và phân quyền quản trị`
+- [x] **Step 2: Chạy, thấy hỏng** `docker compose exec backend python tests/test_admin.py` → `404` ở `/admin/login`
+- [x] **Step 3: Sửa `auth.py`.** Điều kiện hết phiên nằm ngay trong câu `UPDATE ... SET last_active_at = now()`: thêm `AND (%s = 'app' OR last_active_at > now() - interval '30 minutes')`. `current_admin` nhận `CurrentUser`, báo `ApiError(403, "forbidden", "Tài khoản này không có quyền quản trị.")` khi `kind` khác `admin` hoặc `role` khác `admin`.
+- [x] **Step 4: Tách `check_login`.** Vai trò kiểm tra ngay trong `WHERE` của câu đếm lần sai (`AND (NOT %(admin)s OR role = 'admin')`), nên người không phải quản trị viên đi đúng nhánh "không có tài khoản" và mất cùng thời gian băm. Đúng mật khẩu thì đặt lại cả `last_active_at = now()`.
+- [x] **Step 5: Viết `admin.py`** với `POST /admin/login` trả `{"token", "admin": {"id", "full_name", "email"}}` và `audit()`.
+- [x] **Step 6: README:** mục "Tạo quản trị viên" (đăng ký tài khoản, rồi `docker compose exec db psql -U weesay -c "UPDATE users SET role = 'admin' WHERE email = '...'"`) và mục "Dữ liệu mẫu".
+- [x] **Step 7:** `test_admin.py`, `test_account.py`, `test_api.py`, `test_conversation.py` đều đạt; commit `PB-42: đăng nhập và phân quyền quản trị`
 
 ### Task 2: API tình huống (PB-42)
 
