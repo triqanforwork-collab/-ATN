@@ -1,0 +1,652 @@
+[
+  {
+    "id": "restaurant_order",
+    "title_vi": "Gọi món ở nhà hàng",
+    "title_en": "Ordering at a restaurant",
+    "level": "A2",
+    "goal": "travel",
+    "description_vi": "Bạn vào một nhà hàng ở London vào buổi tối. Hãy gọi đồ uống, món chính, hỏi về món ăn và yêu cầu thanh toán.",
+    "ai_role": "Waiter",
+    "user_role": "Customer",
+    "opening_line": "Good evening! Welcome to The Riverside. Do you have a reservation?",
+    "target_vocab": [
+      "reservation",
+      "menu",
+      "recommend",
+      "order",
+      "bill"
+    ],
+    "milestones": [
+      {
+        "id": "m1",
+        "description_vi": "Trả lời về việc đặt bàn"
+      },
+      {
+        "id": "m2",
+        "description_vi": "Gọi đồ uống"
+      },
+      {
+        "id": "m3",
+        "description_vi": "Hỏi về một món hoặc xin gợi ý"
+      },
+      {
+        "id": "m4",
+        "description_vi": "Gọi món chính"
+      },
+      {
+        "id": "m5",
+        "description_vi": "Yêu cầu thanh toán"
+      }
+    ],
+    "common_error_types": [
+      "article",
+      "plural",
+      "preposition"
+    ],
+    "ai_facts": "còn bàn trống; thực đơn: tomato soup £5, grilled chicken with rice £12, beef burger £11, vegetable pasta £10 (món chay), fish and chips £13; đồ uống: water, orange juice £3, coffee £2.5; món gợi ý: grilled chicken; nhận thẻ và tiền mặt."
+  },
+  {
+    "id": "hotel_checkin",
+    "title_vi": "Nhận phòng khách sạn",
+    "title_en": "Checking in at a hotel",
+    "level": "A2",
+    "goal": "travel",
+    "description_vi": "Bạn đến khách sạn sau một chuyến bay dài. Hãy làm thủ tục nhận phòng, hỏi về bữa sáng và wifi.",
+    "ai_role": "Receptionist",
+    "user_role": "Guest",
+    "opening_line": "Hello and welcome to Grand Plaza Hotel. How can I help you today?",
+    "target_vocab": [
+      "check in",
+      "booking",
+      "passport",
+      "breakfast",
+      "available"
+    ],
+    "milestones": [
+      {
+        "id": "m1",
+        "description_vi": "Nói tên và thông tin đặt phòng"
+      },
+      {
+        "id": "m2",
+        "description_vi": "Đưa giấy tờ tùy thân"
+      },
+      {
+        "id": "m3",
+        "description_vi": "Hỏi giờ ăn sáng"
+      },
+      {
+        "id": "m4",
+        "description_vi": "Hỏi về wifi hoặc tiện ích khác"
+      }
+    ],
+    "common_error_types": [
+      "sva",
+      "preposition",
+      "article"
+    ],
+    "ai_facts": "phòng đơn tầng 5, 3 đêm; bữa sáng 6:30–10:00 ở tầng 1, đã gồm trong giá; wifi miễn phí, mật khẩu ghi trên thẻ phòng; trả phòng trước 12:00; có hồ bơi tầng 8, mở 7:00–21:00."
+  },
+  {
+    "id": "asking_directions",
+    "title_vi": "Hỏi đường",
+    "title_en": "Asking for directions",
+    "level": "A2",
+    "goal": "travel",
+    "description_vi": "Bạn đang ở trung tâm một thành phố lạ và cần đến ga tàu. Hãy hỏi đường một người đi đường, xác nhận lại hướng đi và hỏi mất bao lâu.",
+    "ai_role": "Local resident",
+    "user_role": "Tourist",
+    "opening_line": "Hi there, you look a bit lost. Can I help you?",
+    "target_vocab": [
+      "excuse me",
+      "how far",
+      "turn left",
+      "next to",
+      "opposite"
+    ],
+    "milestones": [
+      {
+        "id": "m1",
+        "description_vi": "Nói nơi muốn đến"
+      },
+      {
+        "id": "m2",
+        "description_vi": "Nhắc lại hướng đi để xác nhận"
+      },
+      {
+        "id": "m3",
+        "description_vi": "Hỏi khoảng cách hoặc thời gian"
+      },
+      {
+        "id": "m4",
+        "description_vi": "Hỏi cách đi khác (xe buýt, taxi)"
+      },
+      {
+        "id": "m5",
+        "description_vi": "Cảm ơn"
+      }
+    ],
+    "common_error_types": [
+      "preposition",
+      "word_order",
+      "article"
+    ],
+    "ai_facts": "ga tàu cách 800 m, đi bộ khoảng 10 phút: đi thẳng, rẽ trái ở ngân hàng, ga ở đối diện công viên, cạnh siêu thị; xe buýt số 12 từ bến bên kia đường, 5 phút một chuyến."
+  },
+  {
+    "id": "lost_luggage",
+    "title_vi": "Thất lạc hành lý ở sân bay",
+    "title_en": "Reporting lost luggage",
+    "level": "B1",
+    "goal": "travel",
+    "description_vi": "Bạn vừa hạ cánh nhưng vali không xuất hiện ở băng chuyền. Hãy báo mất hành lý, mô tả vali và để lại thông tin liên hệ.",
+    "ai_role": "Airline staff",
+    "user_role": "Passenger",
+    "opening_line": "Good afternoon. This is the baggage service desk. What seems to be the problem?",
+    "target_vocab": [
+      "luggage",
+      "flight number",
+      "describe",
+      "contact",
+      "compensation"
+    ],
+    "milestones": [
+      {
+        "id": "m1",
+        "description_vi": "Trình bày sự việc kèm số hiệu chuyến bay"
+      },
+      {
+        "id": "m2",
+        "description_vi": "Mô tả vali (màu, kích cỡ, đặc điểm)"
+      },
+      {
+        "id": "m3",
+        "description_vi": "Cho biết đồ bên trong"
+      },
+      {
+        "id": "m4",
+        "description_vi": "Để lại số điện thoại và địa chỉ khách sạn"
+      },
+      {
+        "id": "m5",
+        "description_vi": "Hỏi bước tiếp theo hoặc bồi thường"
+      }
+    ],
+    "common_error_types": [
+      "tense",
+      "word_order",
+      "preposition"
+    ],
+    "ai_facts": "chuyến bay VN55 từ Hà Nội; hệ thống chưa thấy vali; thường tìm được trong 24–48 giờ và giao miễn phí đến khách sạn; được hoàn tối đa $50 mỗi ngày cho đồ dùng thiết yếu nếu giữ hóa đơn; mã hồ sơ LH2731."
+  },
+  {
+    "id": "hotel_complaint",
+    "title_vi": "Phàn nàn về phòng khách sạn",
+    "title_en": "Complaining about a hotel room",
+    "level": "B2",
+    "goal": "travel",
+    "description_vi": "Điều hòa trong phòng hỏng từ tối qua và phòng ồn vì công trình bên cạnh. Hãy phàn nàn lịch sự và thương lượng một giải pháp hợp lý.",
+    "ai_role": "Front desk manager",
+    "user_role": "Guest",
+    "opening_line": "Good morning. I understand you'd like to speak to a manager. How can I help?",
+    "target_vocab": [
+      "complaint",
+      "unfortunately",
+      "inconvenience",
+      "upgrade",
+      "refund"
+    ],
+    "milestones": [
+      {
+        "id": "m1",
+        "description_vi": "Nêu vấn đề lịch sự"
+      },
+      {
+        "id": "m2",
+        "description_vi": "Nói vấn đề bắt đầu từ khi nào, ảnh hưởng ra sao"
+      },
+      {
+        "id": "m3",
+        "description_vi": "Từ chối hoặc đề nghị điều chỉnh phương án đầu tiên"
+      },
+      {
+        "id": "m4",
+        "description_vi": "Thống nhất giải pháp"
+      }
+    ],
+    "common_error_types": [
+      "tense",
+      "word_form",
+      "sva"
+    ],
+    "ai_facts": "phương án đầu: cử thợ sửa trong 2 giờ; phương án sau: đổi sang phòng phía sau yên tĩnh hơn hoặc nâng hạng phòng miễn phí; nếu khách vẫn chưa hài lòng: giảm 20% một đêm; không hoàn tiền toàn bộ."
+  },
+  {
+    "id": "parttime_interview",
+    "title_vi": "Phỏng vấn việc làm thêm ở quán cà phê",
+    "title_en": "Part-time job interview at a café",
+    "level": "A2",
+    "goal": "interview",
+    "description_vi": "Bạn là sinh viên, ứng tuyển vị trí phục vụ bán thời gian ở một quán cà phê. Hãy giới thiệu bản thân, nói thời gian có thể làm và lý do muốn làm.",
+    "ai_role": "Café manager",
+    "user_role": "Applicant",
+    "opening_line": "Hi, thanks for coming. So, tell me a little about yourself.",
+    "target_vocab": [
+      "part-time",
+      "available",
+      "weekend",
+      "customer",
+      "friendly"
+    ],
+    "milestones": [
+      {
+        "id": "m1",
+        "description_vi": "Giới thiệu tên và ngành học"
+      },
+      {
+        "id": "m2",
+        "description_vi": "Nói các ngày và giờ có thể làm"
+      },
+      {
+        "id": "m3",
+        "description_vi": "Nói lý do muốn làm việc này"
+      },
+      {
+        "id": "m4",
+        "description_vi": "Hỏi về lương hoặc lịch làm"
+      }
+    ],
+    "common_error_types": [
+      "sva",
+      "plural",
+      "preposition"
+    ],
+    "ai_facts": "cần người làm tối thứ Sáu và cả ngày cuối tuần; ca 4 tiếng; lương 30.000 đồng/giờ; có đào tạo pha chế tuần đầu; không cần kinh nghiệm."
+  },
+  {
+    "id": "job_interview",
+    "title_vi": "Phỏng vấn xin việc",
+    "title_en": "Job interview",
+    "level": "B1",
+    "goal": "interview",
+    "description_vi": "Bạn phỏng vấn vị trí nhân viên văn phòng ở một công ty quốc tế. Hãy giới thiệu bản thân, kể về kinh nghiệm và đặt câu hỏi cho nhà tuyển dụng.",
+    "ai_role": "Interviewer",
+    "user_role": "Candidate",
+    "opening_line": "Thanks for coming in today. Could you start by telling me a little about yourself?",
+    "target_vocab": [
+      "experience",
+      "responsible for",
+      "strength",
+      "team",
+      "achieve"
+    ],
+    "milestones": [
+      {
+        "id": "m1",
+        "description_vi": "Giới thiệu bản thân"
+      },
+      {
+        "id": "m2",
+        "description_vi": "Kể kinh nghiệm làm việc hoặc thực tập"
+      },
+      {
+        "id": "m3",
+        "description_vi": "Nêu một điểm mạnh kèm ví dụ"
+      },
+      {
+        "id": "m4",
+        "description_vi": "Nói lý do ứng tuyển"
+      },
+      {
+        "id": "m5",
+        "description_vi": "Đặt câu hỏi cho nhà tuyển dụng"
+      }
+    ],
+    "common_error_types": [
+      "tense",
+      "word_form",
+      "article"
+    ],
+    "ai_facts": "vị trí Office Assistant, nhóm 6 người; làm 8:30–17:30, thứ Hai đến thứ Sáu; có thử việc 2 tháng; kết quả báo trong 1 tuần."
+  },
+  {
+    "id": "phone_screening",
+    "title_vi": "Cuộc gọi sàng lọc với nhà tuyển dụng",
+    "title_en": "Phone screening with a recruiter",
+    "level": "B1",
+    "goal": "interview",
+    "description_vi": "Bạn đã nộp hồ sơ online và nhận cuộc gọi từ bộ phận nhân sự. Hãy xác nhận vị trí, tóm tắt về bản thân và hẹn lịch phỏng vấn.",
+    "ai_role": "HR recruiter",
+    "user_role": "Applicant",
+    "opening_line": "Hello, this is Sarah from BrightTech. Is this a good time to talk about your application?",
+    "target_vocab": [
+      "position",
+      "apply",
+      "schedule",
+      "available",
+      "next step"
+    ],
+    "milestones": [
+      {
+        "id": "m1",
+        "description_vi": "Xác nhận đang nghe và vị trí đã ứng tuyển"
+      },
+      {
+        "id": "m2",
+        "description_vi": "Tóm tắt học vấn và kinh nghiệm"
+      },
+      {
+        "id": "m3",
+        "description_vi": "Chọn thời gian phỏng vấn"
+      },
+      {
+        "id": "m4",
+        "description_vi": "Hỏi hình thức và bước tiếp theo"
+      }
+    ],
+    "common_error_types": [
+      "preposition",
+      "tense",
+      "word_order"
+    ],
+    "ai_facts": "vị trí Junior Marketing Executive; phỏng vấn trực tiếp tại văn phòng tầng 12; khung giờ trống: thứ Ba 10:00, thứ Tư 14:00, thứ Năm 9:00; sẽ gửi email xác nhận; vòng 2 là bài kiểm tra viết."
+  },
+  {
+    "id": "behavioral_interview",
+    "title_vi": "Phỏng vấn: kể về một tình huống khó khăn",
+    "title_en": "Behavioral interview",
+    "level": "B2",
+    "goal": "interview",
+    "description_vi": "Nhà tuyển dụng hỏi về một lần bạn gặp khó khăn trong công việc hoặc học tập. Hãy kể theo trình tự: tình huống, việc bạn làm, kết quả, bài học.",
+    "ai_role": "Senior interviewer",
+    "user_role": "Candidate",
+    "opening_line": "Tell me about a time when you faced a difficult challenge at work or at university. How did you handle it?",
+    "target_vocab": [
+      "challenge",
+      "handle",
+      "deadline",
+      "solution",
+      "learn from"
+    ],
+    "milestones": [
+      {
+        "id": "m1",
+        "description_vi": "Mô tả tình huống"
+      },
+      {
+        "id": "m2",
+        "description_vi": "Nói việc mình đã làm"
+      },
+      {
+        "id": "m3",
+        "description_vi": "Nêu kết quả"
+      },
+      {
+        "id": "m4",
+        "description_vi": "Rút ra bài học"
+      },
+      {
+        "id": "m5",
+        "description_vi": "Trả lời câu hỏi đào sâu của AI"
+      }
+    ],
+    "common_error_types": [
+      "tense",
+      "article",
+      "word_form"
+    ],
+    "ai_facts": "không có thông tin cố định; AI hỏi đào sâu dựa trên câu chuyện của người học (ví dụ \"What would you do differently?\"), không tự kể thay."
+  },
+  {
+    "id": "salary_negotiation",
+    "title_vi": "Trao đổi về lời mời làm việc và lương",
+    "title_en": "Discussing a job offer and salary",
+    "level": "B2",
+    "goal": "interview",
+    "description_vi": "Bạn được mời nhận việc. Hãy cảm ơn, nêu mức lương mong muốn kèm lý do, hỏi về phúc lợi và đi đến thỏa thuận.",
+    "ai_role": "HR manager",
+    "user_role": "Candidate",
+    "opening_line": "Congratulations! We'd like to offer you the position. Do you have any questions about the offer?",
+    "target_vocab": [
+      "offer",
+      "salary",
+      "expectation",
+      "benefits",
+      "negotiate"
+    ],
+    "milestones": [
+      {
+        "id": "m1",
+        "description_vi": "Cảm ơn và thể hiện quan tâm"
+      },
+      {
+        "id": "m2",
+        "description_vi": "Nêu mức lương mong muốn kèm lý do"
+      },
+      {
+        "id": "m3",
+        "description_vi": "Hỏi về phúc lợi"
+      },
+      {
+        "id": "m4",
+        "description_vi": "Chấp nhận, đề xuất lại, hoặc xin thời gian suy nghĩ"
+      }
+    ],
+    "common_error_types": [
+      "word_form",
+      "preposition",
+      "plural"
+    ],
+    "ai_facts": "mức đề nghị 15 triệu đồng/tháng; có thể tăng tối đa lên 17 triệu nếu ứng viên nêu được lý do; phúc lợi: bảo hiểm sức khỏe, 12 ngày phép, thưởng tháng 13, làm từ xa thứ Sáu; cần trả lời trong 3 ngày."
+  },
+  {
+    "id": "weekend_smalltalk",
+    "title_vi": "Kể chuyện cuối tuần với đồng nghiệp",
+    "title_en": "Weekend small talk with a colleague",
+    "level": "A2",
+    "goal": "work",
+    "description_vi": "Sáng thứ Hai, bạn gặp đồng nghiệp ở phòng pha trà. Hãy kể cuối tuần bạn đã làm gì và hỏi lại đồng nghiệp.",
+    "ai_role": "Colleague",
+    "user_role": "Colleague",
+    "opening_line": "Morning! How was your weekend? Did you do anything fun?",
+    "target_vocab": [
+      "went",
+      "visited",
+      "enjoyed",
+      "because",
+      "after that"
+    ],
+    "milestones": [
+      {
+        "id": "m1",
+        "description_vi": "Chào và trả lời cuối tuần thế nào"
+      },
+      {
+        "id": "m2",
+        "description_vi": "Kể ít nhất hai việc đã làm"
+      },
+      {
+        "id": "m3",
+        "description_vi": "Nói cảm nhận và lý do"
+      },
+      {
+        "id": "m4",
+        "description_vi": "Hỏi lại đồng nghiệp"
+      }
+    ],
+    "common_error_types": [
+      "tense",
+      "plural",
+      "preposition"
+    ],
+    "ai_facts": "cuối tuần của AI: thứ Bảy đi xem phim với gia đình, Chủ nhật ở nhà nấu ăn; tuần này AI có buổi họp lớn thứ Tư."
+  },
+  {
+    "id": "phone_message",
+    "title_vi": "Gọi điện và để lại lời nhắn",
+    "title_en": "Leaving a phone message",
+    "level": "B1",
+    "goal": "work",
+    "description_vi": "Bạn gọi đến công ty đối tác để gặp anh Mark về đơn hàng, nhưng anh ấy không có ở đó. Hãy để lại lời nhắn rõ ràng.",
+    "ai_role": "Receptionist",
+    "user_role": "Caller",
+    "opening_line": "Good morning, Green Office Supplies. How may I help you?",
+    "target_vocab": [
+      "speak to",
+      "message",
+      "call back",
+      "urgent",
+      "available"
+    ],
+    "milestones": [
+      {
+        "id": "m1",
+        "description_vi": "Giới thiệu tên, công ty và người cần gặp"
+      },
+      {
+        "id": "m2",
+        "description_vi": "Để lại lời nhắn kèm lý do"
+      },
+      {
+        "id": "m3",
+        "description_vi": "Cho số điện thoại và thời gian tiện gọi lại"
+      },
+      {
+        "id": "m4",
+        "description_vi": "Xác nhận lại lời nhắn"
+      }
+    ],
+    "common_error_types": [
+      "preposition",
+      "tense",
+      "sva"
+    ],
+    "ai_facts": "Mark đang họp, khoảng 15:00 rảnh; lễ tân ghi lại tên, số điện thoại và lời nhắn rồi đọc lại; có thể chuyển máy sang trợ lý của Mark nếu khách nói việc gấp."
+  },
+  {
+    "id": "schedule_meeting",
+    "title_vi": "Sắp xếp lịch họp",
+    "title_en": "Scheduling a meeting",
+    "level": "B1",
+    "goal": "work",
+    "description_vi": "Bạn cần hẹn một buổi họp với trưởng nhóm để trao đổi về báo cáo tháng. Hãy nêu mục đích, đề xuất thời gian và xử lý khi lịch bị trùng.",
+    "ai_role": "Team leader",
+    "user_role": "Team member",
+    "opening_line": "Hi, do you have a minute? You said you wanted to talk about something?",
+    "target_vocab": [
+      "schedule",
+      "available",
+      "reschedule",
+      "agenda",
+      "confirm"
+    ],
+    "milestones": [
+      {
+        "id": "m1",
+        "description_vi": "Nêu mục đích buổi họp"
+      },
+      {
+        "id": "m2",
+        "description_vi": "Đề xuất thời gian"
+      },
+      {
+        "id": "m3",
+        "description_vi": "Đưa ra thời gian khác khi trùng lịch"
+      },
+      {
+        "id": "m4",
+        "description_vi": "Xác nhận thời gian, địa điểm, thời lượng"
+      }
+    ],
+    "common_error_types": [
+      "preposition",
+      "tense",
+      "plural"
+    ],
+    "ai_facts": "trưởng nhóm bận cả ngày thứ Ba và sáng thứ Tư; rảnh chiều thứ Tư sau 14:00 và sáng thứ Năm; phòng họp B còn trống; họp tối đa 30 phút."
+  },
+  {
+    "id": "project_meeting",
+    "title_vi": "Họp nhóm chia việc dự án",
+    "title_en": "Project team meeting",
+    "level": "B2",
+    "goal": "work",
+    "description_vi": "Nhóm bạn có 2 tuần để hoàn thành một bài thuyết trình. Hãy cùng đồng đội chia việc, phản đối lịch sự khi chưa đồng ý và đi đến thỏa hiệp.",
+    "ai_role": "Teammate",
+    "user_role": "Teammate",
+    "opening_line": "OK, so we have two weeks for the presentation. How do you think we should divide the work?",
+    "target_vocab": [
+      "suggest",
+      "deadline",
+      "divide",
+      "disagree",
+      "compromise"
+    ],
+    "milestones": [
+      {
+        "id": "m1",
+        "description_vi": "Đề xuất cách chia việc"
+      },
+      {
+        "id": "m2",
+        "description_vi": "Phản đối lịch sự một ý của AI, kèm lý do"
+      },
+      {
+        "id": "m3",
+        "description_vi": "Đưa ra phương án thỏa hiệp"
+      },
+      {
+        "id": "m4",
+        "description_vi": "Chốt việc của mỗi người và hạn nộp"
+      }
+    ],
+    "common_error_types": [
+      "other",
+      "word_order",
+      "sva"
+    ],
+    "ai_facts": "bài thuyết trình 4 phần: nghiên cứu, số liệu, slide, luyện nói; AI muốn làm slide và đề xuất người học làm cả nghiên cứu lẫn số liệu (để người học phản đối); AI bận cuối tuần đầu."
+  },
+  {
+    "id": "customer_complaint",
+    "title_vi": "Xử lý khách hàng phàn nàn",
+    "title_en": "Handling a customer complaint",
+    "level": "B2",
+    "goal": "work",
+    "description_vi": "Bạn là nhân viên chăm sóc khách hàng của một cửa hàng online. Một khách gọi đến phàn nàn vì nhận được hàng hỏng. Hãy xin lỗi, hỏi rõ vấn đề và đưa ra giải pháp.",
+    "ai_role": "Upset customer",
+    "user_role": "Customer service staff",
+    "opening_line": "Hello, I ordered a coffee machine from your website and it arrived broken. I'm really not happy about this.",
+    "target_vocab": [
+      "apologize",
+      "understand",
+      "replace",
+      "refund",
+      "solution"
+    ],
+    "milestones": [
+      {
+        "id": "m1",
+        "description_vi": "Xin lỗi và thể hiện thông cảm"
+      },
+      {
+        "id": "m2",
+        "description_vi": "Hỏi mã đơn hàng và tình trạng hư hỏng"
+      },
+      {
+        "id": "m3",
+        "description_vi": "Đưa ra giải pháp (đổi hàng hoặc hoàn tiền)"
+      },
+      {
+        "id": "m4",
+        "description_vi": "Xác nhận bước tiếp theo và thời gian"
+      }
+    ],
+    "common_error_types": [
+      "tense",
+      "word_form",
+      "article"
+    ],
+    "ai_facts": "mã đơn #48213, giao hôm qua; máy bị nứt vỏ, không bật được; khách muốn nhận máy mới trước thứ Bảy vì làm quà; nếu không kịp thì khách muốn hoàn tiền."
+  }
+]

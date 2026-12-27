@@ -1,9 +1,9 @@
 """PB-20: sinh JSON tình huống từ Docs/Tinh_huong_15.md (nguồn duy nhất).
 
 Sửa nội dung tình huống trong file .md trước, rồi chạy lại:
-    python experiments/pb20_scenarios/md2json.py Docs/Tinh_huong_15.md prototype/app/assets/mock/scenarios.json
-Sau đó chép sang prototype/spec/scenarios.json. Trường ai_facts chỉ dùng cho prompt
-nhập vai (app bỏ qua); sau này dùng làm dữ liệu nạp ban đầu cho bảng scenarios.
+    python experiments/pb20_scenarios/md2json.py Docs/Tinh_huong_15.md prototype/app/assets/mock/scenarios.json prototype/spec/scenarios.json backend/seed/scenarios.json
+Bản ở backend/seed/ là dữ liệu nạp ban đầu cho bảng scenarios (PB-26). Trường ai_facts
+chỉ dùng cho prompt nhập vai (app bỏ qua).
 """
 import json, re, sys
 md = open(sys.argv[1], encoding='utf-8').read()
@@ -37,5 +37,6 @@ for sec in re.split(r'\n### \d+\. ', md)[1:]:
     })
 assert len(out) == 15 and len({s['id'] for s in out}) == 15
 for s in out: assert 4 <= len(s['milestones']) <= 5 and len(s['target_vocab']) == 5 and len(s['common_error_types']) == 3, s['id']
-open(sys.argv[2], 'w', encoding='utf-8', newline='\n').write(json.dumps(out, ensure_ascii=False, indent=2) + '\n')
+for path in sys.argv[2:]:
+    open(path, 'w', encoding='utf-8', newline='\n').write(json.dumps(out, ensure_ascii=False, indent=2) + '\n')
 print('ok', [(s['id'], s['level'], s['goal'], len(s['milestones'])) for s in out])

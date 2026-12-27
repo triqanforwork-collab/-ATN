@@ -88,6 +88,29 @@ def check_against_input(r: AnalysisResult, turn: str, target_vocab: list[str], m
     return issues
 
 
+def used_vocab(turn: str, target_vocab: list[str]) -> list[str]:
+    """Từ mục tiêu có trong câu, kể cả dạng thêm đuôi (experience → experiences, apply → applied).
+
+    Backend tự so khớp, không lấy vocab.used của LLM: lúc chạy thử prompt, 5 trên 57 câu bị LLM kể ra
+    từ không hề có trong câu.
+    ponytail: bỏ sót động từ bất quy tắc ("spoke to"). Phương pháp cuối cùng chọn theo số liệu chương 4 (FR-EVAL-04).
+    """
+
+    def forms(word: str) -> str:
+        stem, endings = word, "|s|es|ed|ing"
+        if re.search("[^aeiou]y$", word):
+            stem, endings = word[:-1], "y|ies|ied|ying"
+        elif word.endswith("e"):
+            stem, endings = word[:-1], "e|es|ed|ing"
+        return f"{re.escape(stem)}(?:{endings})"
+
+    def used(item: str) -> bool:
+        words = map(forms, re.split(r"[\s-]+", item.lower()))
+        return bool(re.search(r"(?<!\w)" + r"[\s-]+".join(words) + r"(?!\w)", turn.lower()))
+
+    return [item for item in dict.fromkeys(target_vocab) if used(item)]  # dict.fromkeys: bỏ từ nhập trùng
+
+
 if __name__ == "__main__":
     SCHEMA_FILE.write_text(json.dumps(json_schema(), ensure_ascii=False, indent=2) + "\n", "utf-8", newline="\n")
     print(f"Đã ghi {SCHEMA_FILE}")

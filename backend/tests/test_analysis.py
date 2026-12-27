@@ -9,10 +9,11 @@ from pydantic import ValidationError
 
 BACKEND = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BACKEND))
-from app.analysis import SCHEMA_FILE, AnalysisResult, ErrorType, RelevanceLabel, check_against_input, json_schema
+from app.analysis import (SCHEMA_FILE, AnalysisResult, ErrorType, RelevanceLabel, check_against_input, json_schema,
+                          used_vocab)
 
 samples = json.loads((BACKEND / "tests" / "analysis_samples.json").read_text("utf-8"))
-scenario_file = BACKEND.parent / "prototype" / "app" / "assets" / "mock" / "scenarios.json"
+scenario_file = BACKEND / "seed" / "scenarios.json"
 scenarios = {s["id"]: s for s in json.loads(scenario_file.read_text("utf-8"))}
 
 # 1. Năm mẫu hợp lệ: đúng schema, không "bịa" so với câu nói, ghi ra đọc lại không mất gì.
@@ -53,5 +54,22 @@ sql = (BACKEND / "db" / "schema.sql").read_text("utf-8")
 for name, literal in (("error_type", ErrorType), ("relevance_label", RelevanceLabel)):
     values = re.search(rf"CREATE TYPE {name}\s+AS ENUM \((.*?)\)", sql).group(1)
     assert tuple(re.findall(r"'(\w+)'", values)) == get_args(literal), name
+
+# 6. Từ mục tiêu đã dùng: nhận dạng chia thêm đuôi, không nhận từ khác nghĩa hay từ không có trong câu.
+for turn, target, used in (
+    ("I have three years of experiences.", ["experience", "team"], ["experience"]),
+    ("I like teamwork.", ["team"], []),
+    ("I'm checking in, I applied online.", ["apply", "check in", "passport"], ["apply", "check in"]),
+    ("Can we reschedule it?", ["schedule", "reschedule"], ["reschedule"]),
+    ("It is a part time job.", ["part-time"], ["part-time"]),
+    ("I visit my aunt.", ["visited"], []),  # từ mục tiêu là thì quá khứ thì phải nói đúng thì quá khứ
+    ("Can I have the bill?", ["bill", "menu", "bill"], ["bill"]),  # danh sách nhập trùng: mỗi từ chỉ tính một lần
+):
+    assert used_vocab(turn, target) == used, (turn, used_vocab(turn, target))
+
+# 7. Bản tình huống nạp vào CSDL giống bản của ứng dụng (cả hai sinh từ Docs/Tinh_huong_15.md).
+app_file = BACKEND.parent / "prototype" / "app" / "assets" / "mock" / "scenarios.json"
+if app_file.exists():  # chạy trong container thì chỉ thấy thư mục backend
+    assert scenario_file.read_text("utf-8") == app_file.read_text("utf-8")
 
 print("test_analysis OK")
