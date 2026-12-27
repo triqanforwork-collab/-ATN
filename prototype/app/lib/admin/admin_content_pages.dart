@@ -6,7 +6,6 @@ import '../models/labels.dart';
 import '../models/scenario.dart';
 import '../screens/common_widgets.dart';
 import 'admin_api.dart';
-import 'admin_data.dart';
 import 'admin_widgets.dart';
 
 /// ADM-03 Quản lý tình huống (UR-20): danh sách, thêm, sửa, ẩn, xóa.
@@ -507,12 +506,11 @@ class _ScenarioEditorDialogState extends State<ScenarioEditorDialog> {
   }
 }
 
-/// ADM-08 Quản lý prompt (UR-26): mỗi loại prompt có nhiều phiên bản, chọn
-/// bản đang dùng; sửa thì lưu thành phiên bản mới, không ghi đè bản cũ (để
-/// thực nghiệm ghi được phiên bản prompt đã chạy).
+/// ADM-08 Prompt theo phiên bản (UR-26). Phiên bản đã lưu không sửa được, vì
+/// phiên luyện cũ đang trỏ tới; sửa là lưu thành phiên bản mới.
 class PromptsPage extends StatefulWidget {
-  final AdminStore store;
-  const PromptsPage({super.key, required this.store});
+  final AdminApi api;
+  const PromptsPage({super.key, required this.api});
 
   @override
   State<PromptsPage> createState() => _PromptsPageState();
@@ -520,16 +518,13 @@ class PromptsPage extends StatefulWidget {
 
 class _PromptsPageState extends State<PromptsPage> {
   static const _kinds = {'roleplay': 'Nhập vai', 'analysis': 'Phân tích'};
-  String _kind = 'roleplay';
-  late int _selected;
+
+  /// Phiên bản đang mở trong ô sửa; trống khi chưa tải xong lần đầu.
+  PromptVersion? _open;
   final _editor = TextEditingController();
   final _note = TextEditingController();
-
-  @override
-  void initState() {
-    super.initState();
-    _select(widget.store.activePrompt[_kind]!);
-  }
+  String? _problem;
+  bool _busy = false;
 
   @override
   void dispose() {
@@ -538,159 +533,206 @@ class _PromptsPageState extends State<PromptsPage> {
     super.dispose();
   }
 
-  void _select(int version) {
-    _selected = version;
-    _editor.text = widget.store.prompts[_kind]!
-        .firstWhere((p) => p.version == version)
-        .content;
+  Future<List<PromptVersion>> _load() async {
+    final all = await widget.api.prompts();
+    if (mounted && _open == null) _show(_active(all, 'roleplay'));
+    return all;
   }
 
-  void _saveNew() {
-    final current = widget.store.prompts[_kind]!
-        .firstWhere((p) => p.version == _selected)
-        .content;
-    if (_editor.text.trim() == current.trim()) {
-      showToast(context, 'Nội dung chưa thay đổi');
+  static PromptVersion _active(List<PromptVersion> all, String kind) =>
+      all.firstWhere((p) => p.kind == kind && p.active);
+
+  void _show(PromptVersion p) {
+    _open = p;
+    _editor.text = p.content;
+    _problem = null;
+  }
+
+  Future<void> _switchTo(PromptVersion p) async {
+    final edited = _editor.text.trim() != _open!.content.trim();
+    if (edited &&
+        !await confirmAction(
+          context,
+          title: 'Bỏ phần đang sửa?',
+          message: 'Nội dung bạn vừa sửa chưa được lưu và sẽ mất.',
+          confirmLabel: 'Bỏ phần đang sửa',
+          danger: true,
+        )) {
       return;
     }
-    widget.store.addPromptVersion(
-      _kind,
-      _editor.text,
-      _note.text.trim().isEmpty ? 'Không ghi chú' : _note.text.trim(),
+    if (mounted) setState(() => _show(p));
+  }
+
+  Future<void> _save(VoidCallback reload) async {
+    setState(() {
+      _busy = true;
+      _problem = null;
+    });
+    try {
+      final saved = await widget.api.addPrompt(
+        _open!.kind,
+        _editor.text,
+        _note.text.trim(),
+      );
+      if (!mounted) return;
+      _show(saved);
+      _note.clear();
+      showToast(context, 'Đã lưu phiên bản ${saved.version}, chưa dùng ngay');
+      reload();
+    } on ApiException catch (e) {
+      // Hiện ngay dưới ô sửa để vừa đọc vừa chữa, không để thông báo trôi mất.
+      if (mounted) setState(() => _problem = e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _activate(VoidCallback reload) async {
+    final p = _open!;
+    final ok = await confirmAction(
+      context,
+      title: 'Dùng phiên bản ${p.version}?',
+      message:
+          'Các phiên luyện bắt đầu từ bây giờ sẽ dùng phiên bản này. '
+          'Phiên đang diễn ra giữ phiên bản cũ đến hết phiên.',
+      confirmLabel: 'Dùng phiên bản này',
     );
-    _note.clear();
-    setState(() => _select(widget.store.prompts[_kind]!.last.version));
-    showToast(context, 'Đã lưu phiên bản mới (chưa dùng cho người học)');
+    if (!ok || !mounted) return;
+    await runAction(
+      context,
+      () => widget.api.activatePrompt(p.id),
+      'Đã chuyển sang phiên bản ${p.version}',
+    );
+    reload();
   }
 
   @override
-  Widget build(BuildContext context) {
-    final store = widget.store;
-    final versions = store.prompts[_kind]!.reversed.toList();
-    final active = store.activePrompt[_kind]!;
-    final t = Theme.of(context).textTheme;
-
-    return AdminPage(
+  Widget build(BuildContext context) => AdminLoader(
+    load: _load,
+    builder: (context, all, reload) => AdminPage(
       children: [
         AdminPageHeader(
           'Prompt',
-          subtitle:
-              'Biến trong ngoặc nhọn như {scenario_description} do backend điền',
+          subtitle: 'Mỗi lần sửa là một phiên bản mới, quay lại bản cũ được',
           actions: [
             SegmentedButton<String>(
               segments: [
                 for (final k in _kinds.entries)
                   ButtonSegment(value: k.key, label: Text(k.value)),
               ],
-              selected: {_kind},
-              onSelectionChanged: (v) => setState(() {
-                _kind = v.first;
-                _select(store.activePrompt[_kind]!);
-              }),
+              selected: {_open!.kind},
+              onSelectionChanged: (v) => _switchTo(_active(all, v.first)),
             ),
           ],
         ),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(
-              width: 280,
-              child: AdminCard(
-                title: 'Phiên bản',
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  children: [
-                    for (final p in versions)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: Material(
-                          color: p.version == _selected
-                              ? AppColors.lightMint
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(12),
-                          child: ListTile(
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            onTap: () => setState(() => _select(p.version)),
-                            title: Row(
-                              children: [
-                                Text('v${p.version}', style: t.titleMedium),
-                                const SizedBox(width: 8),
-                                if (p.version == active)
-                                  const StatusBadge('Đang dùng'),
-                              ],
-                            ),
-                            subtitle: Text(
-                              '${fmtDate(p.createdAt)} · ${p.note}',
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
+            SizedBox(width: 280, child: _versions(all)),
             const SizedBox(width: 16),
-            Expanded(
-              child: AdminCard(
-                title: 'Prompt ${_kinds[_kind]!.toLowerCase()} – v$_selected',
-                trailing: _selected == active
-                    ? const StatusBadge('Đang dùng', icon: Icons.check)
-                    : OutlinedButton(
-                        onPressed: () async {
-                          final ok = await confirmAction(
-                            context,
-                            title: 'Dùng v$_selected?',
-                            message:
-                                'Các lượt luyện kế tiếp sẽ dùng phiên bản này. '
-                                'Phiên đang diễn ra giữ phiên bản cũ đến hết phiên.',
-                            confirmLabel: 'Dùng phiên bản này',
-                          );
-                          if (ok) store.activatePrompt(_kind, _selected);
-                        },
-                        child: const Text('Đặt làm bản đang dùng'),
-                      ),
-                child: Column(
-                  children: [
-                    TextField(
-                      controller: _editor,
-                      minLines: 16,
-                      maxLines: 28,
-                      style: const TextStyle(
-                        fontFamily: 'monospace',
-                        fontSize: 13.5,
-                        height: 1.5,
-                        color: AppColors.darkGreen,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: _note,
-                            decoration: const InputDecoration(
-                              hintText:
-                                  'Ghi chú thay đổi (ví dụ: thêm 3 ví dụ few-shot)',
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        FilledButton.icon(
-                          onPressed: _saveNew,
-                          icon: const Icon(Icons.save_outlined),
-                          label: const Text('Lưu thành phiên bản mới'),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            Expanded(child: _editorCard(all, reload)),
           ],
         ),
       ],
+    ),
+  );
+
+  Widget _versions(List<PromptVersion> all) => AdminCard(
+    title: 'Phiên bản',
+    padding: const EdgeInsets.all(14),
+    child: Column(
+      children: [
+        for (final p in all.where((p) => p.kind == _open!.kind))
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Material(
+              color: p.id == _open!.id
+                  ? AppColors.lightMint
+                  : Colors.transparent,
+              borderRadius: BorderRadius.circular(12),
+              child: ListTile(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                onTap: () => _switchTo(p),
+                title: Row(
+                  children: [
+                    Text(
+                      'v${p.version}',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(width: 8),
+                    if (p.active) const StatusBadge('Đang dùng'),
+                  ],
+                ),
+                subtitle: Text(
+                  '${fmtDate(p.at)} · '
+                  '${p.note.isEmpty ? 'Không ghi chú' : p.note}',
+                ),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+
+  Widget _editorCard(List<PromptVersion> all, VoidCallback reload) {
+    final open = _open!;
+    return AdminCard(
+      title: 'Prompt ${_kinds[open.kind]!.toLowerCase()} – v${open.version}',
+      trailing: _active(all, open.kind).id == open.id
+          ? const StatusBadge('Đang dùng', icon: Icons.check)
+          : OutlinedButton(
+              onPressed: () => _activate(reload),
+              child: const Text('Đặt làm bản đang dùng'),
+            ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextField(
+            controller: _editor,
+            minLines: 16,
+            maxLines: 28,
+            decoration: InputDecoration(
+              errorText: _problem,
+              errorMaxLines: 3,
+              helperMaxLines: 3,
+              helperText: open.kind == 'roleplay'
+                  ? 'Máy chủ điền các biến trong ngoặc nhọn như {level}. '
+                        'Giữ đủ các biến đang có, không thêm biến mới.'
+                  : 'Ba ví dụ mẫu của prompt phân tích nằm trong mã máy chủ, '
+                        'phiên bản nào cũng dùng chung.',
+            ),
+            style: const TextStyle(
+              fontFamily: 'monospace',
+              fontSize: 13.5,
+              height: 1.5,
+              color: AppColors.darkGreen,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _note,
+                  maxLength: 200,
+                  decoration: const InputDecoration(
+                    counterText: '',
+                    hintText: 'Ghi chú thay đổi (ví dụ: thêm luật hỏi lại)',
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              FilledButton.icon(
+                onPressed: _busy ? null : () => _save(reload),
+                icon: const Icon(Icons.save_outlined),
+                label: const Text('Lưu thành phiên bản mới'),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

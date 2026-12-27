@@ -32,6 +32,7 @@ class FakeAdminServer {
     'GET /admin/llm/stats': {'items': stats},
     'GET /admin/llm/calls': (Map<String, String> q) => paged(calls30Days, q),
     'GET /admin/llm/calls.csv': csv,
+    'GET /admin/prompts': {'items': prompts},
     'GET /admin/users': (Map<String, String> q) => paged(users, q),
   };
 
@@ -147,6 +148,28 @@ class FakeAdminServer {
       'flag': null,
     },
   ];
+
+  /// Nhập vai có hai phiên bản (đang dùng v2), phân tích có một.
+  final prompts = [
+    prompt(13, 'analysis', 1, active: true),
+    prompt(12, 'roleplay', 2, active: true),
+    prompt(11, 'roleplay', 1),
+  ];
+
+  static Map<String, Object> prompt(
+    int id,
+    String kind,
+    int version, {
+    bool active = false,
+  }) => {
+    'id': id,
+    'kind': kind,
+    'version': version,
+    'content': 'Nội dung $kind $version',
+    'note': 'Ghi chú $version',
+    'is_active': active,
+    'created_at': '2026-12-27T05:00:00+00:00',
+  };
 
   final stats = [
     {

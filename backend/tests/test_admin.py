@@ -32,6 +32,7 @@ from app import conversation
 from app.account import hasher
 from app.db import SCHEMA
 from app.main import app
+from app.prompts import ANALYSIS_SYSTEM, ROLEPLAY_SYSTEM, prompt_problem
 
 with psycopg.connect(URL, autocommit=True) as conn:
     conn.execute("DROP DATABASE IF EXISTS weesay_test_admin WITH (FORCE)")
@@ -372,6 +373,52 @@ async def main() -> None:
     assert [r["action"] for r in logged] == ["feedback.flag", "feedback.flag", "feedback.unflag"]
     assert (logged[0]["before"], logged[0]["after"]) == ({"flagged": False}, {"flagged": True})
     assert "bắt lỗi" not in str(logged)
+
+    # 10. TC-ADM-18: prompt theo phiên bản. Prompt hỏng thì mọi lượt nói của phiên mới đều hỏng, nên phải chặn lúc lưu.
+    assert prompt_problem("roleplay", ROLEPLAY_SYSTEM) is None and prompt_problem("analysis", ANALYSIS_SYSTEM) is None
+    for bad, hint in ((ROLEPLAY_SYSTEM + "{abc}", "{abc}"), (ROLEPLAY_SYSTEM.replace("{ai_facts}", ""), "{ai_facts}"),
+                      (ROLEPLAY_SYSTEM + "{level.__class__}", "{level.__class__}"), (ROLEPLAY_SYSTEM + "{level!r}", "{level!r}"),
+                      (ROLEPLAY_SYSTEM + "{level:>9999999}", "{level:>9999999}"), (ROLEPLAY_SYSTEM + "{", "ngoặc"),
+                      (ROLEPLAY_SYSTEM + "}", "ngoặc"), (ROLEPLAY_SYSTEM + "{}", "{}"), (ROLEPLAY_SYSTEM + "{0}", "{0}")):
+        assert hint in (prompt_problem("roleplay", bad) or ""), (bad[-30:], prompt_problem("roleplay", bad))
+    assert prompt_problem("roleplay", ROLEPLAY_SYSTEM + " {{ok}}") is None  # ngoặc nhọn viết đôi là chữ thường
+    assert "{transcript}" in prompt_problem("analysis", ANALYSIS_SYSTEM + "{transcript}")
+    assert prompt_problem("analysis", ANALYSIS_SYSTEM + '{"errors": []}') is None  # ví dụ JSON trong prompt là hợp lệ
+
+    prompts = ok(await call("GET", "/admin/prompts", QT))["items"]
+    assert {(p["kind"], p["version"], p["is_active"]) for p in prompts} == {("roleplay", 1, True), ("analysis", 1, True)}
+    assert set(prompts[0]) == {"id", "kind", "version", "content", "note", "is_active", "created_at"}
+    v1 = next(p["id"] for p in prompts if p["kind"] == "roleplay")
+    new = {"kind": "roleplay", "content": ROLEPLAY_SYSTEM + "\n8. Be friendly.", "note": "Thân thiện hơn"}
+    r = ok(await call("POST", "/admin/prompts", QT, **new), 201)
+    assert (r["version"], r["is_active"], r["note"]) == (2, False, "Thân thiện hơn"), r
+    v2 = r["id"]
+    #     Chưa sửa gì, hoặc bấm Lưu hai lần, thì không đẻ thêm phiên bản.
+    for content in (ROLEPLAY_SYSTEM, new["content"] + "\n"):
+        failed(await call("POST", "/admin/prompts", QT, **new | {"content": content}), 409, "unchanged")
+    twice = await asyncio.gather(*[call("POST", "/admin/prompts", QT, **new | {"content": ROLEPLAY_SYSTEM + " Hi."})
+                                   for _ in range(2)])
+    assert sorted(r.status_code for r in twice) == [201, 409]
+    failed(await call("POST", "/admin/prompts", QT, **new | {"content": ROLEPLAY_SYSTEM + "{abc}"}), 422, "invalid_prompt")
+    failed(await call("POST", "/admin/prompts", QT, **new | {"content": "  "}), 422, "invalid_input")
+    failed(await call("POST", "/admin/prompts", QT, **new | {"kind": "la"}), 422, "invalid_input")
+
+    #     Phiên đang luyện giữ prompt lúc bắt đầu, phiên mới dùng bản vừa đổi. Lúc nào cũng đúng một bản đang dùng.
+    async def roleplay_prompt(session: int) -> int:
+        return (await sql("SELECT roleplay_prompt_id AS id FROM sessions WHERE id = %s", session))[0]["id"]
+
+    open_scenario = (await sql("SELECT id FROM scenarios WHERE status = 'visible' LIMIT 1"))[0]["id"]
+    old = await start(HV2, open_scenario)
+    for target in (v2, v1, v2):
+        ok(await call("PUT", f"/admin/prompts/{target}/active", QT), 204)
+        assert [p["id"] for p in await sql("SELECT id FROM prompt_versions WHERE kind = 'roleplay' AND is_active")] == [target]
+    assert await roleplay_prompt(old) == v1 and await roleplay_prompt(await start(HV2, open_scenario)) == v2
+    assert len([p for p in ok(await call("GET", "/admin/prompts", QT))["items"] if p["is_active"]]) == 2
+    failed(await call("PUT", "/admin/prompts/999999/active", QT), 404, "not_found")
+    logged = await sql("SELECT action, before, after FROM admin_audit_log WHERE target_type = 'prompt' ORDER BY id")
+    assert [r["action"] for r in logged] == ["prompt.create"] * 2 + ["prompt.activate"] * 3
+    assert logged[0]["after"] == {"kind": "roleplay", "version": 2, "note": "Thân thiện hơn"}
+    assert (logged[2]["before"], logged[2]["after"]) == ({"kind": "roleplay", "version": 1}, {"kind": "roleplay", "version": 2})
 
     print("test_admin OK")
 

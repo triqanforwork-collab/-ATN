@@ -349,7 +349,7 @@ assert (await turn(graded))["flag"] is None and (await call("GET", "/admin/sessi
 - `GET /admin/prompts` → `items: [{id, kind, version, content, note, is_active, created_at}]`, bản mới đứng trước; `POST /admin/prompts` nhận `{kind, content, note}` (201), nội dung trùng một phiên bản đã có cùng loại thì 409; `PUT /admin/prompts/{id}/active` (204)
 - Nhật ký: `prompt.create` (chỉ ghi loại, số phiên bản, ghi chú), `prompt.activate` (số phiên bản trước và sau)
 
-- [ ] **Step 1: Viết test**
+- [x] **Step 1: Viết test**
 
 ```python
 assert prompt_problem("roleplay", ROLEPLAY_SYSTEM) is None and prompt_problem("analysis", ANALYSIS_SYSTEM) is None
@@ -374,11 +374,11 @@ for target in (r.json()["id"], v1, r.json()["id"]):                             
 assert await roleplay_prompt(old) == v1 and await roleplay_prompt(await start(HV2, "hotel_checkin")) == r.json()["id"]
 ```
 
-- [ ] **Step 2: Chạy, thấy hỏng**
-- [ ] **Step 3: Viết `prompt_problem`.** Đọc biến bằng `string.Formatter().parse`; tập biến cho phép lấy từ chính `ROLEPLAY_SYSTEM`, phải đủ và không thừa; có `!r` hoặc `:định_dạng` thì từ chối; `ValueError` là ngoặc nhọn lẻ. Prompt phân tích: từ chối mẫu `\{[a-z_]+\}`.
-- [ ] **Step 4: Viết API.** Tạo bản mới: `LOCK TABLE prompt_versions IN SHARE ROW EXCLUSIVE MODE` rồi mới so trùng và lấy số lớn nhất cộng 1, nên bấm Lưu hai lần liền chỉ ra một bản. Đổi bản đang dùng bằng **hai** câu `UPDATE` trong một giao dịch, tắt trước bật sau: gộp một câu thì chỉ mục "một bản đang dùng" báo trùng tùy thứ tự dòng (đã thử).
-- [ ] **Step 5: Nối trang Prompt,** xóa prompt giả. Ghi rõ dưới ô sửa: ba ví dụ mẫu của prompt phân tích nằm trong mã, bản nào cũng dùng chung. Test web: câu lỗi của máy chủ hiện dưới ô sửa và chữ còn nguyên; đổi bản đang dùng phải xác nhận.
-- [ ] **Step 6:** các bộ kiểm tra đạt; bấm thử TC-ADM-18 kèm một lượt nói thật, đọc `llm_calls` thấy phiên bản 2; commit `PB-47: quản lý phiên bản prompt`
+- [x] **Step 2: Chạy, thấy hỏng**
+- [x] **Step 3: Viết `prompt_problem`.** Đọc biến bằng `string.Formatter().parse`; tập biến cho phép lấy từ chính `ROLEPLAY_SYSTEM`, phải đủ và không thừa; có `!r` hoặc `:định_dạng` thì từ chối; `ValueError` là ngoặc nhọn lẻ. Prompt phân tích: từ chối mẫu `\{[a-z_]+\}`.
+- [x] **Step 4: Viết API.** Tạo bản mới: `LOCK TABLE prompt_versions IN SHARE ROW EXCLUSIVE MODE` rồi mới so trùng và lấy số lớn nhất cộng 1, nên bấm Lưu hai lần liền chỉ ra một bản. Đổi bản đang dùng bằng **hai** câu `UPDATE` trong một giao dịch, tắt trước bật sau: gộp một câu thì chỉ mục "một bản đang dùng" báo trùng tùy thứ tự dòng (đã thử).
+- [x] **Step 5: Nối trang Prompt,** xóa prompt giả. Ghi rõ dưới ô sửa: ba ví dụ mẫu của prompt phân tích nằm trong mã, bản nào cũng dùng chung. Test web: câu lỗi của máy chủ hiện dưới ô sửa và chữ còn nguyên; đổi bản đang dùng phải xác nhận.
+- [x] **Step 6:** các bộ kiểm tra đạt; bấm thử TC-ADM-18 kèm một lượt nói thật, đọc `llm_calls` thấy phiên bản 2; commit `PB-47: quản lý phiên bản prompt`
 
 ### Task 10: Tài liệu và kiểm tra cả đợt
 

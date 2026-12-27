@@ -16,6 +16,8 @@ Tin nhắn trả về dạng trung lập [{"role": "system"|"user"|"assistant", 
 mỗi nhà cung cấp (Gemini/GPT/Claude) tự chuyển sang định dạng của mình.
 """
 import json
+import re
+from string import Formatter
 
 PROMPT_VERSION = "v1.1"
 # v1.1 (14/12/2026): mức độ phù hợp chỉ chấm theo câu AI hỏi, không theo mốc;
@@ -221,3 +223,33 @@ def build_analysis_messages(scenario: dict, ai_line: str, turn: str, scenarios: 
             msgs.append({"role": "assistant", "content": json.dumps(out, ensure_ascii=False)})
     msgs.append({"role": "user", "content": analysis_user_content(scenario, ai_line, turn, with_context)})
     return msgs
+
+
+# --- Kiểm tra prompt quản trị viên soạn (PB-47) ----------------------------------
+
+def variables(content: str) -> set[str]:
+    """Các biến {…} trong prompt nhập vai, viết y như trong prompt, kể cả phần !r hoặc :định_dạng nếu có."""
+    return {"{" + name + (f"!{conversion}" if conversion else "") + (f":{spec}" if spec else "") + "}"
+            for _, name, spec, conversion in Formatter().parse(content) if name is not None}
+
+
+def prompt_problem(kind: str, content: str) -> str | None:
+    """Chỗ khiến prompt không dùng được, để báo cho quản trị viên; None là dùng được.
+
+    Prompt nhập vai được điền biến bằng str.format, nên biến lạ, thiếu biến hay ngoặc nhọn lẻ làm hỏng mọi lượt nói.
+    So đúng từng chữ cũng chặn {level.__class__} (đọc thuộc tính bên trong Python) và {level:>9999999} (phình prompt).
+    Prompt phân tích gửi nguyên văn, không điền gì, nên ví dụ JSON viết thoải mái nhưng biến kiểu {transcript} thì vô nghĩa.
+    """
+    if kind == "analysis":
+        found = re.findall(r"\{[a-z_]+\}", content)
+        return f"Prompt phân tích không có biến, bỏ {', '.join(sorted(set(found)))}." if found else None
+    try:
+        used = variables(content)
+    except ValueError:
+        return "Có dấu ngoặc nhọn lẻ. Muốn viết dấu ngoặc nhọn thường thì gõ hai lần: {{ và }}."
+    allowed = variables(ROLEPLAY_SYSTEM)
+    if used - allowed:
+        return f"Biến không dùng được: {', '.join(sorted(used - allowed))}."
+    if allowed - used:
+        return f"Thiếu biến {', '.join(sorted(allowed - used))}."
+    return None

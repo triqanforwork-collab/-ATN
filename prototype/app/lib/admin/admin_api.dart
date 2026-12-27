@@ -101,6 +101,18 @@ typedef LlmCall = ({
   double costUsd,
 });
 
+/// Một phiên bản prompt. [kind]: roleplay hoặc analysis; [active] là bản các
+/// phiên luyện mới đang dùng.
+typedef PromptVersion = ({
+  int id,
+  String kind,
+  int version,
+  String content,
+  String note,
+  bool active,
+  DateTime at,
+});
+
 /// Phiên đăng nhập và các lời gọi máy chủ của web quản trị (backend/app/admin.py).
 /// Chỉ báo cho nơi nghe khi đăng nhập, đăng xuất hoặc hết phiên.
 class AdminApi extends ChangeNotifier {
@@ -425,5 +437,40 @@ class AdminApi extends ChangeNotifier {
       token,
       const Duration(minutes: 1),
     ),
+  );
+
+  // --- Prompt theo phiên bản (UR-26) ---
+
+  /// Trong mỗi loại, phiên bản mới đứng trước.
+  Future<List<PromptVersion>> prompts() async {
+    final body = await _call('GET', '/prompts');
+    return [
+      for (final p in body['items'] as List) _prompt(p as Map<String, dynamic>),
+    ];
+  }
+
+  /// Lưu thành phiên bản mới, chưa dùng ngay.
+  Future<PromptVersion> addPrompt(
+    String kind,
+    String content,
+    String note,
+  ) async => _prompt(
+    await _call('POST', '/prompts', {
+      'kind': kind,
+      'content': content,
+      'note': note,
+    }),
+  );
+
+  Future<void> activatePrompt(int id) => _call('PUT', '/prompts/$id/active');
+
+  static PromptVersion _prompt(Map<String, dynamic> p) => (
+    id: p['id'] as int,
+    kind: p['kind'] as String,
+    version: p['version'] as int,
+    content: p['content'] as String,
+    note: p['note'] as String,
+    active: p['is_active'] as bool,
+    at: DateTime.parse(p['created_at'] as String).toLocal(),
   );
 }

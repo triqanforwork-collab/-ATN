@@ -179,6 +179,11 @@ final _destinations = [
     Icons.insights_outlined,
     (api) => AiMonitorPage(api: api),
   ),
+  _Destination(
+    'Prompt',
+    Icons.description_outlined,
+    (api) => PromptsPage(api: api),
+  ),
 ];
 
 /// Khung web quản trị: thanh menu trái (thu thành cột biểu tượng khi cửa sổ

@@ -234,6 +234,7 @@ void main() {
       Icons.group_outlined,
       Icons.record_voice_over_outlined,
       Icons.insights_outlined,
+      Icons.description_outlined,
     ]) {
       await openPage(tester, icon);
     }
@@ -599,6 +600,86 @@ void main() {
         find.text('Chưa có lời gọi AI nào trong 30 ngày qua.'),
         findsOneWidget,
       );
+    });
+  });
+
+  // PB-47: prompt theo phiên bản.
+  group('Prompt', () {
+    Finder editor(String text) => find.widgetWithText(TextField, text);
+
+    Future<void> openPrompts(WidgetTester tester) async {
+      await open(tester);
+      await openPage(tester, Icons.description_outlined);
+    }
+
+    testWidgets('Mở sẵn bản đang dùng, đổi được loại và phiên bản', (
+      tester,
+    ) async {
+      await openPrompts(tester);
+      expect(editor('Nội dung roleplay 2'), findsOneWidget);
+      expect(find.text('Đặt làm bản đang dùng'), findsNothing);
+      await tapText(tester, 'v1');
+      expect(editor('Nội dung roleplay 1'), findsOneWidget);
+      expect(find.text('Đặt làm bản đang dùng'), findsOneWidget);
+      expect(find.textContaining('Ba ví dụ mẫu'), findsNothing);
+      await tapText(tester, 'Phân tích');
+      expect(editor('Nội dung analysis 1'), findsOneWidget);
+      expect(find.textContaining('Ba ví dụ mẫu'), findsOneWidget);
+    });
+
+    testWidgets('Prompt hỏng: lỗi nằm dưới ô sửa, chữ còn nguyên; sửa xong '
+        'lưu thành phiên bản mới', (tester) async {
+      await openPrompts(tester);
+      await tester.enterText(editor('Nội dung roleplay 2'), 'Xin chào {abc}');
+      server.error = (422, 'invalid_prompt', 'Biến không dùng được: {abc}.');
+      await tapText(tester, 'Lưu thành phiên bản mới');
+      expect(find.text('Biến không dùng được: {abc}.'), findsOneWidget);
+      expect(editor('Xin chào {abc}'), findsOneWidget);
+
+      await tester.enterText(editor('Xin chào {abc}'), 'Xin chào');
+      await tester.enterText(find.byType(TextField).last, 'Bỏ biến lạ');
+      final saved = FakeAdminServer.prompt(14, 'roleplay', 3)
+        ..['content'] = 'Xin chào';
+      server.answers['POST /admin/prompts'] = saved;
+      server.prompts.insert(1, saved);
+      await tapText(tester, 'Lưu thành phiên bản mới');
+      expect(server.sent('POST /admin/prompts').last, {
+        'kind': 'roleplay',
+        'content': 'Xin chào',
+        'note': 'Bỏ biến lạ',
+      });
+      expect(find.text('Biến không dùng được: {abc}.'), findsNothing);
+      expect(find.text('Prompt nhập vai – v3'), findsOneWidget);
+      expect(find.text('Đặt làm bản đang dùng'), findsOneWidget);
+      expect(find.text('Bỏ biến lạ'), findsNothing); // ô ghi chú đã trống
+    });
+
+    testWidgets('Đổi bản đang dùng phải xác nhận', (tester) async {
+      await openPrompts(tester);
+      await tapText(tester, 'v1');
+      await tapText(tester, 'Đặt làm bản đang dùng');
+      await tapText(tester, 'Hủy');
+      expect(server.sent('PUT /admin/prompts/11/active'), isEmpty);
+      await tapText(tester, 'Đặt làm bản đang dùng');
+      server.prompts[1]['is_active'] = false;
+      server.prompts[2]['is_active'] = true;
+      await tapText(tester, 'Dùng phiên bản này');
+      expect(server.sent('PUT /admin/prompts/11/active'), hasLength(1));
+      expect(find.text('Prompt nhập vai – v1'), findsOneWidget);
+      expect(find.text('Đặt làm bản đang dùng'), findsNothing);
+    });
+
+    testWidgets('Đang sửa dở mà mở phiên bản khác thì hỏi trước', (
+      tester,
+    ) async {
+      await openPrompts(tester);
+      await tester.enterText(editor('Nội dung roleplay 2'), 'Đang sửa dở');
+      await tapText(tester, 'v1');
+      await tapText(tester, 'Hủy');
+      expect(editor('Đang sửa dở'), findsOneWidget);
+      await tapText(tester, 'v1');
+      await tapText(tester, 'Bỏ phần đang sửa');
+      expect(editor('Nội dung roleplay 1'), findsOneWidget);
     });
   });
 }

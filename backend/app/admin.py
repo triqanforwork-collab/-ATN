@@ -13,6 +13,7 @@ from app.analysis import ErrorType
 from app.auth import ADMIN, CurrentAdmin, create_token
 from app.db import Db
 from app.errors import ApiError
+from app.prompts import prompt_problem
 
 router = APIRouter(prefix="/api/v1/admin", tags=["Quản trị"])
 
@@ -226,3 +227,60 @@ async def flag_feedback(turn_id: int, new: FlagNote, admin: CurrentAdmin, db: Db
 @router.delete("/turns/{turn_id}/flag", status_code=204)
 async def unflag_feedback(turn_id: int, admin: CurrentAdmin, db: Db) -> None:
     await set_flag(db, admin, turn_id, False)
+
+
+# ===== Prompt theo phiên bản (FR-ADM-29..31) =====
+
+PROMPT = "id, kind, version, content, note, is_active, created_at"
+
+
+class NewPrompt(BaseModel):
+    kind: Literal["roleplay", "analysis"]
+    content: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=20000)]
+    note: Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)] = ""
+
+
+@router.get("/prompts")
+async def list_prompts(admin: CurrentAdmin, db: Db) -> dict:
+    result = await db.execute(f"SELECT {PROMPT} FROM prompt_versions ORDER BY kind, version DESC")
+    return {"items": await result.fetchall()}
+
+
+@router.post("/prompts", status_code=201)
+async def add_prompt(new: NewPrompt, admin: CurrentAdmin, db: Db) -> dict:
+    """Lưu thành phiên bản mới, chưa dùng ngay. Phiên bản đã lưu thì không sửa, vì phiên luyện cũ đang trỏ tới."""
+    if problem := prompt_problem(new.kind, new.content):
+        raise ApiError(422, "invalid_prompt", problem)
+    # Khóa bảng rồi mới so trùng và lấy số phiên bản, nên bấm Lưu hai lần liền chỉ ra một bản.
+    await db.execute("LOCK TABLE prompt_versions IN SHARE ROW EXCLUSIVE MODE")
+    result = await db.execute("SELECT version FROM prompt_versions WHERE kind = %s AND btrim(content, E' \\n\\r\\t') = %s LIMIT 1",
+                              [new.kind, new.content])
+    if same := await result.fetchone():
+        raise ApiError(409, "unchanged", f"Nội dung trùng với phiên bản {same['version']}, không cần lưu thêm.")
+    result = await db.execute(f"""
+        INSERT INTO prompt_versions (kind, version, content, note, created_by)
+        SELECT %(kind)s, max(version) + 1, %(content)s, %(note)s, %(admin)s FROM prompt_versions WHERE kind = %(kind)s
+        RETURNING {PROMPT}""", new.model_dump() | {"admin": admin["id"]})
+    saved = await result.fetchone()
+    await audit(db, admin, "prompt.create", "prompt", saved["id"], None,
+                {"kind": saved["kind"], "version": saved["version"], "note": saved["note"]})
+    return saved
+
+
+@router.put("/prompts/{prompt_id}/active", status_code=204)
+async def activate_prompt(prompt_id: int, admin: CurrentAdmin, db: Db) -> None:
+    """Đổi bản đang dùng. Chỉ phiên bắt đầu từ lúc này mới dùng bản mới, phiên đang luyện đã ghim bản cũ."""
+    await db.execute("LOCK TABLE prompt_versions IN SHARE ROW EXCLUSIVE MODE")
+    result = await db.execute("""
+        SELECT new.kind, new.version, old.id AS old_id, old.version AS old_version
+        FROM prompt_versions new JOIN prompt_versions old ON old.kind = new.kind AND old.is_active WHERE new.id = %s""", [prompt_id])
+    row = await result.fetchone()
+    if row is None:
+        raise ApiError(404, "not_found", "Không tìm thấy phiên bản prompt này.")
+    if row["old_id"] == prompt_id:
+        return
+    # Tắt trước, bật sau: gộp một câu thì chỉ mục "mỗi loại một bản đang dùng" có thể báo trùng tùy thứ tự dòng.
+    await db.execute("UPDATE prompt_versions SET is_active = false WHERE id = %s", [row["old_id"]])
+    await db.execute("UPDATE prompt_versions SET is_active = true WHERE id = %s", [prompt_id])
+    await audit(db, admin, "prompt.activate", "prompt", prompt_id, {"kind": row["kind"], "version": row["old_version"]},
+                {"kind": row["kind"], "version": row["version"]})
