@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 
 import '../data/api_client.dart';
 import '../models/scenario.dart';
+import '../models/session.dart';
 
 typedef AdminScenario = ({Scenario content, bool hidden, int sessions});
 
@@ -44,6 +45,23 @@ typedef AdminUser = ({
   DateTime lastActive,
   bool locked,
 });
+
+/// Một phiên luyện. [score] trống khi chưa kết thúc hoặc không lượt nào chấm
+/// được; [models] là các mô hình đã chấm; [flagged] là số lượt bị đánh dấu.
+typedef AdminSession = ({
+  int id,
+  DateTime startedAt,
+  String user,
+  String scenario,
+  String mode,
+  int turns,
+  int? score,
+  List<String> models,
+  int flagged,
+});
+
+/// Một lượt nói kèm đầu ra thô của AI; [raw] trống khi chưa chấm được.
+typedef AdminTurn = ({int no, Turn turn, Object? raw});
 
 /// Phiên đăng nhập và các lời gọi máy chủ của web quản trị (backend/app/admin.py).
 /// Chỉ báo cho nơi nghe khi đăng nhập, đăng xuất hoặc hết phiên.
@@ -253,4 +271,43 @@ class AdminApi extends ChangeNotifier {
       _call('PATCH', '/users/$id', {'is_locked': locked});
 
   Future<void> deleteUser(int id) => _call('DELETE', '/users/$id');
+
+  // --- Phiên luyện (UR-23) ---
+
+  Future<Paged<AdminSession>> sessions({
+    String? mode,
+    bool flagged = false,
+    int page = 1,
+  }) => _page(
+    '/sessions',
+    {'mode': mode, 'flagged': flagged ? 'true' : null},
+    page,
+    _session,
+  );
+
+  Future<({AdminSession session, List<AdminTurn> turns})> session(
+    int id,
+  ) async {
+    final body = await _call('GET', '/sessions/$id');
+    return (
+      // Máy chủ trả các lượt ở chỗ của số lượt.
+      session: _session({...body, 'turns': (body['turns'] as List).length}),
+      turns: [
+        for (final t in (body['turns'] as List).cast<Map<String, dynamic>>())
+          (no: t['turn_no'] as int, turn: Turn.fromJson(t), raw: t['raw']),
+      ],
+    );
+  }
+
+  static AdminSession _session(Map<String, dynamic> s) => (
+    id: s['id'] as int,
+    startedAt: DateTime.parse(s['started_at'] as String).toLocal(),
+    user: s['user_name'] as String,
+    scenario: s['scenario_title_vi'] as String,
+    mode: s['mode'] as String,
+    turns: s['turns'] as int,
+    score: s['score'] as int?,
+    models: List<String>.from(s['models'] as List),
+    flagged: s['flagged'] as int,
+  );
 }

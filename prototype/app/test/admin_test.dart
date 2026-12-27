@@ -225,7 +225,11 @@ void main() {
     await open(tester, size: const Size(1024, 720));
     await openEditor(tester, 'Gọi món ở nhà hàng');
     await tapText(tester, 'Hủy');
-    for (final icon in [Icons.dashboard_outlined, Icons.group_outlined]) {
+    for (final icon in [
+      Icons.dashboard_outlined,
+      Icons.group_outlined,
+      Icons.record_voice_over_outlined,
+    ]) {
       await openPage(tester, icon);
     }
     expect(tester.takeException(), isNull);
@@ -391,6 +395,74 @@ void main() {
       await settle(tester);
       await tapText(tester, 'Xóa vĩnh viễn');
       expect(find.text('Người học 20'), findsOneWidget);
+    });
+  });
+
+  // PB-45: xem lại phiên luyện.
+  group('Phiên luyện', () {
+    Future<void> openSessions(WidgetTester tester) async {
+      await open(tester);
+      await openPage(tester, Icons.record_voice_over_outlined);
+    }
+
+    testWidgets('Danh sách: điểm trống hiện gạch, mô hình lạ hiện nguyên mã', (
+      tester,
+    ) async {
+      await openSessions(tester);
+      expect(find.text('1–20 trong 30'), findsOneWidget);
+      expect(find.text('Người học 30'), findsOneWidget);
+      expect(find.text('75'), findsNWidgets(19));
+      expect(find.text('Gemini 3.5 Flash-Lite, mo-hinh-la'), findsOneWidget);
+    });
+
+    testWidgets('Lọc theo chế độ và theo lượt bị đánh dấu', (tester) async {
+      await openSessions(tester);
+      await tapText(tester, 'Mô phỏng thực tế');
+      expect(server.sent('GET /admin/sessions').last['mode'], 'simulation');
+      await tapText(tester, 'Có lượt bị đánh dấu');
+      final last = server.sent('GET /admin/sessions').last;
+      expect((last['mode'], last['flagged']), ('simulation', 'true'));
+      expect(find.text('1 lượt'), findsOneWidget);
+    });
+
+    testWidgets('Chi tiết: lượt đã chấm đủ 4 tiêu chí, lượt chưa chấm nói rõ', (
+      tester,
+    ) async {
+      await openSessions(tester);
+      await tapText(tester, 'Người học 30');
+      expect(find.text('Phiên 30'), findsOneWidget);
+      expect(find.text('I go to airport yesterday.'), findsOneWidget);
+      for (final text in [
+        'Ngữ pháp: 1 lỗi',
+        'Ngữ cảnh: Phù hợp một phần',
+        'Từ mục tiêu: order',
+        'Trôi chảy: câu quá ngắn để đo',
+        'go → went (Thì động từ)',
+        'Chưa chấm được',
+      ]) {
+        expect(find.text(text), findsOneWidget, reason: text);
+      }
+      expect(find.textContaining('Ngữ pháp:'), findsOneWidget);
+
+      await tapText(tester, 'Kết quả phân tích thô (JSON)');
+      final raw = tester.widget<SelectableText>(find.byType(SelectableText));
+      expect(raw.data, contains('\n  "grammar": {\n    "corrected"'));
+
+      await tester.tap(find.byTooltip('Quay lại'));
+      await settle(tester);
+      expect(find.text('1–20 trong 30'), findsOneWidget);
+    });
+
+    testWidgets('Phiên vừa bị xóa thì báo lỗi, vẫn quay lại được', (
+      tester,
+    ) async {
+      await openSessions(tester);
+      server.error = (404, 'not_found', 'Không tìm thấy phiên luyện này.');
+      await tapText(tester, 'Người học 30');
+      expect(find.text('Không tìm thấy phiên luyện này.'), findsOneWidget);
+      await tester.tap(find.byTooltip('Quay lại'));
+      await settle(tester);
+      expect(find.text('Người học 30'), findsOneWidget);
     });
   });
 }

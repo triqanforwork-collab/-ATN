@@ -6,31 +6,6 @@ import 'package:flutter/foundation.dart';
 /// đọc/ghi trong [AdminStore] đổi sang gọi API `/admin/...`; giao diện giữ
 /// nguyên.
 
-class AdminSession {
-  final String id;
-  final String userName;
-  final String scenarioId;
-  final String mode; // practice | simulation
-  final DateTime startedAt;
-  final int turns;
-  final int avgScore;
-  final String model;
-
-  /// Lượt bị quản trị viên đánh dấu "góp ý sai" (UR-26): chỉ số lượt → ghi chú.
-  final Map<int, String> flaggedTurns = {};
-
-  AdminSession({
-    required this.id,
-    required this.userName,
-    required this.scenarioId,
-    required this.mode,
-    required this.startedAt,
-    required this.turns,
-    required this.avgScore,
-    required this.model,
-  });
-}
-
 /// Mô hình LLM gọi qua lớp trung gian `analyze()`.
 class LlmModel {
   final String id;
@@ -40,12 +15,14 @@ class LlmModel {
 }
 
 const llmModels = [
-  LlmModel('gemini', 'Gemini 3.5 Flash-Lite', 'Google'),
-  LlmModel('gpt', 'GPT-6 Luna', 'OpenAI'),
-  LlmModel('claude', 'Claude Haiku 5.5', 'Anthropic'),
+  LlmModel('gemini-3.5-flash-lite', 'Gemini 3.5 Flash-Lite', 'Google'),
+  LlmModel('gpt-6-luna', 'GPT-6 Luna', 'OpenAI'),
+  LlmModel('claude-haiku-5-5', 'Claude Haiku 5.5', 'Anthropic'),
 ];
 
-LlmModel modelById(String id) => llmModels.firstWhere((m) => m.id == id);
+/// Mô hình chưa có trong bảng thì tên là chính mã của nó.
+LlmModel modelById(String id) =>
+    llmModels.firstWhere((m) => m.id == id, orElse: () => LlmModel(id, id, ''));
 
 /// Số liệu tổng hợp từ bảng `llm_calls` cho một mô hình trong kỳ xem.
 class LlmStats {
@@ -123,20 +100,10 @@ class AdminStore extends ChangeNotifier {
   /// Hôm nay cố định để số liệu mock không đổi theo ngày chạy demo.
   static final today = DateTime(2026, 12, 11);
 
-  String scenarioTitle(String id) => id;
-
-  // --- Phiên luyện (UR-23, UR-26) ---
-  final sessions = _mockSessions();
-
-  void flagTurn(AdminSession s, int turn, String? note) {
-    note == null ? s.flaggedTurns.remove(turn) : s.flaggedTurns[turn] = note;
-    notifyListeners();
-  }
-
   // --- Theo dõi AI (UR-24) ---
   final stats = const [
     LlmStats(
-      modelId: 'gemini',
+      modelId: 'gemini-3.5-flash-lite',
       calls: 6240,
       p50Ms: 820,
       p95Ms: 1940,
@@ -148,7 +115,7 @@ class AdminStore extends ChangeNotifier {
       costUsd: 4.86,
     ),
     LlmStats(
-      modelId: 'gpt',
+      modelId: 'gpt-6-luna',
       calls: 410,
       p50Ms: 1130,
       p95Ms: 2680,
@@ -160,7 +127,7 @@ class AdminStore extends ChangeNotifier {
       costUsd: 0.61,
     ),
     LlmStats(
-      modelId: 'claude',
+      modelId: 'claude-haiku-5-5',
       calls: 386,
       p50Ms: 990,
       p95Ms: 2310,
@@ -190,8 +157,8 @@ class AdminStore extends ChangeNotifier {
   }
 
   // --- Cấu hình mô hình (UR-25) ---
-  String primaryModel = 'gemini';
-  List<String> fallbackOrder = ['claude', 'gpt'];
+  String primaryModel = 'gemini-3.5-flash-lite';
+  List<String> fallbackOrder = ['claude-haiku-5-5', 'gpt-6-luna'];
   int timeoutSeconds = 12;
   static const maxRetries = 2; // AGENTS.md: thử lại tối đa 2 lần, cố định.
   double temperature = 0.2;
@@ -290,39 +257,15 @@ correct. Report at most 3 errors, meaning-changing errors first.
 {transcript}
 </learner_turn>''';
 
-List<AdminSession> _mockSessions() {
-  const rows = [
-    ('Hà Anh Quân', 'restaurant_order', 'practice', 5, 78, 'gemini'),
-    ('Nguyễn Thu Trang', 'job_interview', 'simulation', 9, 84, 'gemini'),
-    ('Lê Hoàng Yến', 'job_interview', 'practice', 11, 88, 'gemini'),
-    ('Trần Minh Đức', 'hotel_checkin', 'practice', 4, 61, 'claude'),
-    ('Vũ Ngọc Ánh', 'restaurant_order', 'simulation', 7, 73, 'gemini'),
-    ('Hoàng Văn Nam', 'hotel_checkin', 'practice', 8, 81, 'gpt'),
-    ('Đỗ Quốc Huy', 'job_interview', 'practice', 6, 69, 'gemini'),
-    ('Mai Thanh Hà', 'restaurant_order', 'simulation', 10, 86, 'gemini'),
-    ('Đặng Tuấn Kiệt', 'hotel_checkin', 'practice', 5, 72, 'gemini'),
-    ('Phạm Gia Bảo', 'restaurant_order', 'practice', 3, 55, 'gemini'),
-  ];
-  final today = AdminStore.today;
-  final list = [
-    for (var i = 0; i < rows.length; i++)
-      AdminSession(
-        id: 's${2040 - i}',
-        userName: rows[i].$1,
-        scenarioId: rows[i].$2,
-        mode: rows[i].$3,
-        turns: rows[i].$4,
-        avgScore: rows[i].$5,
-        model: rows[i].$6,
-        startedAt: today.subtract(Duration(hours: 3 + i * 7)),
-      ),
-  ];
-  list[3].flaggedTurns[2] = 'Bắt lỗi câu đúng: "I\'d like..." không sai.';
-  return list;
-}
-
 List<LlmCall> _mockCalls() {
-  const models = ['gemini', 'gemini', 'gemini', 'claude', 'gemini', 'gpt'];
+  const models = [
+    'gemini-3.5-flash-lite',
+    'gemini-3.5-flash-lite',
+    'gemini-3.5-flash-lite',
+    'claude-haiku-5-5',
+    'gemini-3.5-flash-lite',
+    'gpt-6-luna',
+  ];
   const statuses = ['ok', 'ok', 'ok', 'ok', 'retry', 'ok', 'ok', 'timeout'];
   final base = DateTime(2026, 12, 11, 15, 42);
   return [

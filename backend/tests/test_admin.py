@@ -158,6 +158,43 @@ async def main() -> None:
     assert [(e["type"], e["count"]) for e in o["errors"]] == [("article", 30), ("tense", 20), ("preposition", 10)]
     assert round(o["ai_cost_usd"], 6) == 0.0929, o["ai_cost_usd"]
 
+    # 5. TC-ADM-14: xem lại phiên. Tính cả phiên chưa bấm Kết thúc (chưa có điểm), bỏ phiên chưa nói câu nào.
+    async def sessions(**q) -> dict:
+        return ok(await call("GET", "/admin/sessions?" + urlencode(q), QT))
+
+    r = await sessions()
+    assert (r["total"], len(r["items"])) == (41, 20)
+    listed = r["items"] + (await sessions(page=2))["items"] + (await sessions(page=3))["items"]
+    assert len({s["id"] for s in listed}) == 41
+    assert [s["started_at"] for s in listed] == sorted((s["started_at"] for s in listed), reverse=True)
+    assert [(await sessions(**q))["total"] for q in ({"mode": "simulation"}, {"mode": "practice"}, {"flagged": True})] == [15, 26, 0]
+    failed(await call("GET", "/admin/sessions?mode=la", QT), 422, "invalid_input")
+    assert set(listed[0]) == {"id", "started_at", "user_name", "scenario_title_vi", "mode", "turns", "score", "models", "flagged"}
+    assert [s["score"] for s in listed].count(75) == 30 and [s["score"] for s in listed].count(None) == 11
+    assert sum(s["turns"] for s in listed) == 101 and {s["flagged"] for s in listed} == {0}
+    assert {m for s in listed for m in s["models"]} == {"gemini-3.5-flash-lite", "gpt-6-luna", "claude-haiku-5-5"}
+
+    details = [ok(await call("GET", f"/admin/sessions/{s['id']}", QT)) for s in listed]
+    turns = [t for d in details for t in d["turns"]]
+    assert len(turns) == 101 and [t["feedback"] for t in turns].count(None) == 3
+    assert [len(d["turns"]) for d in details] == [s["turns"] for s in listed]
+    for t in turns:
+        if t["feedback"] is None:
+            assert t["raw"] is None and t["transcript"] and t["ai_reply"]
+        else:
+            assert t["raw"]["grammar"]["corrected"] == t["feedback"]["corrected"]
+            assert len(t["raw"]["grammar"]["errors"]) == len(t["feedback"]["errors"])
+            assert t["feedback"]["status"] == ("yellow" if t["feedback"]["errors"] or
+                                               t["feedback"]["relevance"]["label"] != "relevant" else "green")
+    failed(await call("GET", "/admin/sessions/999999", QT), 404, "not_found")
+    unspoken = (await sql("SELECT id FROM sessions s WHERE NOT EXISTS (SELECT FROM turns WHERE session_id = s.id)"))[0]["id"]
+    failed(await call("GET", f"/admin/sessions/{unspoken}", QT), 404, "not_found")
+    #    Tên tình huống là tên lúc luyện, nên sửa hay xóa tình huống không làm phiên cũ đổi tên.
+    old = listed[0]["scenario_title_vi"]
+    await sql("UPDATE scenarios SET title_vi = 'Tên mới' WHERE title_vi = %s", old)
+    assert (await sessions())["items"][0]["scenario_title_vi"] == old
+    await sql("UPDATE scenarios SET title_vi = %s WHERE title_vi = 'Tên mới'", old)
+
     # ===== Từ đây có ghi: các bài chỉ đọc số liệu phải đứng trước =====
 
     # 7. Tình huống. TC-ADM-03, 04: thêm thì có trong danh sách, kể cả tình huống đang ẩn.

@@ -1,10 +1,10 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../core/theme/app_colors.dart';
 import '../models/labels.dart';
+import '../models/session.dart';
 import '../screens/common_widgets.dart';
 import 'admin_api.dart';
 import 'admin_data.dart';
@@ -236,36 +236,34 @@ class _UsersPageState extends State<UsersPage> {
 
 /// ADM-05 Phiên luyện (UR-23): danh sách, bấm một dòng mở ADM-05a chi tiết.
 class SessionsPage extends StatefulWidget {
-  final AdminStore store;
-  const SessionsPage({super.key, required this.store});
+  final AdminApi api;
+  const SessionsPage({super.key, required this.api});
 
   @override
   State<SessionsPage> createState() => _SessionsPageState();
 }
 
 class _SessionsPageState extends State<SessionsPage> {
-  AdminSession? _open;
+  int? _open;
   String? _mode;
   bool _flaggedOnly = false;
+  int _page = 1;
+
+  /// Đổi bộ lọc thì xem lại từ trang đầu.
+  void _filter(VoidCallback change) => setState(() {
+    change();
+    _page = 1;
+  });
 
   @override
   Widget build(BuildContext context) {
-    if (_open != null) {
+    if (_open case final id?) {
       return SessionDetailView(
-        store: widget.store,
-        session: _open!,
+        api: widget.api,
+        id: id,
         onBack: () => setState(() => _open = null),
       );
     }
-    final store = widget.store;
-    final list = store.sessions
-        .where(
-          (s) =>
-              (_mode == null || s.mode == _mode) &&
-              (!_flaggedOnly || s.flaggedTurns.isNotEmpty),
-        )
-        .toList();
-
     return AdminPage(
       children: [
         const AdminPageHeader(
@@ -291,215 +289,169 @@ class _SessionsPageState extends State<SessionsPage> {
                       ),
                       ButtonSegment(
                         value: 'simulation',
-                        label: Text('Mô phỏng'),
+                        label: Text('Mô phỏng thực tế'),
                       ),
                     ],
                     selected: {_mode},
-                    onSelectionChanged: (v) => setState(() => _mode = v.first),
+                    onSelectionChanged: (v) => _filter(() => _mode = v.first),
                   ),
                   FilterChip(
                     avatar: const Icon(Icons.flag_outlined, size: 18),
                     label: const Text('Có lượt bị đánh dấu'),
                     selected: _flaggedOnly,
-                    onSelected: (v) => setState(() => _flaggedOnly = v),
+                    onSelected: (v) => _filter(() => _flaggedOnly = v),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
-              if (list.isEmpty)
-                const EmptyState(
-                  title: 'Không có phiên phù hợp',
-                  message: 'Thử bỏ bớt bộ lọc.',
-                )
-              else
-                AdminTable(
-                  columns: const [
-                    'Mã',
-                    'Bắt đầu',
-                    'Người học',
-                    'Tình huống',
-                    'Chế độ',
-                    'Số lượt',
-                    'Điểm TB',
-                    'Mô hình',
-                    'Đánh dấu',
-                  ],
-                  numericColumns: const {5, 6},
-                  rows: [
-                    for (final s in list)
-                      DataRow(
-                        onSelectChanged: (_) => setState(() => _open = s),
-                        cells: [
-                          DataCell(Text(s.id)),
-                          DataCell(Text(fmtDateTime(s.startedAt))),
-                          DataCell(Text(s.userName)),
-                          DataCell(Text(store.scenarioTitle(s.scenarioId))),
-                          DataCell(
-                            Text(
-                              s.mode == 'practice' ? 'Luyện tập' : 'Mô phỏng',
-                            ),
-                          ),
-                          DataCell(Text('${s.turns}')),
-                          DataCell(Text('${s.avgScore}')),
-                          DataCell(Text(modelById(s.model).name)),
-                          DataCell(
-                            s.flaggedTurns.isEmpty
-                                ? const Text('–')
-                                : StatusBadge.warn(
-                                    '${s.flaggedTurns.length} lượt',
-                                    icon: Icons.flag_outlined,
-                                  ),
-                          ),
-                        ],
-                      ),
-                  ],
+              AdminLoader(
+                watch: (_mode, _flaggedOnly, _page),
+                load: () => widget.api.sessions(
+                  mode: _mode,
+                  flagged: _flaggedOnly,
+                  page: _page,
                 ),
+                builder: _table,
+              ),
             ],
           ),
         ),
       ],
     );
   }
-}
 
-/// ADM-05a Chi tiết phiên: từng lượt (câu người học, lời đáp AI, tóm tắt phân
-/// tích, JSON thô), đánh dấu góp ý sai (UR-26).
-///
-/// ponytail: mọi phiên đều hiện nội dung của `mock_session.json` (một phiên
-/// mẫu); backend trả lượt thật theo mã phiên.
-class SessionDetailView extends StatefulWidget {
-  final AdminStore store;
-  final AdminSession session;
-  final VoidCallback onBack;
-
-  const SessionDetailView({
-    super.key,
-    required this.store,
-    required this.session,
-    required this.onBack,
-  });
-
-  @override
-  State<SessionDetailView> createState() => _SessionDetailViewState();
-}
-
-class _SessionDetailViewState extends State<SessionDetailView> {
-  late final Future<List<Map<String, dynamic>>> _turns = rootBundle
-      .loadString('assets/mock/mock_session.json')
-      .then(
-        (raw) => List<Map<String, dynamic>>.from(
-          (jsonDecode(raw) as Map<String, dynamic>)['turns'] as List,
-        ),
+  Widget _table(
+    BuildContext context,
+    Paged<AdminSession> data,
+    VoidCallback reload,
+  ) {
+    if (data.items.isEmpty) {
+      return const EmptyState(
+        title: 'Không có phiên phù hợp',
+        message: 'Thử bỏ bớt bộ lọc.',
       );
-
-  Future<void> _flag(int turn) async {
-    final s = widget.session;
-    if (s.flaggedTurns.containsKey(turn)) {
-      widget.store.flagTurn(s, turn, null);
-      return;
     }
-    final note = TextEditingController();
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Đánh dấu góp ý sai'),
-        content: SizedBox(
-          width: 440,
-          child: TextField(
-            controller: note,
-            autofocus: true,
-            maxLines: 3,
-            decoration: const InputDecoration(
-              hintText: 'AI sai ở đâu? Ví dụ: bắt lỗi câu đúng, sửa sai nghĩa',
-            ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Hủy'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Đánh dấu'),
-          ),
-        ],
-      ),
-    );
-    final text = note.text.trim();
-    note.dispose();
-    if (ok ?? false) {
-      widget.store.flagTurn(s, turn, text.isEmpty ? 'Không ghi chú' : text);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final s = widget.session;
-    final t = Theme.of(context).textTheme;
-    return AdminPage(
+    return Column(
       children: [
-        AdminPageHeader(
-          'Phiên ${s.id}',
-          subtitle:
-              '${s.userName} · ${widget.store.scenarioTitle(s.scenarioId)} · '
-              '${Labels.mode(s.mode)} · ${fmtDateTime(s.startedAt)}',
-          onBack: widget.onBack,
-        ),
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: [
-            StatPill('${s.turns} lượt', icon: Icons.chat_outlined),
-            StatPill('Điểm TB ${s.avgScore}', icon: Icons.grade_outlined),
-            StatPill(modelById(s.model).name, icon: Icons.memory),
+        AdminTable(
+          columns: const [
+            'Mã',
+            'Bắt đầu',
+            'Người học',
+            'Tình huống',
+            'Chế độ',
+            'Số lượt',
+            'Điểm TB',
+            'Mô hình đã chấm',
+            'Đánh dấu',
+          ],
+          numericColumns: const {5, 6},
+          rows: [
+            for (final s in data.items)
+              DataRow(
+                onSelectChanged: (_) => setState(() => _open = s.id),
+                cells: [
+                  DataCell(Text('${s.id}')),
+                  DataCell(Text(fmtDateTime(s.startedAt))),
+                  DataCell(CellText(s.user)),
+                  DataCell(CellText(s.scenario)),
+                  DataCell(
+                    Text(s.mode == 'practice' ? 'Luyện tập' : 'Mô phỏng'),
+                  ),
+                  DataCell(Text('${s.turns}')),
+                  DataCell(Text('${s.score ?? '–'}')),
+                  DataCell(CellText(_models(s.models))),
+                  DataCell(
+                    s.flagged == 0
+                        ? const Text('–')
+                        : StatusBadge.warn(
+                            '${s.flagged} lượt',
+                            icon: Icons.flag_outlined,
+                          ),
+                  ),
+                ],
+              ),
           ],
         ),
-        const SizedBox(height: 16),
-        FutureBuilder(
-          future: _turns,
-          builder: (context, snap) {
-            if (!snap.hasData) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            return Column(
-              children: [
-                for (final turn in snap.data!) ...[
-                  _TurnCard(
-                    turn: turn,
-                    flagNote: s.flaggedTurns[turn['index'] as int],
-                    onFlag: () => _flag(turn['index'] as int),
-                  ),
-                  const SizedBox(height: 12),
-                ],
-                Text(
-                  'Dữ liệu mẫu: chi tiết lấy từ phiên luyện mẫu của prototype.',
-                  style: t.bodySmall,
-                ),
-              ],
-            );
-          },
+        PagerBar(
+          total: data.total,
+          page: data.page,
+          onPage: (p) => setState(() => _page = p),
         ),
       ],
     );
   }
 }
 
-class _TurnCard extends StatelessWidget {
-  final Map<String, dynamic> turn;
-  final String? flagNote;
-  final VoidCallback onFlag;
+String _models(List<String> codes) =>
+    codes.isEmpty ? '–' : codes.map((m) => modelById(m).name).join(', ');
 
-  const _TurnCard({required this.turn, this.flagNote, required this.onFlag});
+/// ADM-05a Chi tiết phiên: từng lượt (câu người học, lời đáp AI, tóm tắt phân
+/// tích, JSON thô).
+class SessionDetailView extends StatelessWidget {
+  final AdminApi api;
+  final int id;
+  final VoidCallback onBack;
+
+  const SessionDetailView({
+    super.key,
+    required this.api,
+    required this.id,
+    required this.onBack,
+  });
+
+  @override
+  Widget build(BuildContext context) => AdminPage(
+    children: [
+      // Nằm ngoài phần tải để tải hỏng vẫn quay lại được.
+      AdminPageHeader('Phiên $id', onBack: onBack),
+      AdminLoader(
+        load: () => api.session(id),
+        builder: (context, data, reload) {
+          final s = data.session;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${s.user} · ${s.scenario} · ${Labels.mode(s.mode)} · '
+                '${fmtDateTime(s.startedAt)}',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  StatPill('${s.turns} lượt', icon: Icons.chat_outlined),
+                  StatPill(
+                    s.score == null ? 'Chưa có điểm' : 'Điểm TB ${s.score}',
+                    icon: Icons.grade_outlined,
+                  ),
+                  if (s.models.isNotEmpty)
+                    StatPill(_models(s.models), icon: Icons.memory),
+                ],
+              ),
+              for (final t in data.turns) ...[
+                const SizedBox(height: 12),
+                _TurnCard(t),
+              ],
+            ],
+          );
+        },
+      ),
+    ],
+  );
+}
+
+class _TurnCard extends StatelessWidget {
+  final AdminTurn data;
+  const _TurnCard(this.data);
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final a = turn['analysis'] as Map<String, dynamic>;
-    final errors = (a['grammar'] as Map)['errors'] as List;
-    final relevance = (a['relevance'] as Map)['label'] as String;
-    final fluency = a['fluency'] as Map;
-    final flagged = flagNote != null;
+    final turn = data.turn;
+    final f = turn.feedback;
 
     Widget line(String who, String text, {bool user = false}) => Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -520,84 +472,80 @@ class _TurnCard extends StatelessWidget {
     );
 
     return AdminCard(
-      title: 'Lượt ${turn['index']}',
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          a['status'] == 'green'
-              ? const StatusBadge('Ổn', icon: Icons.check)
-              : const StatusBadge.warn('Có góp ý', icon: Icons.priority_high),
-          const SizedBox(width: 8),
-          TextButton.icon(
-            onPressed: onFlag,
-            icon: Icon(flagged ? Icons.flag : Icons.flag_outlined),
-            label: Text(flagged ? 'Bỏ đánh dấu' : 'Đánh dấu góp ý sai'),
-          ),
-        ],
-      ),
+      title: 'Lượt ${data.no}',
+      trailing: f == null
+          ? const StatusBadge.danger(
+              'Chưa chấm được',
+              icon: Icons.error_outline,
+            )
+          : f.ok
+          ? const StatusBadge('Ổn', icon: Icons.check)
+          : const StatusBadge.warn('Có góp ý', icon: Icons.priority_high),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (flagged)
-            Container(
-              width: double.infinity,
-              margin: const EdgeInsets.only(bottom: 12),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFF3D6),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text('Đã đánh dấu: $flagNote'),
-            ),
-          line('Người học', turn['user_text'] as String, user: true),
-          line('AI', turn['ai_reply'] as String),
-          const SizedBox(height: 4),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              TagChip('Ngữ pháp: ${errors.length} lỗi'),
-              TagChip('Ngữ cảnh: ${Labels.relevance[relevance] ?? relevance}'),
-              TagChip(
-                'Trôi chảy: ${fluency['words_per_minute']} từ/phút, '
-                '${fluency['long_pauses']} lần ngừng dài',
-              ),
-              for (final e in errors)
-                TagChip(
-                  '${e['span']} → ${e['correction']} (${Labels.errorType(e['type'] as String)})',
-                  filled: true,
-                ),
-            ],
-          ),
-          Theme(
-            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-            child: ExpansionTile(
-              tilePadding: EdgeInsets.zero,
-              title: Text('Kết quả phân tích thô (JSON)', style: t.labelMedium),
-              children: [
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: AppColors.inputFill,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: SelectableText(
-                    const JsonEncoder.withIndent('  ').convert(a),
-                    style: const TextStyle(
-                      fontFamily: 'monospace',
-                      fontSize: 12.5,
-                      height: 1.45,
-                      color: AppColors.darkGreen,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          line('Người học', turn.userText, user: true),
+          line('AI', turn.aiReply ?? 'Chưa trả lời được'),
+          if (f != null) ..._feedback(context, f),
         ],
       ),
     );
   }
+
+  List<Widget> _feedback(BuildContext context, TurnFeedback f) => [
+    const SizedBox(height: 4),
+    Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        TagChip('Ngữ pháp: ${f.errors.length} lỗi'),
+        TagChip('Ngữ cảnh: ${Labels.relevance[f.relevance] ?? f.relevance}'),
+        TagChip(
+          'Từ mục tiêu: '
+          '${f.usedVocab.isEmpty ? 'chưa dùng từ nào' : f.usedVocab.join(', ')}',
+        ),
+        TagChip(switch (f.fluency) {
+          null => 'Trôi chảy: câu quá ngắn để đo',
+          final v =>
+            'Trôi chảy: ${v.wordsPerMinute} từ/phút, '
+                '${v.longPauses} lần ngừng dài',
+        }),
+        for (final e in f.errors)
+          TagChip(
+            '${e.span} → ${e.correction} (${Labels.errorType(e.type)})',
+            filled: true,
+          ),
+      ],
+    ),
+    Theme(
+      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+      child: ExpansionTile(
+        tilePadding: EdgeInsets.zero,
+        title: Text(
+          'Kết quả phân tích thô (JSON)',
+          style: Theme.of(context).textTheme.labelMedium,
+        ),
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: AppColors.inputFill,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: SelectableText(
+              const JsonEncoder.withIndent('  ').convert(data.raw),
+              style: const TextStyle(
+                fontFamily: 'monospace',
+                fontSize: 12.5,
+                height: 1.45,
+                color: AppColors.darkGreen,
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  ];
 }

@@ -45,11 +45,13 @@ class OverviewPage extends StatelessWidget {
               icon: Icons.forum_outlined,
               label: 'Tình huống đang mở',
               value: fmtInt(o.visibleScenarios),
+              note: 'Người học chọn được',
             ),
             StatTile(
               icon: Icons.payments_outlined,
               label: 'Chi phí AI 30 ngày',
               value: fmtUsd(o.aiCostUsd),
+              note: 'Mọi mô hình cộng lại',
             ),
           ],
         ),

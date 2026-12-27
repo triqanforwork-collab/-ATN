@@ -23,6 +23,11 @@ class FakeAdminServer {
     },
     'GET /admin/overview': overview,
     'GET /admin/scenarios': {'items': scenarios, 'total': scenarios.length},
+    'GET /admin/sessions': (Map<String, String> q) => paged([
+      for (final s in sessions)
+        if (q['flagged'] != 'true' || s['flagged'] != 0) s,
+    ], q),
+    'GET /admin/sessions/30': {...sessions.first, 'turns': turns},
     'GET /admin/users': (Map<String, String> q) => paged(users, q),
   };
 
@@ -68,6 +73,65 @@ class FakeAdminServer {
         'last_active_at': '2026-12-27T05:00:00+00:00',
         'is_locked': i == 2,
       },
+  ];
+
+  /// 30 phiên, mã giảm dần. Phiên 30 có điểm và 2 lượt, phiên 29 chưa kết thúc.
+  final sessions = [
+    for (var id = 30; id > 0; id--)
+      {
+        'id': id,
+        'started_at': '2026-12-27T05:00:00+00:00',
+        'user_name': 'Người học $id',
+        'scenario_title_vi': 'Gọi món ở nhà hàng',
+        'mode': id.isEven ? 'practice' : 'simulation',
+        'turns': 2,
+        'score': id == 29 ? null : 75,
+        'models': id == 28
+            ? ['gemini-3.5-flash-lite', 'mo-hinh-la']
+            : ['gemini-3.5-flash-lite'],
+        'flagged': id == 5 ? 1 : 0,
+      },
+  ];
+
+  /// Lượt 1 có góp ý, lượt 2 AI không chấm được.
+  final turns = <Map<String, Object?>>[
+    {
+      'turn_id': 71,
+      'turn_no': 1,
+      'transcript': 'I go to airport yesterday.',
+      'ai_reply': 'Of course. Anything else?',
+      'feedback': {
+        'status': 'yellow',
+        'praise_vi': 'Bạn nói rõ ý.',
+        'corrected': 'I went to the airport yesterday.',
+        'errors': [
+          {
+            'span': 'go',
+            'correction': 'went',
+            'type': 'tense',
+            'explanation_vi': 'Việc đã qua dùng quá khứ.',
+          },
+        ],
+        'relevance': {'label': 'partially_relevant', 'reason_vi': 'Lệch ý.'},
+        'vocab': {
+          'used': ['order'],
+          'unused': <String>[],
+        },
+        'fluency': null,
+        'milestones_reached': <String>[],
+      },
+      'raw': {
+        'grammar': {'corrected': 'I went to the airport yesterday.'},
+      },
+    },
+    {
+      'turn_id': 72,
+      'turn_no': 2,
+      'transcript': 'Thank you.',
+      'ai_reply': null,
+      'feedback': null,
+      'raw': null,
+    },
   ];
 
   /// Một trang của [rows] như máy chủ thật trả.

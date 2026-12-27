@@ -265,7 +265,7 @@ assert round(o["ai_cost_usd"], 6) == 0.0929
 - `GET /admin/sessions?mode=&flagged=true&page=&page_size=` → mỗi dòng `{id, started_at, user_name, scenario_title_vi, mode, turns, score, models: [str], flagged: int}`; `score` là trung bình 4 điểm, trống khi phiên chưa có điểm; bỏ phiên không có lượt nào; mới nhất đứng trước
 - `GET /admin/sessions/{id}` → các trường trên, thêm `turns: [{id, turn_no, transcript, ai_reply, status, relevance: {label, reason_vi}, errors, vocab_used, words_per_minute, long_pauses, praise_vi, corrected, raw, flag}]`; lượt chưa chấm thì các trường góp ý là `null`
 
-- [ ] **Step 1: Viết test**
+- [x] **Step 1: Viết test**
 
 ```python
 r = (await call("GET", "/admin/sessions", QT)).json(); assert (r["total"], len(r["items"])) == (41, 20)
@@ -279,10 +279,10 @@ assert all(t["status"] == "yellow" for t in turns if t["errors"])
 assert failed(await call("GET", "/admin/sessions/999999", QT), 404, "not_found")
 ```
 
-- [ ] **Step 2: Chạy, thấy hỏng; Step 3: Viết API.** Tên tình huống lấy từ `scenario_snapshot`, vì tình huống có thể đã đổi tên hoặc bị xóa. `models` là các mô hình có lời gọi phân tích `ok` của phiên. Chạy lại cả `test_conversation.py`.
-- [ ] **Step 4: Viết test web:** phiên không có điểm hiện "–"; lượt chưa chấm hiện "Chưa chấm được", không có 4 tiêu chí; JSON thô thụt dòng, chọn chép được, không sửa được
-- [ ] **Step 5: Nối trang,** thêm vào menu, xóa `AdminSession` giả; `flutter analyze`, `flutter test`; bấm thử TC-ADM-14
-- [ ] **Step 6: Commit** `PB-45: xem lại phiên luyện`
+- [x] **Step 2: Chạy, thấy hỏng; Step 3: Viết API.** Tên tình huống lấy từ `scenario_snapshot`, vì tình huống có thể đã đổi tên hoặc bị xóa. `models` là các mô hình có lời gọi phân tích `ok` của phiên. Chạy lại cả `test_conversation.py`.
+- [x] **Step 4: Viết test web:** phiên không có điểm hiện "–"; lượt chưa chấm hiện "Chưa chấm được", không có 4 tiêu chí; JSON thô thụt dòng, chọn chép được, không sửa được
+- [x] **Step 5: Nối trang,** thêm vào menu, xóa `AdminSession` giả; `flutter analyze`, `flutter test`; bấm thử TC-ADM-14
+- [x] **Step 6: Commit** `PB-45: xem lại phiên luyện`
 
 ### Task 7: Theo dõi AI và xuất CSV (PB-45)
 

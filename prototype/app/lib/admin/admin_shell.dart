@@ -168,6 +168,11 @@ final _destinations = [
     Icons.group_outlined,
     (api) => UsersPage(api: api),
   ),
+  _Destination(
+    'Phiên luyện',
+    Icons.record_voice_over_outlined,
+    (api) => SessionsPage(api: api),
+  ),
 ];
 
 /// Khung web quản trị: thanh menu trái (thu thành cột biểu tượng khi cửa sổ
