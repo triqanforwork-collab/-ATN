@@ -322,6 +322,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
   /// mốc đã đạt nằm trong góp ý. Không chấm được thì để trống, không bịa.
   Future<void> _awaitFeedback(Turn turn) async {
     if (turn.feedback != null || !_grading.add(turn.id)) return;
+    setState(() {});
     for (var i = 0; i < 30 && mounted && turn.feedback == null; i++) {
       try {
         turn.feedback = await widget.repository.getFeedback(turn.id);
@@ -335,6 +336,25 @@ class _ConversationScreenState extends State<ConversationScreen> {
     if (!mounted) return;
     setState(() => _grading.remove(turn.id));
     if (_allDone) _scrollToEnd(); // cho thấy thẻ gợi ý kết thúc
+  }
+
+  /// Chấm lại câu mà AI chưa chấm được; máy chủ chỉ gọi phần còn thiếu.
+  Future<void> _regrade(Turn turn) async {
+    try {
+      await widget.repository.retryTurn(turn.id);
+      if (mounted) await _awaitFeedback(turn);
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _notice = e.message);
+    }
+  }
+
+  /// Trạng thái chấm hiện cạnh câu (UR-12). Chế độ mô phỏng không hiện gì.
+  _Grade? _grade(Turn t) {
+    if (!_practice) return null;
+    if (t.feedback case final f?) return f.ok ? _Grade.good : _Grade.hints;
+    if (_grading.contains(t.id)) return _Grade.pending;
+    // Thiếu cả lời đáp thì thẻ báo lỗi đã có nút Gửi lại, gọi lại cả hai phần.
+    return t.aiReply == null ? null : _Grade.failed;
   }
 
   // --- Kết thúc ---
@@ -501,14 +521,16 @@ class _ConversationScreenState extends State<ConversationScreen> {
           _Bubble(
             text: t.userText,
             fromUser: true,
-            ok: _practice ? t.feedback?.ok : null,
-            onTap: _practice && t.feedback != null
-                ? () => showFeedbackSheet(
-                    context,
-                    turn: t,
-                    targetVocab: s.targetVocab,
-                  )
-                : null,
+            grade: _grade(t),
+            onTap: switch (_grade(t)) {
+              _Grade.good || _Grade.hints => () => showFeedbackSheet(
+                context,
+                turn: t,
+                targetVocab: s.targetVocab,
+              ),
+              _Grade.failed => () => _regrade(t),
+              _ => null,
+            },
           ),
           if (t.aiReply case final reply?)
             _Bubble(text: reply, fromUser: false),
@@ -520,7 +542,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
         if (_practice && _turns.any((t) => t.feedback != null))
           const _Hint(
             'Chấm cạnh câu: ✓ xanh = ổn, ! vàng = có góp ý. '
-            'Bấm vào câu để xem góp ý.',
+            'Bấm chấm để xem góp ý.',
           ),
       ],
     );
@@ -734,16 +756,41 @@ class _Hint extends StatelessWidget {
 }
 
 /// Bong bóng hội thoại. [ok] khác null thì vẽ chấm: true xanh, false vàng.
+/// Chấm cạnh câu nói: đang chấm, ổn (xanh), có góp ý (vàng), chưa chấm được.
+/// Mỗi trạng thái có biểu tượng riêng, không chỉ khác màu (WCAG 1.4.1).
+enum _Grade {
+  pending(AppColors.textMuted, Icons.more_horiz, 'đang chấm', null),
+  good(AppColors.primaryGreen, Icons.check, 'ổn', 'Chạm để xem góp ý'),
+  hints(
+    AppColors.feedbackAmber,
+    Icons.priority_high,
+    'có góp ý',
+    'Chạm để xem góp ý',
+  ),
+  failed(
+    AppColors.textMuted,
+    Icons.refresh,
+    'chưa chấm được',
+    'Chạm để chấm lại',
+  );
+
+  final Color color;
+  final IconData icon;
+  final String label;
+  final String? hint;
+  const _Grade(this.color, this.icon, this.label, this.hint);
+}
+
 class _Bubble extends StatelessWidget {
   final String text;
   final bool fromUser;
-  final bool? ok;
+  final _Grade? grade;
   final VoidCallback? onTap;
 
   const _Bubble({
     required this.text,
     required this.fromUser,
-    this.ok,
+    this.grade,
     this.onTap,
   });
 
@@ -776,17 +823,12 @@ class _Bubble extends StatelessWidget {
 
     // Trình đọc màn hình đọc cả dòng như một nút: ai nói, trạng thái, nội dung.
     final speaker = fromUser ? 'Câu của bạn' : 'Lời đáp';
-    final statusText = switch (ok) {
-      null => '',
-      true => ', ổn',
-      false => ', có góp ý',
-    };
 
     return Semantics(
       container: true,
       button: onTap != null,
-      label: '$speaker$statusText',
-      hint: onTap != null ? 'Chạm để xem góp ý' : null,
+      label: grade == null ? speaker : '$speaker, ${grade!.label}',
+      hint: grade?.hint,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(
@@ -796,9 +838,8 @@ class _Bubble extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             if (fromUser) const SizedBox(width: 40),
-            if (ok case final ok?)
-              // Chấm phân biệt bằng cả màu lẫn biểu tượng (✓ / !), không chỉ
-              // màu (WCAG 1.4.1). Vùng chạm 36×36 dù chấm chỉ 22.
+            if (grade case final grade?)
+              // Vùng chạm 36×36 dù chấm chỉ 22.
               ExcludeSemantics(
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
@@ -808,17 +849,15 @@ class _Bubble extends StatelessWidget {
                     height: 36,
                     child: Center(
                       child: Container(
-                        key: ValueKey(ok ? 'dot-green' : 'dot-yellow'),
+                        key: ValueKey('dot-${grade.name}'),
                         width: 22,
                         height: 22,
                         decoration: BoxDecoration(
-                          color: ok
-                              ? AppColors.primaryGreen
-                              : AppColors.feedbackAmber,
+                          color: grade.color,
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
-                          ok ? Icons.check : Icons.priority_high,
+                          grade.icon,
                           size: 15,
                           color: AppColors.white,
                         ),

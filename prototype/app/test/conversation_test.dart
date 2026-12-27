@@ -278,6 +278,80 @@ void main() {
     expect(result, isTrue);
   });
 
+  // PB-32: chấm xanh, vàng và góp ý chi tiết.
+  testWidgets('Đang chấm, rồi chấm vàng; bấm chấm mở góp ý đúng thứ tự', (
+    tester,
+  ) async {
+    server.turns.add(sampleTurn(1, heard, reply));
+    server.feedback[1] = null;
+    await open(tester);
+    await say(tester);
+    expect(find.byKey(const ValueKey('dot-pending')), findsOneWidget);
+
+    server.feedback[1] = sampleFeedback(
+      ok: false,
+      errors: [
+        for (final (span, correction, type, why) in [
+          ('table', 'a table', 'article', 'Danh từ số ít cần mạo từ.'),
+          ('two', 'two people', 'other', 'Nói rõ là hai người.'),
+        ])
+          {
+            'span': span,
+            'correction': correction,
+            'type': type,
+            'explanation_vi': why,
+          },
+      ],
+    );
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('dot-hints')));
+    await tester.pumpAndSettle();
+
+    // FR-FB-03: điểm làm tốt, ngữ pháp, mức độ phù hợp, từ vựng, độ trôi chảy.
+    final tops = [
+      for (final title in [
+        'Điểm làm tốt',
+        'Ngữ pháp · 2 lỗi',
+        'Mức độ phù hợp',
+        'Từ vựng mục tiêu',
+        'Độ trôi chảy',
+      ])
+        tester.getTopLeft(find.text(title)).dy,
+    ];
+    expect(tops, [...tops]..sort());
+    expect(find.text('table'), findsOneWidget);
+    expect(find.text('a table'), findsOneWidget);
+    expect(find.text('Mạo từ · Danh từ số ít cần mạo từ.'), findsOneWidget);
+  });
+
+  testWidgets('Câu đúng: chấm xanh, ghi rõ không có lỗi', (tester) async {
+    server.turns.add(sampleTurn(1, 'Two, please.', reply));
+    server.feedback[1] = sampleFeedback();
+    await open(tester);
+    await say(tester);
+    await tester.tap(find.byKey(const ValueKey('dot-good')));
+    await tester.pumpAndSettle();
+    expect(find.text('Không có lỗi ngữ pháp'), findsOneWidget);
+  });
+
+  testWidgets('Không chấm được: báo rõ, bấm chấm để chấm lại', (tester) async {
+    server.turns.add(sampleTurn(1, heard, reply));
+    await open(tester); // không khai báo góp ý: máy chủ giả trả 503
+    await say(tester);
+    final failed = find.byKey(const ValueKey('dot-failed'));
+    expect(failed, findsOneWidget);
+    expect(find.byKey(const ValueKey('dot-good')), findsNothing);
+
+    server.turns.add(sampleTurn(1, heard, reply));
+    server.feedback[1] = sampleFeedback();
+    await tester.tap(failed);
+    await tester.pumpAndSettle();
+    expect(server.paths, contains('/turns/1/retry'));
+    expect(find.byKey(const ValueKey('dot-good')), findsOneWidget);
+    expect(find.text(heard), findsOneWidget);
+  });
+
   testWidgets('Chưa bắt đầu được phiên thì báo và thử lại', (tester) async {
     server.error = (503, 'db_unavailable', 'Máy chủ chưa sẵn sàng.');
     await open(tester);
