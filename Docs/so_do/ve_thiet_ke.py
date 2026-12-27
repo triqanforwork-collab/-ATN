@@ -161,10 +161,10 @@ def erd_chi_tiet():
     s.save(680, 637)
 
     s = Erd('erd_tai_khoan', 'ERD: tài khoản, ôn tập, quản trị', 'Các bảng tài khoản, lộ trình ôn tập, tiến độ, ngày học, cấu hình, nhật ký quản trị và khóa ngoại giữa chúng.')
-    s.bang('users', L, 10, W); s.bang('learning_items', L, 466, W)
+    s.bang('users', L, 10, W); s.bang('learning_items', L, 483, W)
     s.bang('study_days', R, 10, W); s.bang('learning_progress', R, 88, W); s.bang('system_settings', R, 268, W); s.bang('admin_audit_log', R, 380, W)
     for t, n in (('study_days', 'user_id'), ('learning_progress', 'user_id'), ('system_settings', 'updated_by'), ('admin_audit_log', 'admin_id')): s.fk(t, n)
-    s.fk('learning_progress', 'item_id', 'R', 'R', 590, 670); s.save(680, 677)
+    s.fk('learning_progress', 'item_id', 'R', 'R', 607, 670); s.save(680, 694)
 
 # ---------- sơ đồ thành phần ----------
 class Tp(Hinh):
