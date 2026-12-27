@@ -387,7 +387,7 @@ String _models(List<String> codes) =>
     codes.isEmpty ? '–' : codes.map((m) => modelById(m).name).join(', ');
 
 /// ADM-05a Chi tiết phiên: từng lượt (câu người học, lời đáp AI, tóm tắt phân
-/// tích, JSON thô).
+/// tích, JSON thô), đánh dấu góp ý sai (UR-26).
 class SessionDetailView extends StatelessWidget {
   final AdminApi api;
   final int id;
@@ -433,7 +433,7 @@ class SessionDetailView extends StatelessWidget {
               ),
               for (final t in data.turns) ...[
                 const SizedBox(height: 12),
-                _TurnCard(t),
+                _TurnCard(t, api: api, onChanged: reload),
               ],
             ],
           );
@@ -445,7 +445,60 @@ class SessionDetailView extends StatelessWidget {
 
 class _TurnCard extends StatelessWidget {
   final AdminTurn data;
-  const _TurnCard(this.data);
+  final AdminApi api;
+  final VoidCallback onChanged;
+  const _TurnCard(this.data, {required this.api, required this.onChanged});
+
+  Future<void> _flag(BuildContext context) async {
+    var note = '';
+    final done = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Đánh dấu góp ý sai'),
+        content: SizedBox(
+          width: 440,
+          child: TextField(
+            autofocus: true,
+            maxLines: 3,
+            maxLength: 500,
+            decoration: const InputDecoration(
+              hintText: 'AI sai ở đâu? Ví dụ: bắt lỗi câu đúng, sửa sai nghĩa',
+            ),
+            onChanged: (v) => note = v,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Hủy'),
+          ),
+          FilledButton(
+            style: dialogButtonStyle,
+            onPressed: () async {
+              final ok = await runAction(
+                context,
+                () => api.flagTurn(data.turn.id, note),
+                'Đã đánh dấu lượt ${data.no}',
+              );
+              // Hỏng thì giữ hộp thoại để không mất ghi chú vừa gõ.
+              if (ok && ctx.mounted) Navigator.pop(ctx, true);
+            },
+            child: const Text('Đánh dấu'),
+          ),
+        ],
+      ),
+    );
+    if (done ?? false) onChanged();
+  }
+
+  Future<void> _unflag(BuildContext context) async {
+    await runAction(
+      context,
+      () => api.unflagTurn(data.turn.id),
+      'Đã bỏ đánh dấu lượt ${data.no}',
+    );
+    onChanged();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -478,12 +531,47 @@ class _TurnCard extends StatelessWidget {
               'Chưa chấm được',
               icon: Icons.error_outline,
             )
-          : f.ok
-          ? const StatusBadge('Ổn', icon: Icons.check)
-          : const StatusBadge.warn('Có góp ý', icon: Icons.priority_high),
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                f.ok
+                    ? const StatusBadge('Ổn', icon: Icons.check)
+                    : const StatusBadge.warn(
+                        'Có góp ý',
+                        icon: Icons.priority_high,
+                      ),
+                const SizedBox(width: 8),
+                data.flag == null
+                    ? TextButton.icon(
+                        onPressed: () => _flag(context),
+                        icon: const Icon(Icons.flag_outlined),
+                        label: const Text('Đánh dấu góp ý sai'),
+                      )
+                    : TextButton.icon(
+                        onPressed: () => _unflag(context),
+                        icon: const Icon(Icons.flag),
+                        label: const Text('Bỏ đánh dấu'),
+                      ),
+              ],
+            ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (data.flag case final flag?)
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF3D6),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                '${flag.by ?? 'Quản trị viên'} đánh dấu lúc '
+                '${fmtDateTime(flag.at)}'
+                '${flag.note == null ? '' : ': ${flag.note}'}',
+              ),
+            ),
           line('Người học', turn.userText, user: true),
           line('AI', turn.aiReply ?? 'Chưa trả lời được'),
           if (f != null) ..._feedback(context, f),

@@ -29,7 +29,7 @@ def since(days: int) -> str:
 
 @router.get("/overview")
 async def overview(admin: CurrentAdmin, db: Db):
-    """Trang tổng quan (FR-ADM-14..17)."""
+    """Trang tổng quan (FR-ADM-14..18)."""
     result = await db.execute(f"""
         SELECT (SELECT count(*) FROM users WHERE role = 'learner') AS users,
                (SELECT count(*) FROM users WHERE role = 'learner' AND NOT is_locked) AS active,
@@ -48,10 +48,16 @@ async def overview(admin: CurrentAdmin, db: Db):
     result = await db.execute(f"""
         SELECT error_type AS type, count(*) AS count FROM errors JOIN turns t ON t.id = turn_id
         WHERE t.created_at >= {since(30)} GROUP BY error_type ORDER BY count(*) DESC, error_type""")
+    errors = await result.fetchall()
+    result = await db.execute("""
+        SELECT s.id AS session_id, u.full_name AS user_name, s.scenario_snapshot->>'title_vi' AS scenario_title_vi, count(*) AS turns
+        FROM feedback f JOIN turns t ON t.id = f.turn_id JOIN sessions s ON s.id = t.session_id JOIN users u ON u.id = s.user_id
+        WHERE f.flagged_at IS NOT NULL GROUP BY s.id, u.full_name ORDER BY max(f.flagged_at) DESC LIMIT 5""")
     return {"users": {"total": n["users"], "active": n["active"]},
             "sessions": {"total": n["sessions"], "last_7_days": n["last_7_days"]},
             "visible_scenarios": n["visible_scenarios"], "ai_cost_usd": n["ai_cost_usd"], "sessions_by_day": days,
-            "modes": {"practice": n["practice"], "simulation": n["simulation"]}, "errors": await result.fetchall()}
+            "modes": {"practice": n["practice"], "simulation": n["simulation"]}, "errors": errors,
+            "flagged": await result.fetchall()}
 
 
 # ===== Phiên luyện (FR-ADM-19, 20) =====
@@ -91,10 +97,13 @@ async def session_detail(session_id: int, admin: CurrentAdmin, db: Db):
     session = await result.fetchone()
     if session is None:
         raise ApiError(404, "not_found", "Không tìm thấy phiên luyện này.")
-    result = await db.execute("SELECT turn_id, raw FROM feedback JOIN turns t ON t.id = turn_id WHERE session_id = %s", [session_id])
-    raw = {row["turn_id"]: row["raw"] for row in await result.fetchall()}
+    result = await db.execute("""
+        SELECT turn_id, raw, CASE WHEN flagged_at IS NOT NULL THEN jsonb_build_object('note', flag_note, 'at', flagged_at,
+                   'by', (SELECT full_name FROM users WHERE id = flagged_by)) END AS flag
+        FROM feedback JOIN turns t ON t.id = turn_id WHERE session_id = %s""", [session_id])
+    extra = {row.pop("turn_id"): row for row in await result.fetchall()}
     turns = await turns_with_feedback(db, "t.session_id = %s", session_id)
-    return session_row(session) | {"turns": [t | {"raw": raw.get(t["turn_id"])} for t in turns]}
+    return session_row(session) | {"turns": [t | extra.get(t["turn_id"], {"raw": None, "flag": None}) for t in turns]}
 
 
 # ===== Theo dõi AI (FR-ADM-21..24) =====

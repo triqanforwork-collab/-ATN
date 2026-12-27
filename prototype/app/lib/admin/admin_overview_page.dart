@@ -3,17 +3,35 @@ import 'package:flutter/material.dart';
 import '../models/labels.dart';
 import '../screens/common_widgets.dart';
 import 'admin_api.dart';
+import 'admin_people_pages.dart';
 import 'admin_widgets.dart';
 
 /// ADM-02 Tổng quan (UR-22): số người dùng, số phiên, tỉ lệ hai chế độ phản
-/// hồi, nhóm lỗi ngữ pháp phổ biến.
-class OverviewPage extends StatelessWidget {
+/// hồi, nhóm lỗi ngữ pháp phổ biến, phiên có góp ý bị đánh dấu sai.
+class OverviewPage extends StatefulWidget {
   final AdminApi api;
   const OverviewPage({super.key, required this.api});
 
   @override
-  Widget build(BuildContext context) => AdminLoader(
-    load: api.overview,
+  State<OverviewPage> createState() => _OverviewPageState();
+}
+
+class _OverviewPageState extends State<OverviewPage> {
+  /// Phiên đang mở từ khối "Cần xem lại".
+  int? _open;
+
+  @override
+  Widget build(BuildContext context) => switch (_open) {
+    null => _overview(),
+    final id => SessionDetailView(
+      api: widget.api,
+      id: id,
+      onBack: () => setState(() => _open = null),
+    ),
+  };
+
+  Widget _overview() => AdminLoader(
+    load: widget.api.overview,
     builder: (context, o, reload) => AdminPage(
       children: [
         AdminPageHeader(
@@ -69,13 +87,19 @@ class OverviewPage extends StatelessWidget {
                 unit: 'phiên',
               ),
             );
-            final modes = AdminCard(
-              title: 'Chế độ phản hồi người học chọn',
-              child: _modes(o.practice, o.simulation),
+            final side = Column(
+              children: [
+                AdminCard(
+                  title: 'Chế độ phản hồi người học chọn',
+                  child: _modes(o.practice, o.simulation),
+                ),
+                const SizedBox(height: 16),
+                AdminCard(title: 'Cần xem lại', child: _review(o)),
+              ],
             );
             if (c.maxWidth < 900) {
               return Column(
-                children: [chart, const SizedBox(height: 16), modes],
+                children: [chart, const SizedBox(height: 16), side],
               );
             }
             return Row(
@@ -83,7 +107,7 @@ class OverviewPage extends StatelessWidget {
               children: [
                 Expanded(flex: 3, child: chart),
                 const SizedBox(width: 16),
-                Expanded(flex: 2, child: modes),
+                Expanded(flex: 2, child: side),
               ],
             );
           },
@@ -108,6 +132,25 @@ class OverviewPage extends StatelessWidget {
       ],
     ),
   );
+
+  Widget _review(Overview o) => o.flagged.isEmpty
+      ? const Text('Chưa có góp ý nào bị đánh dấu là sai.')
+      : Column(
+          children: [
+            for (final f in o.flagged)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(
+                  Icons.flag_outlined,
+                  color: Color(0xFF8A5A00),
+                ),
+                title: Text('${f.user} · ${f.scenario}'),
+                subtitle: Text('${f.turns} lượt bị đánh dấu'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => setState(() => _open = f.sessionId),
+              ),
+          ],
+        );
 
   Widget _modes(int practice, int simulation) {
     final total = practice + simulation;

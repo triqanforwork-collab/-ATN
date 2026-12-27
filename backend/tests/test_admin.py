@@ -342,6 +342,37 @@ async def main() -> None:
     assert (logged[0]["before"], logged[0]["after"], logged[2]["before"]) == ({"is_locked": False}, {"is_locked": True}, None)
     assert "mau01" not in str(logged) and "Người mẫu" not in str(logged)
 
+    # 9. TC-ADM-13: đánh dấu góp ý sai để xem lại, bỏ được. Lượt AI chưa chấm thì không có góp ý nào để đánh dấu.
+    async def detail(session_id: int) -> list[dict]:
+        return ok(await call("GET", f"/admin/sessions/{session_id}", QT))["turns"]
+
+    two = await sql("SELECT t.id, t.session_id FROM feedback f JOIN turns t ON t.id = f.turn_id ORDER BY t.id LIMIT 2")
+    graded, session_id = two[0]["id"], two[0]["session_id"]
+    ungraded = (await sql("SELECT id FROM turns t WHERE NOT EXISTS (SELECT FROM feedback WHERE turn_id = t.id) LIMIT 1"))[0]["id"]
+    ok(await call("PUT", f"/admin/turns/{graded}/flag", QT, note="  bắt lỗi câu đúng "), 204)
+    r = await sessions(flagged=True)
+    assert (r["total"], r["items"][0]["id"], r["items"][0]["flagged"]) == (1, session_id, 1)
+    shown = {t["turn_id"]: t["flag"] for t in await detail(session_id)}
+    assert (shown[graded]["note"], shown[graded]["by"]) == ("bắt lỗi câu đúng", "Quản Trị") and shown[graded]["at"], shown
+    assert shown[two[1]["id"]] is None
+    review = ok(await call("GET", "/admin/overview", QT))["flagged"]
+    assert [(f["session_id"], f["turns"]) for f in review] == [(session_id, 1)]
+    assert set(review[0]) == {"session_id", "user_name", "scenario_title_vi", "turns"}
+    #    Đánh dấu lại là sửa ghi chú; được để trống ghi chú.
+    ok(await call("PUT", f"/admin/turns/{graded}/flag", QT, note=""), 204)
+    assert {t["turn_id"]: t["flag"] for t in await detail(session_id)}[graded]["note"] is None
+    failed(await call("PUT", f"/admin/turns/{graded}/flag", QT, note="a" * 501), 422, "invalid_input")
+    for method in ("PUT", "DELETE"):
+        for turn_id in (ungraded, 999999):
+            failed(await call(method, f"/admin/turns/{turn_id}/flag", QT, note=""), 404, "not_found")
+    ok(await call("DELETE", f"/admin/turns/{graded}/flag", QT), 204)
+    assert all(t["flag"] is None for t in await detail(session_id)) and (await sessions(flagged=True))["total"] == 0
+    assert ok(await call("GET", "/admin/overview", QT))["flagged"] == []
+    logged = await sql("SELECT action, target_id, before, after FROM admin_audit_log WHERE target_type = 'turn' ORDER BY id")
+    assert [r["action"] for r in logged] == ["feedback.flag", "feedback.flag", "feedback.unflag"]
+    assert (logged[0]["before"], logged[0]["after"]) == ({"flagged": False}, {"flagged": True})
+    assert "bắt lỗi" not in str(logged)
+
     print("test_admin OK")
 
 

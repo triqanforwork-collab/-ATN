@@ -198,3 +198,31 @@ async def delete_user(user_id: int, admin: CurrentAdmin, db: Db) -> None:
     await lock_learner(db, user_id)
     await delete_account(user_id, db)
     await audit(db, admin, "user.delete", "user", user_id, None, None)
+
+
+# ===== Đánh dấu góp ý sai (FR-ADM-32) =====
+
+class FlagNote(BaseModel):
+    note: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] = ""
+
+
+async def set_flag(db: Db, admin: dict, turn_id: int, flagged: bool, note: str = "") -> None:
+    result = await db.execute("SELECT flagged_at IS NOT NULL AS flagged FROM feedback WHERE turn_id = %s FOR UPDATE", [turn_id])
+    before = await result.fetchone()
+    if before is None:
+        raise ApiError(404, "not_found", "Lượt này chưa có góp ý để đánh dấu.")
+    await db.execute("UPDATE feedback SET flag_note = %s, flagged_by = %s, flagged_at = CASE WHEN %s THEN now() END WHERE turn_id = %s",
+                     [note or None, admin["id"] if flagged else None, flagged, turn_id])
+    # Không ghi nội dung ghi chú: ghi chú hay trích câu của người học, mà nhật ký còn lại sau khi tài khoản bị xóa.
+    await audit(db, admin, "feedback.flag" if flagged else "feedback.unflag", "turn", turn_id, before, {"flagged": flagged})
+
+
+@router.put("/turns/{turn_id}/flag", status_code=204)
+async def flag_feedback(turn_id: int, new: FlagNote, admin: CurrentAdmin, db: Db) -> None:
+    """Đánh dấu góp ý của một lượt là sai để xem lại. Đánh dấu lần nữa là sửa ghi chú."""
+    await set_flag(db, admin, turn_id, True, new.note)
+
+
+@router.delete("/turns/{turn_id}/flag", status_code=204)
+async def unflag_feedback(turn_id: int, admin: CurrentAdmin, db: Db) -> None:
+    await set_flag(db, admin, turn_id, False)

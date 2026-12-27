@@ -324,7 +324,7 @@ assert "mau" not in r.text and "@" not in r.text
 
 **Produces:** `PUT /admin/turns/{id}/flag` nhận `{"note": str}` (tối đa 500, được trống), `DELETE` cùng đường dẫn, đều 204; `flag: {note, by, at} | null` ở chi tiết phiên; `overview.flagged: [{session_id, user_name, scenario_title_vi, turns}]`, 5 phiên có lượt đánh dấu gần nhất; nhật ký `feedback.flag`, `feedback.unflag`
 
-- [ ] **Step 1: Viết test**
+- [x] **Step 1: Viết test**
 
 ```python
 assert (await call("PUT", f"/admin/turns/{graded}/flag", QT, note="bắt lỗi câu đúng")).status_code == 204
@@ -336,9 +336,9 @@ assert (await call("DELETE", f"/admin/turns/{graded}/flag", QT)).status_code == 
 assert (await turn(graded))["flag"] is None and (await call("GET", "/admin/sessions?flagged=true", QT)).json()["total"] == 0
 ```
 
-- [ ] **Step 2: Chạy, thấy hỏng; Step 3: Viết API** (đổi trên `feedback`, 0 dòng thì 404)
-- [ ] **Step 4: Nối web:** nút đánh dấu kèm ô ghi chú, bỏ đánh dấu, bộ lọc, khối "Cần xem lại" ở Tổng quan bấm vào mở đúng phiên; lượt chưa chấm không có nút. Viết test web cho đánh dấu, bỏ đánh dấu và mở phiên từ Tổng quan.
-- [ ] **Step 5:** các bộ kiểm tra đạt; bấm thử TC-ADM-13; commit `PB-47: đánh dấu góp ý sai`
+- [x] **Step 2: Chạy, thấy hỏng; Step 3: Viết API** (đổi trên `feedback`, 0 dòng thì 404)
+- [x] **Step 4: Nối web:** nút đánh dấu kèm ô ghi chú, bỏ đánh dấu, bộ lọc, khối "Cần xem lại" ở Tổng quan bấm vào mở đúng phiên; lượt chưa chấm không có nút. Viết test web cho đánh dấu, bỏ đánh dấu và mở phiên từ Tổng quan.
+- [x] **Step 5:** các bộ kiểm tra đạt; bấm thử TC-ADM-13; commit `PB-47: đánh dấu góp ý sai`
 
 ### Task 9: Prompt theo phiên bản (PB-47)
 

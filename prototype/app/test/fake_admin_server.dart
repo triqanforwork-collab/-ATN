@@ -60,6 +60,14 @@ class FakeAdminServer {
       {'type': 'article', 'count': 30},
       {'type': 'preposition', 'count': 10},
     ],
+    'flagged': [
+      {
+        'session_id': 30,
+        'user_name': 'Người học 30',
+        'scenario_title_vi': 'Gọi món ở nhà hàng',
+        'turns': 2,
+      },
+    ],
   };
 
   /// 45 người học, đủ ba cách đăng nhập; người thứ 2 bị khóa, người thứ 3 chưa
@@ -127,6 +135,7 @@ class FakeAdminServer {
       'raw': {
         'grammar': {'corrected': 'I went to the airport yesterday.'},
       },
+      'flag': null,
     },
     {
       'turn_id': 72,
@@ -135,6 +144,7 @@ class FakeAdminServer {
       'ai_reply': null,
       'feedback': null,
       'raw': null,
+      'flag': null,
     },
   ];
 

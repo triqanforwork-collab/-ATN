@@ -275,6 +275,21 @@ void main() {
       expect(find.text('Mô phỏng thực tế · 0%'), findsOneWidget);
     });
 
+    // PB-47
+    testWidgets('Phiên cần xem lại: bấm vào mở đúng phiên, quay lại được', (
+      tester,
+    ) async {
+      await openAdmin(tester, server);
+      await signIn(tester);
+      expect(find.text('2 lượt bị đánh dấu'), findsOneWidget);
+      await tapText(tester, 'Người học 30 · Gọi món ở nhà hàng');
+      expect(find.text('Phiên 30'), findsOneWidget);
+      expect(server.sent('GET /admin/sessions/30'), hasLength(1));
+      await tester.tap(find.byTooltip('Quay lại'));
+      await settle(tester);
+      expect(find.text('Cần xem lại'), findsOneWidget);
+    });
+
     testWidgets('Chưa có dữ liệu thì trang vẫn vẽ được', (tester) async {
       server.overview.addAll({
         'users': {'total': 0, 'active': 0},
@@ -285,11 +300,16 @@ void main() {
         ],
         'modes': {'practice': 0, 'simulation': 0},
         'errors': <Object>[],
+        'flagged': <Object>[],
       });
       await openAdmin(tester, server, size: const Size(1024, 768));
       await signIn(tester);
       expect(find.text('Chưa có phiên luyện nào.'), findsOneWidget);
       expect(find.text('Chưa ghi nhận lỗi nào.'), findsOneWidget);
+      expect(
+        find.text('Chưa có góp ý nào bị đánh dấu là sai.'),
+        findsOneWidget,
+      );
       expect(find.byTooltip('27/12: 0 phiên'), findsOneWidget);
     });
   });
@@ -456,6 +476,55 @@ void main() {
       await tester.tap(find.byTooltip('Quay lại'));
       await settle(tester);
       expect(find.text('1–20 trong 30'), findsOneWidget);
+    });
+
+    // PB-47: đánh dấu góp ý sai.
+    testWidgets('Đánh dấu góp ý sai kèm ghi chú; lượt chưa chấm không có nút', (
+      tester,
+    ) async {
+      await openSessions(tester);
+      await tapText(tester, 'Người học 30');
+      expect(find.text('Đánh dấu góp ý sai'), findsOneWidget);
+      await tapText(tester, 'Đánh dấu góp ý sai');
+      await tester.enterText(find.byType(TextField), 'bắt lỗi câu đúng');
+      // Hỏng thì hộp thoại còn nguyên, không mất ghi chú vừa gõ.
+      server.error = (0, '', '');
+      await tapText(tester, 'Đánh dấu');
+      expect(find.text('bắt lỗi câu đúng'), findsOneWidget);
+      server.turns.first['flag'] = {
+        'note': 'bắt lỗi câu đúng',
+        'by': 'Quản Trị',
+        'at': '2026-12-27T05:00:00+00:00',
+      };
+      await tapText(tester, 'Đánh dấu');
+      expect(server.sent('PUT /admin/turns/71/flag').last, {
+        'note': 'bắt lỗi câu đúng',
+      });
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(
+        find.textContaining(RegExp('^Quản Trị đánh dấu.*bắt lỗi câu đúng')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('Bỏ đánh dấu; người đánh dấu đã bị xóa vẫn hiện được', (
+      tester,
+    ) async {
+      server.turns.first['flag'] = {
+        'note': null,
+        'by': null,
+        'at': '2026-12-27T05:00:00+00:00',
+      };
+      await openSessions(tester);
+      await tapText(tester, 'Người học 30');
+      expect(
+        find.textContaining(RegExp('^Quản trị viên đánh dấu')),
+        findsOneWidget,
+      );
+      server.turns.first['flag'] = null;
+      await tapText(tester, 'Bỏ đánh dấu');
+      expect(server.sent('DELETE /admin/turns/71/flag'), hasLength(1));
+      expect(find.text('Đánh dấu góp ý sai'), findsOneWidget);
     });
 
     testWidgets('Phiên vừa bị xóa thì báo lỗi, vẫn quay lại được', (

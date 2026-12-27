@@ -18,7 +18,8 @@ const pageSize = 20;
 typedef Paged<T> = ({List<T> items, int total, int page});
 
 /// Số liệu trang tổng quan. [days]: 14 ngày gần nhất, cuối là hôm nay;
-/// [errors]: (loại lỗi, số lần trong 30 ngày), nhiều nhất đứng trước.
+/// [errors]: (loại lỗi, số lần trong 30 ngày), nhiều nhất đứng trước;
+/// [flagged]: các phiên có góp ý vừa bị đánh dấu là sai.
 typedef Overview = ({
   int users,
   int activeUsers,
@@ -30,6 +31,7 @@ typedef Overview = ({
   int practice,
   int simulation,
   List<(String, int)> errors,
+  List<({int sessionId, String user, String scenario, int turns})> flagged,
 });
 
 /// Người học ở trang Người dùng. [level], [goal] trống khi chưa làm khảo sát;
@@ -60,8 +62,12 @@ typedef AdminSession = ({
   int flagged,
 });
 
-/// Một lượt nói kèm đầu ra thô của AI; [raw] trống khi chưa chấm được.
-typedef AdminTurn = ({int no, Turn turn, Object? raw});
+/// Một lượt nói kèm đầu ra thô của AI; [raw] trống khi chưa chấm được, [flag]
+/// trống khi góp ý không bị đánh dấu là sai.
+typedef AdminTurn = ({int no, Turn turn, Object? raw, TurnFlag? flag});
+
+/// [by] trống khi tài khoản của người đánh dấu đã bị xóa.
+typedef TurnFlag = ({String? note, String? by, DateTime at});
 
 /// Số liệu 30 ngày của một mô hình. [costPer1000Turns] trống khi chưa có đủ cả
 /// lời gọi nhập vai lẫn phân tích; [warn] là tỉ lệ lỗi tới ngưỡng cảnh báo.
@@ -247,6 +253,15 @@ class AdminApi extends ChangeNotifier {
         for (final e in o['errors'] as List)
           (e['type'] as String, e['count'] as int),
       ],
+      flagged: [
+        for (final f in o['flagged'] as List)
+          (
+            sessionId: f['session_id'] as int,
+            user: f['user_name'] as String,
+            scenario: f['scenario_title_vi'] as String,
+            turns: f['turns'] as int,
+          ),
+      ],
     );
   }
 
@@ -326,10 +341,29 @@ class AdminApi extends ChangeNotifier {
       session: _session({...body, 'turns': (body['turns'] as List).length}),
       turns: [
         for (final t in (body['turns'] as List).cast<Map<String, dynamic>>())
-          (no: t['turn_no'] as int, turn: Turn.fromJson(t), raw: t['raw']),
+          (
+            no: t['turn_no'] as int,
+            turn: Turn.fromJson(t),
+            raw: t['raw'],
+            flag: _flag(t['flag'] as Map<String, dynamic>?),
+          ),
       ],
     );
   }
+
+  static TurnFlag? _flag(Map<String, dynamic>? f) => f == null
+      ? null
+      : (
+          note: f['note'] as String?,
+          by: f['by'] as String?,
+          at: DateTime.parse(f['at'] as String).toLocal(),
+        );
+
+  /// Đánh dấu góp ý của một lượt là sai (UR-26).
+  Future<void> flagTurn(int turnId, String note) =>
+      _call('PUT', '/turns/$turnId/flag', {'note': note});
+
+  Future<void> unflagTurn(int turnId) => _call('DELETE', '/turns/$turnId/flag');
 
   static AdminSession _session(Map<String, dynamic> s) => (
     id: s['id'] as int,
