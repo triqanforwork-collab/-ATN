@@ -552,7 +552,7 @@ class _AdminTableState extends State<AdminTable> {
               dataRowMinHeight: 52,
               dataRowMaxHeight: 64,
               horizontalMargin: 12,
-              columnSpacing: 24,
+              columnSpacing: 16,
               showCheckboxColumn: false,
               headingTextStyle: Theme.of(context).textTheme.labelMedium,
               dataTextStyle: const TextStyle(
