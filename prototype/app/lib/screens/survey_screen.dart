@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
-import '../data/auth_api.dart';
+import '../data/api.dart';
 import '../data/mock_repository.dart';
 import '../models/labels.dart';
 import '../models/user_profile.dart';

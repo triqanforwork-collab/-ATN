@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
-import '../../../data/auth_api.dart';
+import '../../../data/api.dart';
 import '../../../data/mock_repository.dart';
 import '../animations/mascot_animation.dart';
 import '../widgets/auth_mode_tabs.dart';
@@ -183,7 +183,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     });
   }
 
-  AuthApi get _api => widget.repository.api;
+  Api get _api => widget.repository.api;
 
   String get _identifier =>
       authIdentifier(_recoveryMode, _emailController, _phoneController);

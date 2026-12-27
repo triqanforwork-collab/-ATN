@@ -1,18 +1,12 @@
 /// Chế độ luyện hội thoại trong ứng dụng.
-enum PracticeMode {
-  practice,
-  simulation,
-}
+enum PracticeMode { practice, simulation }
 
 /// Một mốc cần đạt trong tình huống hội thoại.
 class Milestone {
   final String id;
   final String descriptionVi;
 
-  const Milestone({
-    required this.id,
-    required this.descriptionVi,
-  });
+  const Milestone({required this.id, required this.descriptionVi});
 
   factory Milestone.fromJson(Map<String, dynamic> json) {
     return Milestone(
@@ -22,7 +16,35 @@ class Milestone {
   }
 }
 
-/// Dữ liệu một tình huống luyện hội thoại tiếng Anh.
+/// Một dòng trong danh sách tình huống (`GET /scenarios`).
+class ScenarioItem {
+  final String id;
+  final String titleVi;
+  final String level;
+  final String goal;
+  final int vocabCount;
+  final int milestoneCount;
+
+  const ScenarioItem({
+    required this.id,
+    required this.titleVi,
+    required this.level,
+    required this.goal,
+    required this.vocabCount,
+    required this.milestoneCount,
+  });
+
+  factory ScenarioItem.fromJson(Map<String, dynamic> json) => ScenarioItem(
+    id: json['id'] as String,
+    titleVi: json['title_vi'] as String,
+    level: json['level'] as String,
+    goal: json['goal'] as String,
+    vocabCount: json['vocab_count'] as int,
+    milestoneCount: json['milestone_count'] as int,
+  );
+}
+
+/// Dữ liệu một tình huống luyện hội thoại tiếng Anh (`GET /scenarios/{id}`).
 class Scenario {
   final String id;
   final String titleVi;
@@ -35,6 +57,8 @@ class Scenario {
   final String openingLine;
   final List<String> targetVocab;
   final List<Milestone> milestones;
+
+  /// Chỉ web quản trị có; máy chủ không gửi phần này cho người học.
   final List<String> commonErrorTypes;
 
   const Scenario({
@@ -49,7 +73,7 @@ class Scenario {
     required this.openingLine,
     required this.targetVocab,
     required this.milestones,
-    required this.commonErrorTypes,
+    this.commonErrorTypes = const [],
   });
 
   factory Scenario.fromJson(Map<String, dynamic> json) {
@@ -67,7 +91,9 @@ class Scenario {
       milestones: (json['milestones'] as List)
           .map((item) => Milestone.fromJson(item as Map<String, dynamic>))
           .toList(),
-      commonErrorTypes: List<String>.from(json['common_error_types'] as List),
+      commonErrorTypes: List<String>.from(
+        json['common_error_types'] as List? ?? [],
+      ),
     );
   }
 }

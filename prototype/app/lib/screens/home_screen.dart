@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
-import '../data/auth_api.dart';
+import '../data/api.dart';
 import '../data/mock_repository.dart';
 import '../models/labels.dart';
 import '../models/learning.dart';
@@ -29,7 +29,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeData {
-  final List<Scenario> scenarios;
+  final List<ScenarioItem> scenarios;
   final SurveyResult survey;
   final int streak;
   const _HomeData(this.scenarios, this.survey, this.streak);
@@ -48,7 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<_HomeData> _load() async {
     final data = _HomeData(
-      await _repo.getScenarios(),
+      await _repo.getScenarioList(),
       _repo.survey,
       currentStreak(await _repo.getPracticeDates(), DateTime.now()),
     );
@@ -61,11 +61,11 @@ class _HomeScreenState extends State<HomeScreen> {
     return data;
   }
 
-  Future<void> _openScenario(Scenario scenario) async {
+  Future<void> _openScenario(ScenarioItem scenario) async {
     final finished = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) =>
-            ScenarioDetailScreen(repository: _repo, scenario: scenario),
+            ScenarioDetailScreen(repository: _repo, scenarioId: scenario.id),
       ),
     );
     if (finished == true) widget.onSessionFinished?.call();
@@ -136,6 +136,14 @@ class _HomeScreenState extends State<HomeScreen> {
             );
           }
           if (!snapshot.hasData) return const _HomeSkeleton();
+          if (snapshot.data!.scenarios.isEmpty) {
+            return const Center(
+              child: EmptyState(
+                title: 'Chưa có tình huống nào',
+                message: 'Bạn quay lại sau nhé.',
+              ),
+            );
+          }
           return _buildContent(snapshot.data!);
         },
       ),
@@ -233,7 +241,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
 /// Thẻ chính trang chủ: tình huống gợi ý số 1, lý do và nút "Luyện ngay".
 class _RecommendationHero extends StatelessWidget {
-  final Scenario scenario;
+  final ScenarioItem scenario;
   final String reason;
   final VoidCallback onTap;
 
@@ -281,7 +289,7 @@ class _StatsRow extends StatelessWidget {
 }
 
 /// Biểu tượng theo chủ đề tình huống; chưa khớp thì theo mục tiêu.
-IconData _scenarioIcon(Scenario s) {
+IconData _scenarioIcon(ScenarioItem s) {
   const byTopic = {
     'restaurant': Icons.restaurant_menu,
     'hotel': Icons.hotel_outlined,
@@ -311,7 +319,7 @@ IconData _scenarioIcon(Scenario s) {
 
 /// Một tình huống dạng viên thuốc: màu theo trình độ, biểu tượng theo chủ đề.
 class ScenarioPill extends StatelessWidget {
-  final Scenario scenario;
+  final ScenarioItem scenario;
   final VoidCallback onTap;
   const ScenarioPill(this.scenario, {super.key, required this.onTap});
 
@@ -323,8 +331,8 @@ class ScenarioPill extends StatelessWidget {
       icon: _scenarioIcon(s),
       title: s.titleVi,
       subtitle:
-          '${s.level} · ${s.milestones.length} mốc · '
-          '${s.targetVocab.length} từ mục tiêu',
+          '${s.level} · ${s.milestoneCount} mốc · '
+          '${s.vocabCount} từ mục tiêu',
       onTap: onTap,
     );
   }
@@ -332,8 +340,8 @@ class ScenarioPill extends StatelessWidget {
 
 /// Danh sách đủ các tình huống, mở từ nút "Tất cả" (HOME-03).
 class _AllScenariosScreen extends StatelessWidget {
-  final List<Scenario> scenarios;
-  final void Function(Scenario) onOpen;
+  final List<ScenarioItem> scenarios;
+  final void Function(ScenarioItem) onOpen;
   const _AllScenariosScreen({required this.scenarios, required this.onOpen});
 
   @override

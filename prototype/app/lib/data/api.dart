@@ -6,6 +6,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
 
 import '../models/auth_session.dart';
+import '../models/scenario.dart';
 import '../models/user_profile.dart';
 
 /// Địa chỉ máy chủ. Máy chủ thật: thêm `--dart-define=API_URL=https://...` khi build.
@@ -38,9 +39,10 @@ class ApiException implements Exception {
   String toString() => 'ApiException($status, $code)';
 }
 
-/// Các lời gọi về tài khoản (SRS mục 6.3, backend/app/account.py).
-class AuthApi {
-  AuthApi({http.Client? client, this.googleIdToken = _googleIdToken})
+/// Mọi lời gọi máy chủ (SRS mục 6.3). Màn hình không gọi thẳng lớp này mà qua
+/// `MockRepository`, nơi giữ phiên đăng nhập.
+class Api {
+  Api({http.Client? client, this.googleIdToken = _googleIdToken})
     : _client = client ?? http.Client();
 
   final http.Client _client;
@@ -133,12 +135,33 @@ class AuthApi {
         await _call('PUT', '/me/survey', survey.toJson(), token),
       );
 
+  // --- Tình huống (backend/app/scenarios.py) ---
+
+  Future<List<ScenarioItem>> scenarios(String token) async => [
+    for (final s in await _send('GET', '/scenarios', null, token) as List)
+      ScenarioItem.fromJson(s as Map<String, dynamic>),
+  ];
+
+  Future<Scenario> scenario(String token, String id) async =>
+      Scenario.fromJson(await _call('GET', '/scenarios/$id', null, token));
+
   AuthSession _session(Map<String, dynamic> body) => AuthSession.fromServer(
     body['token'] as String,
     body['user'] as Map<String, dynamic>,
   );
 
+  /// Lời gọi trả về một đối tượng JSON; không có nội dung thì trả {}.
   Future<Map<String, dynamic>> _call(
+    String method,
+    String path,
+    Map<String, dynamic>? body, [
+    String? token,
+  ]) async =>
+      await _send(method, path, body, token) as Map<String, dynamic>? ?? {};
+
+  /// Gửi một lời gọi, trả về JSON đã giải mã, null khi không có nội dung.
+  /// Mọi lỗi đều thành [ApiException].
+  Future<Object?> _send(
     String method,
     String path,
     Map<String, dynamic>? body, [
@@ -162,19 +185,20 @@ class AuthApi {
         'Không kết nối được máy chủ. Bạn kiểm tra mạng rồi thử lại nhé.',
       );
     }
-    Map<String, dynamic> json;
+    Object? json;
     try {
-      json = response.bodyBytes.isEmpty
-          ? {}
-          : jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
-    } on Object {
-      json = {}; // máy chủ trung gian trả trang HTML chẳng hạn
+      if (response.bodyBytes.isNotEmpty) {
+        json = jsonDecode(utf8.decode(response.bodyBytes));
+      }
+    } on FormatException {
+      json = null; // máy chủ trung gian trả trang HTML chẳng hạn
     }
     if (response.statusCode >= 400) {
+      final error = json is Map ? json : const {};
       throw ApiException(
         response.statusCode,
-        json['code'] as String? ?? 'unknown',
-        json['message_vi'] as String? ?? 'Máy chủ gặp lỗi. Bạn thử lại sau.',
+        error['code'] as String? ?? 'unknown',
+        error['message_vi'] as String? ?? 'Máy chủ gặp lỗi. Bạn thử lại sau.',
       );
     }
     return json;

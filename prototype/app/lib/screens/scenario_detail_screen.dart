@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
+import '../data/api.dart';
 import '../data/mock_repository.dart';
 import '../models/scenario.dart';
 import 'common_widgets.dart';
@@ -12,12 +13,12 @@ import 'conversation_screen.dart';
 /// Trả về `true` khi người học đi hết tới tổng kết và bấm "Về trang chủ".
 class ScenarioDetailScreen extends StatefulWidget {
   final MockRepository repository;
-  final Scenario scenario;
+  final String scenarioId;
 
   const ScenarioDetailScreen({
     super.key,
     required this.repository,
-    required this.scenario,
+    required this.scenarioId,
   });
 
   @override
@@ -27,8 +28,11 @@ class ScenarioDetailScreen extends StatefulWidget {
 class _ScenarioDetailScreenState extends State<ScenarioDetailScreen> {
   // Chế độ mặc định lấy từ Cài đặt, người học vẫn đổi được ở đây.
   late PracticeMode _mode = widget.repository.defaultMode;
+  late Future<Scenario> _scenario = _load();
 
-  Future<void> _start() async {
+  Future<Scenario> _load() => widget.repository.getScenario(widget.scenarioId);
+
+  Future<void> _start(Scenario scenario) async {
     final repo = widget.repository;
     final nav = Navigator.of(context);
     // Lần đầu: phải đồng ý xử lý dữ liệu (PRAC-02) mới được luyện.
@@ -42,7 +46,7 @@ class _ScenarioDetailScreenState extends State<ScenarioDetailScreen> {
       MaterialPageRoute(
         builder: (_) => ConversationScreen(
           repository: repo,
-          scenario: widget.scenario,
+          scenario: scenario,
           mode: _mode,
         ),
       ),
@@ -51,8 +55,33 @@ class _ScenarioDetailScreenState extends State<ScenarioDetailScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final s = widget.scenario;
+  Widget build(BuildContext context) => FutureBuilder<Scenario>(
+    future: _scenario,
+    builder: (context, snapshot) => switch (snapshot) {
+      AsyncSnapshot(:final data?) => _content(data),
+      AsyncSnapshot(:final error?) => Scaffold(
+        appBar: AppBar(title: const Text('Chi tiết tình huống')),
+        body: Center(
+          child: EmptyState(
+            title: 'Chưa mở được tình huống',
+            message: error is ApiException
+                ? error.message
+                : 'Bạn thử lại sau nhé.',
+            actionLabel: 'Thử lại',
+            onAction: () => setState(() {
+              _scenario = _load();
+            }),
+          ),
+        ),
+      ),
+      _ => Scaffold(
+        appBar: AppBar(title: const Text('Chi tiết tình huống')),
+        body: const Center(child: CircularProgressIndicator()),
+      ),
+    },
+  );
+
+  Widget _content(Scenario s) {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
@@ -60,7 +89,10 @@ class _ScenarioDetailScreenState extends State<ScenarioDetailScreen> {
       // Nút "Bắt đầu" ghim ở đáy để không phải cuộn mới thấy (rà soát 10/12).
       bottomNavigationBar: SafeArea(
         minimum: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-        child: FilledButton(onPressed: _start, child: const Text('Bắt đầu')),
+        child: FilledButton(
+          onPressed: () => _start(s),
+          child: const Text('Bắt đầu'),
+        ),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),

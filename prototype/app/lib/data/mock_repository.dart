@@ -11,16 +11,16 @@ import '../models/learning.dart';
 import '../models/scenario.dart';
 import '../models/session.dart';
 import '../models/user_profile.dart';
-import 'auth_api.dart';
+import 'api.dart';
 
 /// Đầu mối duy nhất đọc dữ liệu mock từ assets/mock/ cho toàn bộ ứng dụng.
 class MockRepository {
-  MockRepository({AuthSession? savedSession, AuthApi? api})
+  MockRepository({AuthSession? savedSession, Api? api})
     : _session = savedSession,
-      api = api ?? AuthApi();
+      api = api ?? Api();
 
   /// Tài khoản là phần dữ liệu thật đầu tiên (PB-25), phần còn lại vẫn là mock.
-  final AuthApi api;
+  final Api api;
 
   AuthSession? _session;
 
@@ -221,11 +221,18 @@ class MockRepository {
     );
   }
 
+  /// Các tình huống đang hiển thị trên máy chủ.
+  Future<List<ScenarioItem>> getScenarioList() =>
+      api.scenarios(_session!.token);
+
+  Future<Scenario> getScenario(String id) => api.scenario(_session!.token, id);
+
   List<Scenario>? _scenariosCache;
   MockSession? _sessionCache;
   UserProfile? _userProfileCache;
 
-  /// Đọc danh sách tình huống từ assets/mock/scenarios.json.
+  /// Đọc danh sách tình huống từ assets/mock/scenarios.json, cho web quản trị
+  /// (vẫn là dữ liệu mẫu) và màn lịch sử mẫu.
   Future<List<Scenario>> getScenarios() async {
     if (_scenariosCache != null) {
       return _scenariosCache!;

@@ -23,7 +23,6 @@ void main() {
     tester.view.physicalSize = const Size(400, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.runAsync(repo.getScenarios);
     await tester.pumpWidget(
       MaterialApp(theme: AppTheme.lightTheme, home: screen(repo)),
     );
@@ -106,7 +105,8 @@ void main() {
       await tap(tester, 'Tiếp tục');
     }
     await tap(tester, 'Hoàn thành');
-    expect(server.calls.last.$2, {...sampleSurvey.toJson(), 'level': 'A2'});
+    final sent = server.calls.lastWhere((c) => c.$1 == '/me/survey').$2;
+    expect(sent, {...sampleSurvey.toJson(), 'level': 'A2'});
     expect(find.byType(ConsentScreen), findsNothing);
     expect(repo.consentGiven, isTrue);
     expect(find.text('GỢI Ý CHO BẠN · A2'), findsOneWidget);

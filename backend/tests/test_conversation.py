@@ -1,4 +1,5 @@
-"""PB-26, PB-27, PB-28: kiểm tra một lượt nói, từ gửi tệp ghi âm tới lấy góp ý, kể cả lúc AI hỏng rồi thử lại. Chạy khi `docker compose up` đang bật:
+"""PB-26, PB-27, PB-28, PB-30: kiểm tra danh sách tình huống và một lượt nói, từ gửi tệp ghi âm tới lấy góp ý, kể cả lúc
+AI hỏng rồi thử lại. Chạy khi `docker compose up` đang bật:
 
     docker compose exec backend python tests/test_conversation.py
 
@@ -28,7 +29,7 @@ from app import conversation, llm
 from app.auth import current_user
 from app.db import SCHEMA
 from app.main import app
-from app.seed import seed
+from app.seed import SCENARIOS, seed
 
 with psycopg.connect(URL, autocommit=True) as conn:
     conn.execute("DROP DATABASE IF EXISTS weesay_test WITH (FORCE)")
@@ -140,16 +141,30 @@ async def main() -> None:
                       for email in ("mot@example.com", "hai@example.com")]
 
     # 1. Chưa đăng nhập thì không ai vào được.
-    for r in (await start(), await speak(1, 1), await api.get("/turns/1/feedback"), await retry(1)):
+    for r in (await api.get("/scenarios"), await api.get("/scenarios/restaurant_order"), await start(), await speak(1, 1), await api.get("/turns/1/feedback"), await retry(1)):
         failed(r, 401, "unauthorized")
     app.dependency_overrides[current_user] = lambda: me  # từ đây bài kiểm tra tự chọn người gọi
     me = learner
+
+    # 1b. Danh sách đủ 15 tình huống, dễ trước. Chi tiết đúng với tệp nguồn nhưng không lộ thông tin chỉ dành cho AI.
+    #     Tình huống bị ẩn thì không thấy ở cả hai nơi.
+    items = (await api.get("/scenarios")).json()
+    assert len(items) == len(SCENARIOS) == 15 and [i["level"] for i in items] == ["A2"] * 5 + ["B1"] * 5 + ["B2"] * 5
+    for item in items:
+        source = SCENARIOS[item["id"]]
+        assert item == {k: source[k] for k in ("id", "title_vi", "level", "goal")} | {
+            "vocab_count": len(source["target_vocab"]), "milestone_count": len(source["milestones"])}, item
+        detail = (await api.get(f"/scenarios/{item['id']}")).json()
+        assert detail == {k: v for k, v in source.items() if k not in ("ai_facts", "common_error_types")}, detail
+    await sql("UPDATE scenarios SET status = 'hidden' WHERE id = 'hotel_checkin'")
+    assert "hotel_checkin" not in [i["id"] for i in (await api.get("/scenarios")).json()]
+    failed(await api.get("/scenarios/hotel_checkin"), 404, "not_found")
+    failed(await api.get("/scenarios/khong_co"), 404, "not_found")
 
     # 2. Bắt đầu phiên: phải đồng ý xử lý dữ liệu trước, tình huống phải đang hiển thị.
     me = learner | {"consent_at": None}
     failed(await start(), 403, "consent_required")
     me = learner
-    await sql("UPDATE scenarios SET status = 'hidden' WHERE id = 'hotel_checkin'")
     failed(await start("hotel_checkin"), 404, "not_found")
     failed(await start("khong_co"), 404, "not_found")
     failed(await start(mode="la"), 422, "invalid_input")

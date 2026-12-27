@@ -1,8 +1,9 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:speaking_practice_prototype/data/auth_api.dart';
+import 'package:speaking_practice_prototype/data/api.dart';
 import 'package:speaking_practice_prototype/data/mock_repository.dart';
 import 'package:speaking_practice_prototype/models/auth_session.dart';
 import 'package:speaking_practice_prototype/models/user_profile.dart';
@@ -39,6 +40,11 @@ class FakeServer {
     'self_weaknesses': <String>[],
   };
 
+  /// Cùng nội dung với CSDL vì sinh từ một nguồn (Docs/Tinh_huong_15.md).
+  List<Map<String, dynamic>> scenarios = List.from(
+    jsonDecode(File('assets/mock/scenarios.json').readAsStringSync()) as List,
+  );
+
   /// Máy chủ thật không trả lời tức thì: màn hình kịp vẽ trạng thái đang chờ.
   Duration delay = Duration.zero;
 
@@ -48,7 +54,7 @@ class FakeServer {
   /// Tên lấy từ Google khi người này chưa có tài khoản WeeSay; null là đã có.
   String? newGoogleName;
 
-  late final api = AuthApi(
+  late final api = Api(
     client: MockClient(_answer),
     googleIdToken: () async => googleToken,
   );
@@ -102,9 +108,26 @@ class FakeServer {
         user = {...user, ...body, 'survey_done': true};
         return _json(200, user);
     }
+    if (path == '/scenarios') {
+      return _json(200, [
+        for (final s in scenarios)
+          {
+            for (final key in ['id', 'title_vi', 'level', 'goal']) key: s[key],
+            'vocab_count': (s['target_vocab'] as List).length,
+            'milestone_count': (s['milestones'] as List).length,
+          },
+      ]);
+    }
+    if (path.startsWith('/scenarios/')) {
+      final id = path.split('/').last;
+      final found = scenarios.where((s) => s['id'] == id).firstOrNull;
+      return found == null
+          ? _json(404, {'code': 'not_found', 'message_vi': 'Không tìm thấy.'})
+          : _json(200, {...found}..remove('common_error_types'));
+    }
     throw StateError('Máy chủ giả chưa có $path');
   }
 
-  http.Response _json(int status, Map<String, dynamic> body) =>
+  http.Response _json(int status, Object body) =>
       http.Response.bytes(utf8.encode(jsonEncode(body)), status);
 }

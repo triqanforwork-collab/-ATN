@@ -61,7 +61,7 @@ Bản ghi được gửi tới Groq, câu nói được gửi tới Google. Khó
 | Kiểm tra khung API (khi máy chủ đang chạy) | `docker compose exec backend python tests/test_api.py` |
 | Kiểm tra đăng ký, đăng nhập, quên mật khẩu, khảo sát, không gửi thư thật | `docker compose exec backend python tests/test_account.py` |
 | Kiểm tra kết quả chấm, từ mục tiêu, độ trôi chảy (không cần Docker) | `python backend/tests/test_analysis.py` |
-| Kiểm tra lượt nói, dùng AI giả nên không tốn lượt gọi | `docker compose exec backend python tests/test_conversation.py` |
+| Kiểm tra tình huống và lượt nói, dùng AI giả nên không tốn lượt gọi | `docker compose exec backend python tests/test_conversation.py` |
 | Gõ SQL thẳng vào CSDL (`\dt` xem các bảng, `\q` thoát) | `docker compose exec db psql -U weesay` |
 | Chạy lại sau khi đổi `requirements.txt` | `docker compose up --build` |
 | Xem các lượt đã lưu | `docker compose exec db psql -U weesay -c "SELECT id, transcript, words_per_minute, long_pauses, ai_reply FROM turns"` |
@@ -100,6 +100,7 @@ Lấy `GET /health` làm ví dụ:
 | `Dockerfile` | Cách tạo image của backend: Python, thư viện, mã nguồn |
 | `.dockerignore` | Những thứ không được vào image, quan trọng nhất là `.env` chứa khóa API |
 | `app/main.py` | Tạo ứng dụng, mở và đóng kết nối, API `/health` |
+| `app/scenarios.py` | Danh sách và chi tiết tình huống (PB-30) |
 | `app/conversation.py` | Bắt đầu phiên, gửi lượt nói, lấy góp ý (PB-26), gửi lại lượt hỏng (PB-27) |
 | `app/stt.py` | Nhận dạng giọng nói bằng Whisper qua Groq |
 | `app/llm.py` | Lớp trung gian LLM: `reply()` nhập vai, `analyze()` phân tích; thử lại, ghi `llm_calls`, bảng giá mô hình (PB-27) |
@@ -116,7 +117,7 @@ Lấy `GET /health` làm ví dụ:
 
 ## Thêm một API
 
-Mỗi nhóm nghiệp vụ trong sơ đồ thành phần (tài khoản, hội thoại, tổng kết và gợi ý, ôn tập, quản trị) là một tệp trong `app/`, tạo khi làm tới; `conversation.py` là ví dụ đầy đủ. Mẫu ngắn:
+Mỗi nhóm nghiệp vụ trong sơ đồ thành phần (tài khoản, tình huống, hội thoại, tổng kết và gợi ý, ôn tập, quản trị) là một tệp trong `app/`, tạo khi làm tới. Ví dụ ngắn nhất là `scenarios.py`; `conversation.py` là ví dụ đầy đủ. Mẫu:
 
 ```python
 from fastapi import APIRouter
@@ -128,16 +129,16 @@ from app.errors import ApiError
 router = APIRouter(prefix="/api/v1")
 
 
-@router.get("/scenarios/{scenario_id}")
+@router.get("/scenarios/{scenario_id}", response_model=ScenarioDetail)
 async def get_scenario(scenario_id: str, user: CurrentUser, db: Db):
-    result = await db.execute("SELECT id, title_vi, level FROM scenarios WHERE id = %s", [scenario_id])
+    result = await db.execute("SELECT * FROM scenarios WHERE id = %s AND status = 'visible'", [scenario_id])
     scenario = await result.fetchone()
     if scenario is None:
         raise ApiError(404, "not_found", "Không tìm thấy tình huống này.")
     return scenario
 ```
 
-rồi gắn vào `main.py` bằng `app.include_router(router)`. Thiếu `user: CurrentUser` thì người chưa đăng nhập cũng gọi được. Truy vấn dữ liệu của người học thì luôn lọc theo `user["id"]`.
+`response_model` là danh sách trường được phép gửi đi: cột nào không khai báo trong `ScenarioDetail` thì FastAPI bỏ, dù câu SQL có lấy ra. Viết xong thì gắn vào `main.py` bằng `app.include_router(router)`. Thiếu `user: CurrentUser` thì người chưa đăng nhập cũng gọi được. Truy vấn dữ liệu của người học thì luôn lọc theo `user["id"]`.
 
 ## Học cùng tài liệu PB-10
 

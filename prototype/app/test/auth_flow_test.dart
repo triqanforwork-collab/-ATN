@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:speaking_practice_prototype/data/auth_api.dart';
+import 'package:speaking_practice_prototype/data/api.dart';
 import 'package:speaking_practice_prototype/data/mock_repository.dart';
 import 'package:speaking_practice_prototype/features/authentication/screens/google_name_screen.dart';
 import 'package:speaking_practice_prototype/features/authentication/screens/login_screen.dart';

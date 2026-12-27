@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
-import '../../../data/auth_api.dart';
+import '../../../data/api.dart';
 import 'age_confirm_field.dart';
 import 'auth_mode_tabs.dart';
 import 'auth_scaffold.dart';
