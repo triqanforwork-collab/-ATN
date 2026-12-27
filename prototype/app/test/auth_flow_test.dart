@@ -7,6 +7,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:speaking_practice_prototype/data/auth_api.dart';
 import 'package:speaking_practice_prototype/data/mock_repository.dart';
+import 'package:speaking_practice_prototype/features/authentication/screens/google_name_screen.dart';
 import 'package:speaking_practice_prototype/features/authentication/screens/login_screen.dart';
 import 'package:speaking_practice_prototype/main.dart';
 import 'package:speaking_practice_prototype/screens/consent_screen.dart';
@@ -138,6 +139,82 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(SurveyScreen), findsOneWidget);
   });
+
+  /// Bấm nút Google bằng một tài khoản Google chưa dùng WeeSay bao giờ.
+  Future<void> openGoogleName(WidgetTester tester) async {
+    server.newGoogleName = 'Lan Trần';
+    await open(tester);
+    await tap(tester, find.text('Tiếp tục với Google'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(GoogleNameScreen), findsOneWidget);
+  }
+
+  testWidgets('Google lần đầu: hỏi tên, xác nhận tuổi rồi mới tạo tài khoản', (
+    tester,
+  ) async {
+    await openGoogleName(tester);
+    final name = find.byType(TextFormField);
+    expect(find.text('Lan Trần'), findsOneWidget, reason: 'điền sẵn tên');
+
+    // Chưa tích ô tuổi, hoặc xóa trống tên: báo tại ô đó, chưa gửi gì.
+    await tap(tester, find.text('Tiếp tục'));
+    expect(find.text('Bạn cần xác nhận để tạo tài khoản.'), findsOneWidget);
+    await tap(tester, find.byType(CheckboxListTile));
+    await tester.enterText(name, ' ');
+    await tap(tester, find.text('Tiếp tục'));
+    expect(find.text('Bạn cần xác nhận để tạo tài khoản.'), findsNothing);
+    expect(find.text('Hãy nhập tên của bạn.'), findsOneWidget);
+    expect(server.paths, ['/auth/google']);
+
+    // Mất mạng thì ở lại, tên vừa gõ còn nguyên, bấm lại được.
+    await tester.enterText(name, ' Lan ');
+    server.error = (0, '', '');
+    await tap(tester, find.text('Tiếp tục'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(SnackBar), findsOneWidget);
+    expect(repo.savedSession, isNull);
+    await tester.pump(const Duration(seconds: 7));
+    await tester.pump(const Duration(seconds: 1));
+    await tap(tester, find.text('Tiếp tục'));
+    expect(server.calls.last.$1, '/auth/google/register');
+    expect(server.calls.last.$2, {
+      'id_token': 'ma-google',
+      'full_name': 'Lan',
+      'age_confirmed': true,
+    });
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.byType(SurveyScreen), findsOneWidget);
+    expect(repo.savedSession!.displayName, 'Lan');
+  });
+
+  testWidgets('Google lần đầu: hủy thì về đăng nhập, không tạo tài khoản', (
+    tester,
+  ) async {
+    await openGoogleName(tester);
+    await tap(tester, find.text('Hủy đăng ký'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(LoginScreen), findsOneWidget);
+    expect(server.paths, ['/auth/google']);
+    expect(repo.savedSession, isNull);
+    // Đổi ý thì bấm lại nút Google được ngay.
+    await tap(tester, find.text('Tiếp tục với Google'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(GoogleNameScreen), findsOneWidget);
+  });
+
+  testWidgets(
+    'Google lần đầu: để quá lâu, mã của Google hết hạn thì quay lại',
+    (tester) async {
+      await openGoogleName(tester);
+      await tap(tester, find.byType(CheckboxListTile));
+      server.error = (401, 'google_failed', 'Google chưa xác nhận được.');
+      await tap(tester, find.text('Tiếp tục'));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(LoginScreen), findsOneWidget);
+      expect(find.text('Google chưa xác nhận được.'), findsOneWidget);
+    },
+  );
 
   // Ba câu mô tả đầu lấy từ log thật trên Pixel 7 ngày 27/12/2026. Thư viện gộp
   // cả lỗi mạng và lỗi khai báo SHA-1 vào "canceled".

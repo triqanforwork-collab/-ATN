@@ -16,6 +16,22 @@ Widget homeOrSurvey(MockRepository repository) =>
     ? MainShell(repository: repository)
     : SurveyScreen(repository: repository);
 
+/// Lưu phiên để lần mở app sau hiện màn chào mừng (UR-27), chờ linh vật ăn mừng
+/// xong rồi vào app, bỏ hết các màn xác thực phía sau.
+Future<void> enterApp(
+  BuildContext context,
+  MockRepository repository,
+  AuthSession session,
+) async {
+  await repository.saveSession(session);
+  await Future<void>.delayed(const Duration(milliseconds: 850));
+  if (!context.mounted) return;
+  Navigator.of(context).pushAndRemoveUntil(
+    MaterialPageRoute(builder: (_) => homeOrSurvey(repository)),
+    (_) => false,
+  );
+}
+
 /// Màn chào mừng khi mở app mà đã có phiên đăng nhập (UR-27).
 class WelcomeScreen extends StatelessWidget {
   final MockRepository repository;

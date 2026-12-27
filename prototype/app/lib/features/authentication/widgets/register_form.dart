@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../data/auth_api.dart';
+import 'age_confirm_field.dart';
 import 'auth_mode_tabs.dart';
 import 'auth_scaffold.dart';
 import 'custom_text_field.dart';
@@ -95,16 +96,7 @@ class RegisterForm extends StatelessWidget {
               keyboardType: TextInputType.name,
               textInputAction: TextInputAction.next,
               enabled: !isLoading,
-              validator: (value) {
-                final text = value?.trim() ?? '';
-                if (text.isEmpty) {
-                  return 'Hãy nhập họ và tên.';
-                }
-                if (text.length < 2) {
-                  return 'Họ tên cần ít nhất 2 ký tự.';
-                }
-                return null;
-              },
+              validator: validateAuthName,
             ),
             const SizedBox(height: 14),
             AuthIdentityField(
@@ -179,7 +171,9 @@ class RegisterForm extends StatelessWidget {
                 return null;
               },
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 8),
+            AgeConfirmField(enabled: !isLoading),
+            const SizedBox(height: 12),
             SizedBox(
               height: 52,
               child: FilledButton(

@@ -13,7 +13,8 @@ import 'fake_server.dart';
 
 // Kiểm tra 4 tiêu chí chấp nhận của UR-27 (màn chào mừng khi đã lưu phiên).
 void main() {
-  MockRepository repoWith({required bool surveyCompleted}) => FakeServer().repository(
+  MockRepository repoWith({required bool surveyCompleted}) =>
+      FakeServer().repository(
         session: AuthSession(
           displayName: 'Hà Anh Quân',
           surveyCompleted: surveyCompleted,
@@ -61,7 +62,9 @@ void main() {
   });
 
   testWidgets('Chưa có phiên: mở app vào màn đăng nhập', (tester) async {
-    await tester.pumpWidget(SpeakingPracticeApp(repository: FakeServer().repository()));
+    await tester.pumpWidget(
+      SpeakingPracticeApp(repository: FakeServer().repository()),
+    );
     expect(find.text('Đăng nhập'), findsOneWidget);
     expect(find.byType(FilledButton), findsWidgets);
     await tester.pump(const Duration(milliseconds: 1500));
@@ -80,7 +83,8 @@ void main() {
   testWidgets('Tài khoản vừa đăng ký: hồ sơ hiện đúng email và ngày đồng ý', (
     tester,
   ) async {
-    final repo = FakeServer().repository();
+    final server = FakeServer();
+    final repo = server.repository();
     // Bỏ lần nạp dở của test trước, rồi nạp ở ngoài đồng hồ giả của test.
     rootBundle.clear();
     await tester.runAsync(repo.getUserProfile);
@@ -94,16 +98,27 @@ void main() {
     await tester.enterText(fields.at(1), 'thu@example.com');
     await tester.enterText(fields.at(2), 'thu12345');
     await tester.enterText(fields.at(3), 'thu12345');
-    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Đăng ký'));
-    await tester.tap(find.widgetWithText(FilledButton, 'Đăng ký'));
-    await tester.pump(const Duration(milliseconds: 700));
+    Future<void> submit() async {
+      await tester.ensureVisible(find.widgetWithText(FilledButton, 'Đăng ký'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Đăng ký'));
+      await tester.pump(const Duration(milliseconds: 700));
+    }
+
+    await submit();
+    expect(server.calls, isEmpty, reason: 'chưa xác nhận tuổi thì chưa gửi');
+    await tester.ensureVisible(find.byType(CheckboxListTile));
+    await tester.tap(find.byType(CheckboxListTile));
+    await submit();
+    expect(server.calls.single.$2['age_confirmed'], isTrue);
     await tester.pump(const Duration(milliseconds: 900));
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(SurveyScreen), findsOneWidget);
 
     await repo.giveConsent();
     await tester.pumpWidget(
-      MaterialApp(home: Scaffold(body: ProfileScreen(repository: repo))),
+      MaterialApp(
+        home: Scaffold(body: ProfileScreen(repository: repo)),
+      ),
     );
     await tester.pumpAndSettle();
     expect(find.text('thu@example.com'), findsOneWidget);

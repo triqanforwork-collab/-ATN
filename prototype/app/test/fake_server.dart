@@ -32,6 +32,9 @@ class FakeServer {
   /// Thứ màn của Google trả về; null là người học bấm hủy.
   String? googleToken = 'ma-google';
 
+  /// Tên lấy từ Google khi người này chưa có tài khoản WeeSay; null là đã có.
+  String? newGoogleName;
+
   late final api = AuthApi(
     client: MockClient(_answer),
     googleIdToken: () async => googleToken,
@@ -60,6 +63,12 @@ class FakeServer {
         final id = body['identifier'] as String;
         user[id.startsWith('+') ? 'phone' : 'email'] = id;
         user[id.startsWith('+') ? 'email' : 'phone'] = null;
+        return _json(201, {'token': 'jwt', 'user': user});
+      case '/auth/google' when newGoogleName != null:
+        return _json(200, {'suggested_name': newGoogleName});
+      case '/auth/google/register':
+        newGoogleName = null;
+        user = {...user, 'full_name': body['full_name']};
         return _json(201, {'token': 'jwt', 'user': user});
       case '/auth/login' || '/auth/google':
         return _json(200, {'token': 'jwt', 'user': user});

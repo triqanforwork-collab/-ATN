@@ -9,6 +9,7 @@ import '../animations/mascot_animation.dart';
 import '../widgets/auth_mode_tabs.dart';
 import '../widgets/auth_scaffold.dart';
 import '../widgets/register_form.dart';
+import 'google_name_screen.dart';
 import 'welcome_screen.dart';
 
 /// Màn hình đăng ký tài khoản WeeSay hỗ trợ Email hoặc Số điện thoại.
@@ -207,11 +208,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   Future<void> _handleGoogleSignUp() async {
     FocusScope.of(context).unfocus();
-    await _signIn(widget.repository.api.loginWithGoogle);
+    await _signIn(() => continueWithGoogle(context, widget.repository));
   }
 
-  /// Gọi máy chủ, thành công thì lưu phiên và vào app. [request] trả null khi
-  /// người học bấm hủy ở màn của Google.
+  /// Gọi máy chủ, thành công thì vào app. [request] trả null khi người học bấm
+  /// hủy, hoặc khi màn hỏi tên đã tự lo phần còn lại.
   Future<void> _signIn(Future<AuthSession?> Function() request) async {
     setState(() => _isLoading = true);
     final AuthSession? session;
@@ -230,20 +231,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return;
     }
 
-    // Lưu phiên để lần mở app sau hiện màn chào mừng (UR-27).
-    await widget.repository.saveSession(session);
-    if (!mounted) return;
     setState(() {
       _isLoading = false;
       _expression = MascotExpression.success;
     });
-
-    await Future<void>.delayed(const Duration(milliseconds: 850));
-    if (!mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => homeOrSurvey(widget.repository)),
-      (_) => false,
-    );
+    await enterApp(context, widget.repository, session);
   }
 
   @override

@@ -47,6 +47,7 @@ class AuthApi {
   /// Mở màn chọn tài khoản của Google; null là người học bấm hủy.
   final Future<String?> Function() googleIdToken;
 
+  /// Chỉ gọi khi người học đã tích ô xác nhận tuổi.
   Future<AuthSession> register(
     String name,
     String identifier,
@@ -56,6 +57,7 @@ class AuthApi {
       'full_name': name,
       'identifier': identifier,
       'password': password,
+      'age_confirmed': true,
     }),
   );
 
@@ -67,12 +69,30 @@ class AuthApi {
         }),
       );
 
-  /// null là người học bấm hủy ở màn của Google.
-  Future<AuthSession?> loginWithGoogle() async {
+  /// null là người học bấm hủy ở màn của Google. `session` null là chưa có tài
+  /// khoản: máy chủ chưa lưu gì, hỏi tên rồi gọi [registerWithGoogle].
+  Future<({String idToken, AuthSession? session, String suggestedName})?>
+  loginWithGoogle() async {
     final idToken = await googleIdToken();
     if (idToken == null) return null;
-    return _session(await _call('POST', '/auth/google', {'id_token': idToken}));
+    final body = await _call('POST', '/auth/google', {'id_token': idToken});
+    return (
+      idToken: idToken,
+      session: body.containsKey('token') ? _session(body) : null,
+      suggestedName: body['suggested_name'] as String? ?? '',
+    );
   }
+
+  /// Tạo tài khoản cho người dùng Google. Chỉ gọi khi người học đã tích ô xác
+  /// nhận tuổi.
+  Future<AuthSession> registerWithGoogle(String idToken, String name) async =>
+      _session(
+        await _call('POST', '/auth/google/register', {
+          'id_token': idToken,
+          'full_name': name,
+          'age_confirmed': true,
+        }),
+      );
 
   Future<void> requestOtp(String identifier) =>
       _call('POST', '/auth/otp', {'identifier': identifier});

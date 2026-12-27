@@ -64,48 +64,50 @@ void main() {
     await tester.tap(find.text('Đăng nhập'));
     await tester.pump();
 
-    expect(
-      find.text('Email chưa đúng định dạng.'),
-      findsOneWidget,
-    );
+    expect(find.text('Email chưa đúng định dạng.'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 1500));
   });
 
-  testWidgets('Navigates from Login to Register and validates confirm password', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(
-      SpeakingPracticeApp(repository: FakeServer().repository()),
-    );
-    await tester.pump(const Duration(milliseconds: 1500));
+  testWidgets(
+    'Navigates from Login to Register and validates confirm password',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        SpeakingPracticeApp(repository: FakeServer().repository()),
+      );
+      await tester.pump(const Duration(milliseconds: 1500));
 
-    await tester.ensureVisible(find.text('Đăng ký'));
-    await tester.tap(find.text('Đăng ký'));
-    await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Đăng ký'));
+      await tester.tap(find.text('Đăng ký'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Tạo tài khoản'), findsOneWidget);
-    expect(find.text('Bắt đầu hành trình tiếng Anh của bạn.'), findsOneWidget);
-    expect(find.byType(TextFormField), findsNWidgets(4));
+      expect(find.text('Tạo tài khoản'), findsOneWidget);
+      expect(
+        find.text('Bắt đầu hành trình tiếng Anh của bạn.'),
+        findsOneWidget,
+      );
+      expect(find.byType(TextFormField), findsNWidgets(4));
 
-    final fields = find.byType(TextFormField);
-    await tester.enterText(fields.at(0), 'Ha Anh Quan');
-    await tester.enterText(fields.at(1), 'quan@gmail.com');
-    await tester.enterText(fields.at(2), '123456');
-    await tester.enterText(fields.at(3), '654321');
+      final fields = find.byType(TextFormField);
+      await tester.enterText(fields.at(0), 'Ha Anh Quan');
+      await tester.enterText(fields.at(1), 'quan@gmail.com');
+      await tester.enterText(fields.at(2), '123456');
+      await tester.enterText(fields.at(3), '654321');
 
-    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Đăng ký'));
-    await tester.tap(find.widgetWithText(FilledButton, 'Đăng ký'));
-    await tester.pump();
+      await tester.ensureVisible(find.widgetWithText(FilledButton, 'Đăng ký'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Đăng ký'));
+      await tester.pump();
 
-    expect(find.text('Mật khẩu nhập lại không khớp.'), findsOneWidget);
+      expect(find.text('Mật khẩu nhập lại không khớp.'), findsOneWidget);
+      expect(find.text('Bạn cần xác nhận để tạo tài khoản.'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Đăng nhập'));
-    await tester.tap(find.text('Đăng nhập'));
-    await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Đăng nhập'));
+      await tester.tap(find.text('Đăng nhập'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Mừng bạn quay lại!'), findsOneWidget);
-  });
+      expect(find.text('Mừng bạn quay lại!'), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'ForgotPassword sends 6-digit OTP with 180s timer, rejects wrong code, and resets password',
@@ -148,10 +150,7 @@ void main() {
       await tester.tap(find.text('Xác minh mã'));
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(
-        find.text('Mã sai.'),
-        findsOneWidget,
-      );
+      expect(find.text('Mã sai.'), findsOneWidget);
 
       // Nhập đúng mã -> sang màn Đổi mật khẩu.
       await tester.enterText(otpField, '246810');
@@ -224,10 +223,7 @@ void main() {
     await tester.ensureVisible(find.text('Đăng nhập'));
     await tester.tap(find.text('Đăng nhập'));
     await tester.pump();
-    expect(
-      find.text('Số điện thoại cần có 9–11 chữ số.'),
-      findsOneWidget,
-    );
+    expect(find.text('Số điện thoại cần có 9–11 chữ số.'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 1300));
 
     // Chuyển lại Email -> hiện lại ô Email; sau đó quay lại Phone và đăng nhập thành công.
@@ -277,10 +273,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Đăng ký'));
     await tester.pump();
 
-    expect(
-      find.text('Số điện thoại cần có 9–11 chữ số.'),
-      findsOneWidget,
-    );
+    expect(find.text('Số điện thoại cần có 9–11 chữ số.'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 1300));
   });
 
@@ -314,7 +307,10 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
-    expect(find.textContaining('Nếu +84 987654321 đã có tài khoản'), findsOneWidget);
+    expect(
+      find.textContaining('Nếu +84 987654321 đã có tài khoản'),
+      findsOneWidget,
+    );
     expect(find.textContaining('Spam'), findsNothing);
     expect(find.text('Đổi số điện thoại'), findsOneWidget);
     expect(find.text('03:00 (180 giây)'), findsOneWidget);

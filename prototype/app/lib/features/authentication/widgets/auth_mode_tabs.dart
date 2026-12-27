@@ -39,6 +39,13 @@ void showAuthError(BuildContext context, String message) {
     );
 }
 
+/// Kiểm tra tên dùng chung cho màn đăng ký và màn hỏi tên sau khi vào bằng Google.
+String? validateAuthName(String? value) {
+  final text = value?.trim() ?? '';
+  if (text.isEmpty) return 'Hãy nhập tên của bạn.';
+  return text.length < 2 ? 'Tên cần ít nhất 2 ký tự.' : null;
+}
+
 /// Kiểm tra hợp lệ Email dùng chung cho Login, Register và Forgot Password.
 String? validateAuthEmail(String? value) {
   final text = value?.trim() ?? '';
