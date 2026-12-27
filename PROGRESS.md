@@ -8,9 +8,9 @@ https://docs.google.com/spreadsheets/d/1qoR48O5YfPbe9g1Nq3n3hfsmzd9y-R3H5yKsKuLv
 ## Sprint hiện tại
 
 - **Sprint 2** (15/12 – 28/12/2026), còn 1 ngày. Mục tiêu: phân tích yêu cầu (BPMN, yêu cầu, use case, user story, ma trận truy vết, kiểm chứng bằng prototype), viết chương tổng quan.
-- Cam kết 20 điểm, đã xong 0: 6 việc đã có sản phẩm chờ sinh viên đọc lại và chuyển sang Xong, PB-16 đã thử với người dùng, còn buổi xem với cô (tạm gác). Toàn dự án: 15/216 điểm (7%, gồm PB-20, PB-21 của sprint 4 làm xong sớm; PB-68 mở lại ngày 27/12 để soạn đủ ngữ pháp), vận tốc trung bình 3,5 điểm/sprint.
+- Cam kết 20 điểm, đã xong 18 (90%): PB-11..PB-15, PB-54 sinh viên duyệt ngày 27/12. **Chưa đóng sprint 2**: PB-16 giữ "Đang làm" ở sprint 2, chờ buổi xem với cô (sinh viên chốt 27/12). Toàn dự án: 33/216 điểm (15%, gồm PB-20, PB-21 của sprint 4 làm xong sớm), vận tốc trung bình 3,5 điểm/sprint.
 - Sprint 1 đã kết thúc: xong 2/16 điểm (PB-05), PB-06..PB-10 còn "Đang làm". Sprint 0: 5/7 điểm, còn PB-01 chờ GVHD.
-- Sprint 3 (29/12/2026 – 11/01/2027): kiến trúc, CSDL, JSON Schema, cam kết 8 điểm. Làm trước hạn từ 26/12: PB-17, PB-18, PB-19 đã có đủ sản phẩm, chờ sinh viên đọc lại và chuyển sang Xong. Kế hoạch: `Docs/superpowers/plans/2026-12-26-sprint-3-thiet-ke.md`.
+- Sprint 3 (29/12/2026 – 11/01/2027): kiến trúc, CSDL, JSON Schema, cam kết 8 điểm. Làm trước hạn từ 26/12: PB-17, PB-18, PB-19 đã có đủ sản phẩm, kiểm tra lại đạt ngày 27/12, chờ sinh viên đọc lại và chuyển sang Xong. Kế hoạch: `Docs/superpowers/plans/2026-12-26-sprint-3-thiet-ke.md`.
 
 ## Việc đang làm
 
@@ -25,17 +25,17 @@ Trạng thái theo Sheet. Cột "Agent" là phân công đề xuất (Sheet chư
 | PB-08 | Tìm hiểu LLM, prompting, structured output | Đang làm | Claude | Đã viết mục 1.1.2 trong `Docs/Bao_cao_DATN.docx` (23 tài liệu tham khảo), chờ duyệt |
 | PB-09 | Thử Whisper qua Groq API với 1 file ghi âm | Đang làm | Claude | Chạy thật ngày 27/12 bằng khóa của sinh viên, tệp giọng máy 8,5 giây: có văn bản và mốc thời gian từng từ, giữ nguyên cả 3 lỗi ngữ pháp cài sẵn, 6 lần gọi ra cùng một văn bản, trễ 0,6–0,9 giây (kết quả thô `experiments/pb09_whisper_groq/audio/tts_mau.groq.json`). Đạt tiêu chí chấp nhận; chờ sinh viên chuyển sang Xong. Chưa thử với giọng người Việt |
 | PB-10 | Học FastAPI cơ bản | Đang làm | Sinh viên | Tài liệu `Docs/Tu_hoc_FastAPI_PB10.docx` (mục 10 có 5 bài tập, gửi Claude chấm) |
-| PB-11 | BPMN quy trình luyện nói | Đang làm (Sprint 2) | Claude | Đủ 2 sơ đồ, hình 2.1 có thêm nhánh luyện bằng ứng dụng (27/12), báo cáo mục 2.2.2; chờ duyệt |
-| PB-12 | Yêu cầu chức năng và phi chức năng | Đang làm (Sprint 2) | Claude | URD v1.6, SRS v0.8, báo cáo mục 2.3; sinh viên đã chốt chỉ số NFR (27/12), còn 5 số để đề xuất (mục Vướng mắc); chờ đọc lại |
-| PB-13 | Biểu đồ và đặc tả use case | Đang làm (Sprint 2) | Claude | 4 biểu đồ, UC-L01..17, UC-A01..08 (`e72ffb2`), báo cáo mục 2.5, 2.6; chờ duyệt |
-| PB-14 | Rà soát user story, bổ sung tiêu chí chấp nhận | Đang làm (Sprint 2) | Claude | Đã sửa cột "Tiêu chí chấp nhận" trên Sheet; PB-39 lên Must, PB-40 lên Should cho khớp UR-09, UR-10 (27/12); chờ duyệt |
-| PB-15 | Ma trận truy vết | Đang làm (Sprint 2) | Claude | `Docs/Ma_tran_truy_vet_WeeSay.xlsx`, 98 ca kiểm thử chưa chạy, khớp SRS v0.8; chờ duyệt |
-| PB-16 | Kiểm chứng bằng prototype | Đang làm (Sprint 2) | Sinh viên | Sinh viên đã thử với người dùng, mọi người thấy đều ổn, không ghi phiếu (báo ngày 27/12); cần số người và ngày thử để ghi vào báo cáo. Buổi xem với cô tạm gác cùng PB-01 |
+| PB-11 | BPMN quy trình luyện nói | Xong (Sprint 2) | Claude | Đủ 2 sơ đồ, hình 2.1 có thêm nhánh luyện bằng ứng dụng (27/12), báo cáo mục 2.2.2; đã duyệt |
+| PB-12 | Yêu cầu chức năng và phi chức năng | Xong (Sprint 2) | Claude | URD v1.6, SRS v0.8, báo cáo mục 2.3; sinh viên đã chốt chỉ số NFR (27/12), còn 5 số để đề xuất (mục Vướng mắc); đã duyệt |
+| PB-13 | Biểu đồ và đặc tả use case | Xong (Sprint 2) | Claude | 4 biểu đồ, UC-L01..17, UC-A01..08 (`e72ffb2`), báo cáo mục 2.5, 2.6; đã duyệt |
+| PB-14 | Rà soát user story, bổ sung tiêu chí chấp nhận | Xong (Sprint 2) | Claude | Đã sửa cột "Tiêu chí chấp nhận" trên Sheet; PB-39 lên Must, PB-40 lên Should cho khớp UR-09, UR-10 (27/12); đã duyệt |
+| PB-15 | Ma trận truy vết | Xong (Sprint 2) | Claude | `Docs/Ma_tran_truy_vet_WeeSay.xlsx`, 98 ca kiểm thử chưa chạy, khớp SRS v0.8; đã duyệt |
+| PB-16 | Kiểm chứng bằng prototype | Đang làm (Sprint 2) | Sinh viên | Đã thử với 3 người dùng ngày 26/12/2026, mọi người thấy đều ổn, không ghi phiếu (sinh viên báo). Còn buổi xem với cô, tạm gác cùng PB-01 |
 | PB-17 | Kiến trúc hệ thống | Đang làm (Sprint 3) | Claude | 2 sơ đồ thành phần, vẽ lại luồng một lượt nói (`344cf7e`); SRS v0.7 mục 2.1 (`411be52`), báo cáo mục 2.4 (`ec6596d`); chờ duyệt |
 | PB-18 | Thiết kế CSDL (ERD) | Đang làm (Sprint 3) | Claude | `backend/db/schema.sql` 15 bảng, chạy đạt trên PostgreSQL 16 (`01f1ab9`); 4 ERD (`d7cee52`); SRS mục 5 và 47 API ở mục 6.3 (`411be52`), báo cáo mục 2.9 (`ec6596d`); chờ duyệt |
 | PB-19 | JSON Schema và Pydantic model | Đang làm (Sprint 3) | Claude | `backend/app/analysis.py`, đạt 5 mẫu hợp lệ và 2 mẫu lỗi (`1e4224e`); SRS phụ lục A (`411be52`); chờ duyệt |
 | PB-20, PB-21 | 15 tình huống; prompt v1 | Xong (Sprint 4) | Claude | `Docs/Tinh_huong_15.md`; `experiments/pb21_prompt_v1/` |
-| PB-54 | Chương tổng quan | Đang làm (Sprint 2) | Claude | Chương 1 viết đủ (`79185c2`); chờ duyệt |
+| PB-54 | Chương tổng quan | Xong (Sprint 2) | Claude | Chương 1 viết đủ (`79185c2`); đã duyệt |
 | PB-55 | Chương phân tích và thiết kế | Đang làm (Sprint 4) | Claude | Mục 2.1, 2.2.2, 2.3, 2.5–2.7 (`36693c9`), 2.4 và 2.9 (`ec6596d`) làm trước; còn 2.2.1, 2.2.3, 2.8, 2.10–2.12 |
 | PB-61..PB-67 | Chuỗi ngày học, lộ trình ôn tập (từ vựng, ngữ pháp, IPA), lịch sử bài ôn, cài đặt, đăng xuất | Đang làm | Claude | Prototype xong (commit `0c738ac`), bố cục gọn (`a90fdf5`); PB-62..64: nút nghe phát tiếng thật, tiến độ lưu trên máy (24/12); PB-62: làm lại phần từ vựng thành lộ trình có học thẻ, luyện tập, nghe viết, nút nói (25/12), mockup Figma đã vẽ theo (26/12); còn nội dung đầy đủ (PB-68) và backend ở sprint 6–8 |
 | PB-68 | Soạn đủ nội dung lộ trình ôn tập | Đang làm (Sprint 7) | Claude soạn, sinh viên duyệt | Từ vựng 28 bài, 435 từ (25/12); ngữ pháp 48 chủ điểm, 8 mỗi cấp, 96 câu ví dụ (27/12). Nội dung ở Google Sheet "Nội dung lộ trình ôn tập WeeSay", nạp bằng `backend/import_learning.py`; sinh viên đã duyệt 28 bài từ vựng (27/12), còn chờ duyệt 48 chủ điểm ngữ pháp ở cột Duyệt. IPA vẫn là bản mẫu |
@@ -131,3 +131,4 @@ Mỗi phiên thêm một dòng ở cuối: ngày | agent | mã PB | đã làm | 
 - 27/12/2026 | Claude Code | PB-09, PB-11, PB-55 | Chạy thật Whisper qua Groq bằng khóa sinh viên vừa tạo: đạt tiêu chí của PB-09; đổi `User-Agent` của script thành tên chung để không gửi tên dự án ra ngoài. Hình 2.1 thêm nhánh luyện bằng ứng dụng theo yêu cầu của sinh viên (sửa `ve_bpmn.py`, vẽ lại); báo cáo mục 2.2.2 thay hình, viết lại phần mô tả và phần so sánh với WeeSay. Báo cáo vẫn 52 trang, tệp hợp lệ | commit này
 - 27/12/2026 | Claude Code | PB-09, PB-11, PB-14, PB-16, PB-68 | Sinh viên yêu cầu ghi Sheet: cập nhật cột Kết quả của 5 việc, đọc lại khớp; trạng thái, điểm và tab Tổng quan không đổi. Sinh viên đã duyệt 28 bài từ vựng trên Sheet nội dung: so từng ô với repo, 435 từ trùng nhau, chép trạng thái duyệt vào `backend/seed/bai_tu_vung.csv`. Soát các ô còn cũ trên Sheet, ghi ở mục Vướng mắc | commit này
 - 27/12/2026 | Claude Code | PB-12, PB-13, PB-20, PB-21, PB-55, PB-61..PB-63 | Sinh viên yêu cầu sửa nốt chữ cũ trên Sheet: cột Kết quả của 8 việc, TL-05, TL-06, TL-22 ở tab Tài liệu, bật xuống dòng cho PB-61..PB-68, Nhật ký ngày 27/12 (dòng 79–85); đọc lại khớp, tab Tổng quan không đổi | commit này
+- 27/12/2026 | Claude Code | PB-11..PB-16, PB-54, PB-18, PB-19 | Soát sprint 2 theo tiêu chí; sinh viên duyệt 6 việc, đã ghi Xong trên Sheet (18/20 điểm); PB-16 ghi 3 người thử ngày 26/12, giữ Đang làm. Sang sprint 3: chạy lại `test_analysis.py` đạt; `test_schema.sql` hỏng vì ghi cứng 18 chủ điểm ngữ pháp (nay 48), sửa để đếm từ tệp nội dung, chạy đạt trên PostgreSQL 16. Lược đồ không đổi | commit này
