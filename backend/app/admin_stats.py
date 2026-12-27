@@ -1,7 +1,10 @@
 """PB-44, PB-45: số liệu của web quản trị (SRS FR-ADM-14..24). Chỉ đọc. Ngày tính theo giờ Việt Nam."""
+import csv
+import io
+import os
 from typing import Literal
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Response
 
 from app.admin import Paging, page_of
 from app.auth import CurrentAdmin
@@ -92,3 +95,55 @@ async def session_detail(session_id: int, admin: CurrentAdmin, db: Db):
     raw = {row["turn_id"]: row["raw"] for row in await result.fetchall()}
     turns = await turns_with_feedback(db, "t.session_id = %s", session_id)
     return session_row(session) | {"turns": [t | {"raw": raw.get(t["turn_id"])} for t in turns]}
+
+
+# ===== Theo dõi AI (FR-ADM-21..24) =====
+
+WARN_RATE = 0.01  # tỉ lệ (lỗi + hết thời gian) từ mức này trở lên thì cảnh báo (FR-ADM-23)
+RECENT_CALLS = f"llm_calls WHERE created_at >= {since(30)}"
+
+
+@router.get("/llm/stats")
+async def llm_stats(admin: CurrentAdmin, db: Db):
+    """Số liệu 30 ngày của từng mô hình. p50, p95 tính cả lời gọi hỏng vì người học cũng phải chờ những lần đó."""
+    def cost_per_call(kind: str) -> str:
+        """Tiền trung bình cho một lần gọi thành công, gồm cả tiền của lần hỏng; chưa có lần nào thành công thì trống."""
+        return (f"sum(cost_usd) FILTER (WHERE kind = '{kind}') / "
+                f"nullif(count(*) FILTER (WHERE kind = '{kind}' AND status = 'ok'), 0)")
+
+    result = await db.execute(f"""
+        SELECT model, count(*) AS calls,
+               round(percentile_cont(0.5) WITHIN GROUP (ORDER BY latency_ms))::int AS p50_ms,
+               round(percentile_cont(0.95) WITHIN GROUP (ORDER BY latency_ms))::int AS p95_ms,
+               count(*) FILTER (WHERE status = 'error') AS errors, count(*) FILTER (WHERE status = 'timeout') AS timeouts,
+               count(*) FILTER (WHERE status = 'invalid_json') AS invalid_json,
+               sum(tokens_in) AS tokens_in, sum(tokens_out) AS tokens_out, sum(cost_usd)::float8 AS cost_usd,
+               (1000 * ({cost_per_call("roleplay")} + {cost_per_call("analysis")}))::float8 AS cost_per_1000_turns
+        FROM {RECENT_CALLS} GROUP BY model ORDER BY count(*) DESC, model""")
+    # ponytail: mô hình chính lấy từ .env cho tới khi có trang cấu hình mô hình (PB-46).
+    primary = os.environ.get("GEMINI_MODEL")
+    return {"items": [m | {"is_primary": m["model"] == primary, "warn": (m["errors"] + m["timeouts"]) / m["calls"] >= WARN_RATE}
+                      for m in await result.fetchall()]}
+
+
+@router.get("/llm/calls")
+async def llm_calls(admin: CurrentAdmin, db: Db, paging: Paging):
+    """Các lời gọi trong 30 ngày, mới nhất đứng trước."""
+    return await page_of(db, "created_at, model, kind, attempt, status, latency_ms, tokens_in, tokens_out, "
+                             "cost_usd::float8 AS cost_usd", RECENT_CALLS, "created_at DESC, id DESC", paging)
+
+
+@router.get("/llm/calls.csv", response_class=Response)
+async def llm_calls_csv(admin: CurrentAdmin, db: Db):
+    """Mọi lời gọi trong 30 ngày. Chỉ có số liệu, không có câu nói hay định danh người học (FR-ADM-24).
+    ponytail: dựng cả tệp trong bộ nhớ; tới hàng trăm nghìn lời gọi mỗi tháng thì mới cần gửi dần."""
+    result = await db.execute(f"""
+        SELECT to_char(created_at AT TIME ZONE {VN}, 'YYYY-MM-DD"T"HH24:MI:SS') || '+07:00' AS thoi_gian, model AS mo_hinh,
+               kind AS loai, latency_ms AS do_tre_ms, tokens_in AS token_vao, tokens_out AS token_ra, cost_usd AS chi_phi_usd,
+               status AS trang_thai
+        FROM {RECENT_CALLS} ORDER BY created_at DESC, id DESC""")
+    file = io.StringIO()
+    writer = csv.DictWriter(file, [column.name for column in result.description])
+    writer.writeheader()
+    writer.writerows(await result.fetchall())
+    return Response(file.getvalue(), media_type="text/csv")

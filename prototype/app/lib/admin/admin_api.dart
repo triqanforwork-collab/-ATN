@@ -63,6 +63,38 @@ typedef AdminSession = ({
 /// Một lượt nói kèm đầu ra thô của AI; [raw] trống khi chưa chấm được.
 typedef AdminTurn = ({int no, Turn turn, Object? raw});
 
+/// Số liệu 30 ngày của một mô hình. [costPer1000Turns] trống khi chưa có đủ cả
+/// lời gọi nhập vai lẫn phân tích; [warn] là tỉ lệ lỗi tới ngưỡng cảnh báo.
+typedef LlmStats = ({
+  String model,
+  bool primary,
+  int calls,
+  int p50Ms,
+  int p95Ms,
+  int errors,
+  int timeouts,
+  int invalidJson,
+  int tokensIn,
+  int tokensOut,
+  double costUsd,
+  double? costPer1000Turns,
+  bool warn,
+});
+
+/// Một lời gọi AI. [kind]: roleplay hoặc analysis; [status]: ok, timeout,
+/// invalid_json hoặc error; [attempt] từ 2 là lần thử lại.
+typedef LlmCall = ({
+  DateTime at,
+  String model,
+  String kind,
+  int attempt,
+  String status,
+  int latencyMs,
+  int tokensIn,
+  int tokensOut,
+  double costUsd,
+});
+
 /// Phiên đăng nhập và các lời gọi máy chủ của web quản trị (backend/app/admin.py).
 /// Chỉ báo cho nơi nghe khi đăng nhập, đăng xuất hoặc hết phiên.
 class AdminApi extends ChangeNotifier {
@@ -309,5 +341,55 @@ class AdminApi extends ChangeNotifier {
     score: s['score'] as int?,
     models: List<String>.from(s['models'] as List),
     flagged: s['flagged'] as int,
+  );
+
+  // --- Theo dõi AI (UR-24) ---
+
+  /// Mô hình được gọi nhiều nhất đứng trước.
+  Future<List<LlmStats>> llmStats() async {
+    final body = await _call('GET', '/llm/stats');
+    return [
+      for (final m in (body['items'] as List).cast<Map<String, dynamic>>())
+        (
+          model: m['model'] as String,
+          primary: m['is_primary'] as bool,
+          calls: m['calls'] as int,
+          p50Ms: m['p50_ms'] as int,
+          p95Ms: m['p95_ms'] as int,
+          errors: m['errors'] as int,
+          timeouts: m['timeouts'] as int,
+          invalidJson: m['invalid_json'] as int,
+          tokensIn: m['tokens_in'] as int,
+          tokensOut: m['tokens_out'] as int,
+          costUsd: (m['cost_usd'] as num).toDouble(),
+          costPer1000Turns: (m['cost_per_1000_turns'] as num?)?.toDouble(),
+          warn: m['warn'] as bool,
+        ),
+    ];
+  }
+
+  Future<Paged<LlmCall>> llmCalls(int page) => _page(
+    '/llm/calls',
+    const {},
+    page,
+    (c) => (
+      at: DateTime.parse(c['created_at'] as String).toLocal(),
+      model: c['model'] as String,
+      kind: c['kind'] as String,
+      attempt: c['attempt'] as int,
+      status: c['status'] as String,
+      latencyMs: c['latency_ms'] as int,
+      tokensIn: c['tokens_in'] as int,
+      tokensOut: c['tokens_out'] as int,
+      costUsd: (c['cost_usd'] as num).toDouble(),
+    ),
+  );
+
+  Future<Uint8List> llmCallsCsv() => _signedIn(
+    (token) => _client.bytes(
+      _client.request('GET', '/admin/llm/calls.csv', null),
+      token,
+      const Duration(minutes: 1),
+    ),
   );
 }

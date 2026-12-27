@@ -5,6 +5,7 @@ import '../data/api_client.dart';
 import '../features/authentication/animations/mascot_animation.dart';
 import '../features/authentication/widgets/auth_scaffold.dart';
 import 'admin_api.dart';
+import 'admin_ai_pages.dart';
 import 'admin_content_pages.dart';
 import 'admin_overview_page.dart';
 import 'admin_people_pages.dart';
@@ -172,6 +173,11 @@ final _destinations = [
     'Phiên luyện',
     Icons.record_voice_over_outlined,
     (api) => SessionsPage(api: api),
+  ),
+  _Destination(
+    'Theo dõi AI',
+    Icons.insights_outlined,
+    (api) => AiMonitorPage(api: api),
   ),
 ];
 

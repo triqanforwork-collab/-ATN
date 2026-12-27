@@ -1,194 +1,189 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../core/theme/app_colors.dart';
+import 'admin_api.dart';
 import 'admin_data.dart';
 import 'admin_widgets.dart';
-
-const _callStatus = {
-  'ok': 'Thành công',
-  'retry': 'Thử lại',
-  'timeout': 'Hết thời gian',
-  'invalid_json': 'JSON lỗi',
-};
+import 'save_file.dart' if (dart.library.js_interop) 'save_file_web.dart';
 
 /// ADM-06 Theo dõi AI (UR-24): độ trễ p50/p95, tỉ lệ lỗi, token, chi phí theo
-/// mô hình; bảng lần gọi gần đây; xuất CSV.
-class AiMonitorPage extends StatelessWidget {
-  final AdminStore store;
-  const AiMonitorPage({super.key, required this.store});
+/// mô hình; các lời gọi gần nhất; xuất CSV.
+class AiMonitorPage extends StatefulWidget {
+  final AdminApi api;
+  const AiMonitorPage({super.key, required this.api});
 
-  /// ponytail: bản mẫu hiện nội dung CSV để sao chép; backend sẽ có
-  /// `GET /admin/llm-calls.csv` và nút này thành liên kết tải tệp.
-  Future<void> _export(BuildContext context) async {
-    final csv = store.callsCsv();
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Xuất CSV – llm_calls'),
-        content: SizedBox(
-          width: 720,
-          height: 380,
-          child: SingleChildScrollView(
-            child: SelectableText(
-              csv,
-              style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
-            ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Đóng'),
-          ),
-          FilledButton.icon(
-            onPressed: () {
-              Clipboard.setData(ClipboardData(text: csv));
-              Navigator.pop(ctx);
-              showToast(
-                context,
-                'Đã sao chép ${store.recentCalls.length} dòng CSV',
-              );
-            },
-            icon: const Icon(Icons.copy),
-            label: const Text('Sao chép'),
-          ),
-        ],
-      ),
+  @override
+  State<AiMonitorPage> createState() => _AiMonitorPageState();
+}
+
+class _AiMonitorPageState extends State<AiMonitorPage> {
+  int _page = 1;
+
+  Future<void> _export() async {
+    final day = DateTime.now().toIso8601String().substring(0, 10);
+    await runAction(
+      context,
+      () async =>
+          saveFile('llm_calls_$day.csv', await widget.api.llmCallsCsv()),
+      'Đã xuất tệp CSV',
     );
   }
 
   @override
-  Widget build(BuildContext context) {
-    final small = Theme.of(context).textTheme.bodySmall;
-    return AdminPage(
+  Widget build(BuildContext context) => AdminPage(
+    children: [
+      AdminPageHeader(
+        'Theo dõi AI',
+        subtitle:
+            '30 ngày qua · mỗi lượt nói gọi AI 2 lần (nhập vai và phân tích)',
+        actions: [
+          OutlinedButton.icon(
+            onPressed: _export,
+            icon: const Icon(Icons.download_outlined),
+            label: const Text('Xuất CSV'),
+          ),
+        ],
+      ),
+      AdminLoader(
+        load: widget.api.llmStats,
+        builder: (context, stats, reload) => stats.isEmpty
+            ? const AdminCard(
+                child: Text('Chưa có lời gọi AI nào trong 30 ngày qua.'),
+              )
+            : Column(
+                children: [
+                  ResponsiveGrid(
+                    minWidth: 320,
+                    children: [for (final m in stats) _ModelCard(m)],
+                  ),
+                  const SizedBox(height: 16),
+                  _statsTable(stats),
+                ],
+              ),
+      ),
+      const SizedBox(height: 16),
+      AdminLoader(
+        watch: _page,
+        load: () => widget.api.llmCalls(_page),
+        builder: (context, calls, reload) =>
+            calls.items.isEmpty ? const SizedBox() : _callsTable(calls),
+      ),
+    ],
+  );
+
+  Widget _statsTable(List<LlmStats> stats) => AdminCard(
+    title: 'Chi tiết theo mô hình',
+    child: AdminTable(
+      columns: const [
+        'Mô hình',
+        'Lần gọi',
+        'p50 (ms)',
+        'p95 (ms)',
+        'Lỗi',
+        'Hết thời gian',
+        'JSON lỗi',
+        'Token vào',
+        'Token ra',
+        'Chi phí',
+        'Chi phí / 1.000 lượt',
+      ],
+      numericColumns: const {1, 2, 3, 4, 5, 6, 7, 8, 9, 10},
+      rows: [
+        for (final m in stats)
+          DataRow(
+            cells: [
+              DataCell(Text(modelById(m.model).name)),
+              for (final n in [
+                m.calls,
+                m.p50Ms,
+                m.p95Ms,
+                m.errors,
+                m.timeouts,
+                m.invalidJson,
+                m.tokensIn,
+                m.tokensOut,
+              ])
+                DataCell(Text(fmtInt(n))),
+              DataCell(Text(fmtUsd(m.costUsd))),
+              DataCell(Text(_perThousand(m))),
+            ],
+          ),
+      ],
+    ),
+  );
+
+  Widget _callsTable(Paged<LlmCall> calls) => AdminCard(
+    title: 'Lời gọi gần nhất',
+    child: Column(
       children: [
-        AdminPageHeader(
-          'Theo dõi AI',
-          subtitle:
-              '30 ngày qua · mỗi lượt nói gọi 2 lần LLM (nhập vai + phân tích)',
-          actions: [
-            OutlinedButton.icon(
-              onPressed: () => _export(context),
-              icon: const Icon(Icons.download_outlined),
-              label: const Text('Xuất CSV'),
-            ),
+        AdminTable(
+          columns: const [
+            'Thời gian',
+            'Mô hình',
+            'Loại',
+            'Độ trễ (ms)',
+            'Token vào / ra',
+            'Chi phí',
+            'Kết quả',
+          ],
+          numericColumns: const {3, 5},
+          rows: [
+            for (final c in calls.items)
+              DataRow(
+                cells: [
+                  DataCell(Text(fmtDateTime(c.at))),
+                  DataCell(Text(modelById(c.model).name)),
+                  DataCell(
+                    Text(c.kind == 'roleplay' ? 'Nhập vai' : 'Phân tích'),
+                  ),
+                  DataCell(Text(fmtInt(c.latencyMs))),
+                  DataCell(
+                    Text('${fmtInt(c.tokensIn)} / ${fmtInt(c.tokensOut)}'),
+                  ),
+                  DataCell(Text(fmtUsd(c.costUsd, 6))),
+                  DataCell(_result(c)),
+                ],
+              ),
           ],
         ),
-        ResponsiveGrid(
-          minWidth: 320,
-          children: [
-            for (final m in store.stats) _ModelCard(stats: m, store: store),
-          ],
-        ),
-        const SizedBox(height: 16),
-        AdminCard(
-          title: 'Chi tiết theo mô hình',
-          child: AdminTable(
-            columns: const [
-              'Mô hình',
-              'Lần gọi',
-              'p50 (ms)',
-              'p95 (ms)',
-              'Lỗi',
-              'Hết thời gian',
-              'JSON lỗi',
-              'Token vào',
-              'Token ra',
-              'Chi phí (USD)',
-              'USD / 1.000 lượt',
-            ],
-            numericColumns: const {1, 2, 3, 4, 5, 6, 7, 8, 9, 10},
-            rows: [
-              for (final m in store.stats)
-                DataRow(
-                  cells: [
-                    DataCell(Text(modelById(m.modelId).name)),
-                    DataCell(Text(fmtInt(m.calls))),
-                    DataCell(Text(fmtInt(m.p50Ms))),
-                    DataCell(Text(fmtInt(m.p95Ms))),
-                    DataCell(Text('${m.errors}')),
-                    DataCell(Text('${m.timeouts}')),
-                    DataCell(Text('${m.invalidJson}')),
-                    DataCell(Text(fmtInt(m.tokensIn))),
-                    DataCell(Text(fmtInt(m.tokensOut))),
-                    DataCell(Text(m.costUsd.toStringAsFixed(2))),
-                    DataCell(Text(m.costPer1000Turns.toStringAsFixed(2))),
-                  ],
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        AdminCard(
-          title: 'Lần gọi gần đây',
-          trailing: Text(
-            '${store.recentCalls.length} dòng mới nhất',
-            style: small,
-          ),
-          child: AdminTable(
-            columns: const [
-              'Thời gian',
-              'Mô hình',
-              'Loại',
-              'Độ trễ (ms)',
-              'Token vào / ra',
-              'Chi phí (USD)',
-              'Kết quả',
-            ],
-            numericColumns: const {3, 5},
-            rows: [
-              for (final c in store.recentCalls)
-                DataRow(
-                  cells: [
-                    DataCell(Text(fmtDateTime(c.at))),
-                    DataCell(Text(modelById(c.modelId).name)),
-                    DataCell(
-                      Text(c.kind == 'roleplay' ? 'Nhập vai' : 'Phân tích'),
-                    ),
-                    DataCell(Text(fmtInt(c.latencyMs))),
-                    DataCell(Text('${c.tokensIn} / ${c.tokensOut}')),
-                    DataCell(Text(c.costUsd.toStringAsFixed(5))),
-                    DataCell(switch (c.status) {
-                      'ok' => StatusBadge(
-                        _callStatus[c.status]!,
-                        icon: Icons.check,
-                      ),
-                      'retry' => StatusBadge.warn(
-                        _callStatus[c.status]!,
-                        icon: Icons.refresh,
-                      ),
-                      _ => StatusBadge.danger(
-                        _callStatus[c.status]!,
-                        icon: Icons.error_outline,
-                      ),
-                    }),
-                  ],
-                ),
-            ],
-          ),
+        PagerBar(
+          total: calls.total,
+          page: calls.page,
+          onPage: (p) => setState(() => _page = p),
         ),
       ],
-    );
+    ),
+  );
+
+  Widget _result(LlmCall c) {
+    final again = c.attempt > 1 ? ' (lần ${c.attempt})' : '';
+    return switch (c.status) {
+      'ok' => StatusBadge('Thành công$again', icon: Icons.check),
+      'timeout' => StatusBadge.danger(
+        'Hết thời gian$again',
+        icon: Icons.timer_off_outlined,
+      ),
+      'invalid_json' => StatusBadge.warn(
+        'JSON không hợp lệ$again',
+        icon: Icons.data_object,
+      ),
+      _ => StatusBadge.danger('Lỗi$again', icon: Icons.error_outline),
+    };
   }
 }
 
+String _perThousand(LlmStats m) =>
+    m.costPer1000Turns == null ? '–' : fmtUsd(m.costPer1000Turns!, 2);
+
 class _ModelCard extends StatelessWidget {
   final LlmStats stats;
-  final AdminStore store;
-  const _ModelCard({required this.stats, required this.store});
+  const _ModelCard(this.stats);
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final model = modelById(stats.modelId);
-    final role = store.primaryModel == model.id
-        ? const StatusBadge('Mô hình chính', icon: Icons.star_outline)
-        : StatusBadge(
-            'Dự phòng ${store.fallbackOrder.indexOf(model.id) + 1}',
-            fg: AppColors.textMuted,
-            bg: adminCanvas,
-          );
+    final model = modelById(stats.model);
+    final rate = (stats.errors + stats.timeouts) / stats.calls * 100;
     Widget metric(String label, String value) => Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -198,7 +193,6 @@ class _ModelCard extends StatelessWidget {
         ],
       ),
     );
-    final rate = stats.errorRate * 100;
     return AdminCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -214,7 +208,8 @@ class _ModelCard extends StatelessWidget {
                   ],
                 ),
               ),
-              role,
+              if (stats.primary)
+                const StatusBadge('Mô hình chính', icon: Icons.star_outline),
             ],
           ),
           const SizedBox(height: 16),
@@ -227,14 +222,11 @@ class _ModelCard extends StatelessWidget {
           const SizedBox(height: 12),
           Row(
             children: [
-              metric('Tỉ lệ lỗi', '${rate.toStringAsFixed(1)}%'),
-              metric(
-                'USD / 1.000 lượt',
-                stats.costPer1000Turns.toStringAsFixed(2),
-              ),
+              metric('Tỉ lệ lỗi', '${fmtDecimal(rate, 1)}%'),
+              metric('Chi phí / 1.000 lượt', _perThousand(stats)),
             ],
           ),
-          if (rate >= 1) ...[
+          if (stats.warn) ...[
             const SizedBox(height: 12),
             const StatusBadge.warn(
               'Tỉ lệ lỗi từ 1% trở lên',

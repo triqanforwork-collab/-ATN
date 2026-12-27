@@ -24,61 +24,6 @@ const llmModels = [
 LlmModel modelById(String id) =>
     llmModels.firstWhere((m) => m.id == id, orElse: () => LlmModel(id, id, ''));
 
-/// Số liệu tổng hợp từ bảng `llm_calls` cho một mô hình trong kỳ xem.
-class LlmStats {
-  final String modelId;
-  final int calls;
-  final int p50Ms;
-  final int p95Ms;
-  final int errors;
-  final int timeouts;
-  final int invalidJson;
-  final int tokensIn;
-  final int tokensOut;
-  final double costUsd;
-
-  const LlmStats({
-    required this.modelId,
-    required this.calls,
-    required this.p50Ms,
-    required this.p95Ms,
-    required this.errors,
-    required this.timeouts,
-    required this.invalidJson,
-    required this.tokensIn,
-    required this.tokensOut,
-    required this.costUsd,
-  });
-
-  double get errorRate => calls == 0 ? 0 : (errors + timeouts) / calls;
-
-  /// Chi phí cho 1.000 lượt (mỗi lượt gọi 2 lần: nhập vai + phân tích).
-  double get costPer1000Turns => calls == 0 ? 0 : costUsd / calls * 2000;
-}
-
-/// Một dòng của bảng `llm_calls` (dùng cho bảng gần đây và xuất CSV).
-class LlmCall {
-  final DateTime at;
-  final String modelId;
-  final String kind; // roleplay | analysis
-  final int latencyMs;
-  final int tokensIn;
-  final int tokensOut;
-  final double costUsd;
-  final String status; // ok | retry | timeout | invalid_json
-
-  const LlmCall({
-    required this.at,
-    required this.modelId,
-    required this.kind,
-    required this.latencyMs,
-    required this.tokensIn,
-    required this.tokensOut,
-    required this.costUsd,
-    required this.status,
-  });
-}
-
 class PromptVersion {
   final int version;
   final String content;
@@ -99,62 +44,6 @@ class PromptVersion {
 class AdminStore extends ChangeNotifier {
   /// Hôm nay cố định để số liệu mock không đổi theo ngày chạy demo.
   static final today = DateTime(2026, 12, 11);
-
-  // --- Theo dõi AI (UR-24) ---
-  final stats = const [
-    LlmStats(
-      modelId: 'gemini-3.5-flash-lite',
-      calls: 6240,
-      p50Ms: 820,
-      p95Ms: 1940,
-      errors: 31,
-      timeouts: 12,
-      invalidJson: 9,
-      tokensIn: 5120000,
-      tokensOut: 1180000,
-      costUsd: 4.86,
-    ),
-    LlmStats(
-      modelId: 'gpt-6-luna',
-      calls: 410,
-      p50Ms: 1130,
-      p95Ms: 2680,
-      errors: 4,
-      timeouts: 3,
-      invalidJson: 1,
-      tokensIn: 338000,
-      tokensOut: 81000,
-      costUsd: 0.61,
-    ),
-    LlmStats(
-      modelId: 'claude-haiku-5-5',
-      calls: 386,
-      p50Ms: 990,
-      p95Ms: 2310,
-      errors: 2,
-      timeouts: 1,
-      invalidJson: 0,
-      tokensIn: 321000,
-      tokensOut: 77000,
-      costUsd: 0.74,
-    ),
-  ];
-
-  final recentCalls = _mockCalls();
-
-  /// Nội dung tệp CSV xuất từ `llm_calls`.
-  String callsCsv() {
-    final b = StringBuffer(
-      'thoi_gian,mo_hinh,loai,do_tre_ms,token_vao,token_ra,chi_phi_usd,trang_thai\n',
-    );
-    for (final c in recentCalls) {
-      b.writeln(
-        '${c.at.toIso8601String()},${c.modelId},${c.kind},${c.latencyMs},'
-        '${c.tokensIn},${c.tokensOut},${c.costUsd.toStringAsFixed(5)},${c.status}',
-      );
-    }
-    return b.toString();
-  }
 
   // --- Cấu hình mô hình (UR-25) ---
   String primaryModel = 'gemini-3.5-flash-lite';
@@ -256,31 +145,3 @@ correct. Report at most 3 errors, meaning-changing errors first.
 <learner_turn>
 {transcript}
 </learner_turn>''';
-
-List<LlmCall> _mockCalls() {
-  const models = [
-    'gemini-3.5-flash-lite',
-    'gemini-3.5-flash-lite',
-    'gemini-3.5-flash-lite',
-    'claude-haiku-5-5',
-    'gemini-3.5-flash-lite',
-    'gpt-6-luna',
-  ];
-  const statuses = ['ok', 'ok', 'ok', 'ok', 'retry', 'ok', 'ok', 'timeout'];
-  final base = DateTime(2026, 12, 11, 15, 42);
-  return [
-    for (var i = 0; i < 24; i++)
-      LlmCall(
-        at: base.subtract(Duration(minutes: i * 6 + (i % 3))),
-        modelId: models[i % models.length],
-        kind: i.isEven ? 'roleplay' : 'analysis',
-        latencyMs: statuses[i % 8] == 'timeout'
-            ? 12000
-            : 640 + (i * 137) % 1500,
-        tokensIn: i.isEven ? 620 + i * 11 : 1180 + i * 17,
-        tokensOut: i.isEven ? 48 + i % 30 : 260 + i * 3,
-        costUsd: i.isEven ? 0.00011 + i * 0.000002 : 0.00034 + i * 0.000004,
-        status: statuses[i % 8],
-      ),
-  ];
-}

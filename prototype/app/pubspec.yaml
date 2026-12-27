@@ -38,6 +38,7 @@ dependencies:
   shared_preferences: ^2.5.6
   speech_to_text: 7.4.0
   http: 1.7.0
+  web: 1.1.1 # tải tệp CSV về ở web quản trị
   flutter_secure_storage: 11.2.0
   google_sign_in: 7.2.0
   record: 6.2.1

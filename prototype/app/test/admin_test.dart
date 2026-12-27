@@ -1,7 +1,11 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:speaking_practice_prototype/admin/admin_shell.dart';
+import 'package:speaking_practice_prototype/admin/admin_widgets.dart';
+import 'package:speaking_practice_prototype/admin/save_file.dart';
 
 import 'fake_admin_server.dart';
 
@@ -229,6 +233,7 @@ void main() {
       Icons.dashboard_outlined,
       Icons.group_outlined,
       Icons.record_voice_over_outlined,
+      Icons.insights_outlined,
     ]) {
       await openPage(tester, icon);
     }
@@ -463,6 +468,68 @@ void main() {
       await tester.tap(find.byTooltip('Quay lại'));
       await settle(tester);
       expect(find.text('Người học 30'), findsOneWidget);
+    });
+  });
+
+  // PB-45: theo dõi AI và xuất CSV.
+  group('Theo dõi AI', () {
+    Future<void> openMonitor(WidgetTester tester) async {
+      await open(tester);
+      await openPage(tester, Icons.insights_outlined);
+    }
+
+    testWidgets('Số liệu từng mô hình, cảnh báo và chi phí trống', (
+      tester,
+    ) async {
+      await openMonitor(tester);
+      expect(find.text('Mô hình chính'), findsOneWidget);
+      expect(find.text('1,0%'), findsOneWidget);
+      expect(find.text('Tỉ lệ lỗi từ 1% trở lên'), findsOneWidget);
+      expect(find.text(r'$1,20'), findsNWidgets(2)); // thẻ và bảng
+      expect(find.text('mo-hinh-la'), findsNWidgets(2));
+      expect(find.text('–'), findsNWidgets(2)); // thiếu một loại lời gọi
+    });
+
+    testWidgets('Kết quả lời gọi ghi bằng chữ kèm lần thử', (tester) async {
+      await openMonitor(tester);
+      for (final text in [
+        'Thành công (lần 2)',
+        'Hết thời gian',
+        'JSON không hợp lệ',
+        'Lỗi',
+      ]) {
+        expect(find.widgetWithText(StatusBadge, text), findsOneWidget);
+      }
+      expect(find.text('1–20 trong 25'), findsOneWidget);
+      await tester.ensureVisible(find.byTooltip('Trang sau'));
+      await tester.tap(find.byTooltip('Trang sau'));
+      await settle(tester);
+      expect(server.sent('GET /admin/llm/calls').last['page'], '2');
+      expect(server.sent('GET /admin/llm/stats'), hasLength(1));
+    });
+
+    testWidgets('Xuất CSV lưu đúng nội dung máy chủ trả', (tester) async {
+      savedFiles.clear();
+      await openMonitor(tester);
+      await tapText(tester, 'Xuất CSV');
+      final MapEntry(:key, :value) = savedFiles.entries.single;
+      expect(key, matches(r'^llm_calls_\d{4}-\d{2}-\d{2}\.csv$'));
+      expect(utf8.decode(value), FakeAdminServer.csv);
+
+      server.error = (0, '', '');
+      await tapText(tester, 'Xuất CSV');
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(savedFiles, hasLength(1));
+    });
+
+    testWidgets('Chưa có lời gọi nào thì nói rõ', (tester) async {
+      server.stats.clear();
+      server.calls30Days.clear();
+      await openMonitor(tester);
+      expect(
+        find.text('Chưa có lời gọi AI nào trong 30 ngày qua.'),
+        findsOneWidget,
+      );
     });
   });
 }

@@ -29,8 +29,12 @@ String fmtDateTime(DateTime d) =>
 String fmtInt(int n) =>
     n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => '.');
 
-/// `0.0929` → `$0,0929`. Chi phí mỗi ngày rất nhỏ nên giữ 4 chữ số.
-String fmtUsd(double v) => '\$${v.toStringAsFixed(4).replaceAll('.', ',')}';
+/// `1.2` → `1,20`.
+String fmtDecimal(double v, int digits) =>
+    v.toStringAsFixed(digits).replaceAll('.', ',');
+
+/// `0.0929` → `$0,0929`. Chi phí rất nhỏ nên mặc định giữ 4 chữ số.
+String fmtUsd(double v, [int digits = 4]) => '\$${fmtDecimal(v, digits)}';
 
 /// Khung cuộn chung cho mọi trang: lề rộng, nội dung tối đa 1280px.
 class AdminPage extends StatelessWidget {

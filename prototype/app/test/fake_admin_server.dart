@@ -15,7 +15,8 @@ class FakeAdminServer {
   final calls = <(String, Map<String, dynamic>)>[];
 
   /// Câu trả lời theo 'PHƯƠNG THỨC đường dẫn' (không kèm tham số); là hàm thì
-  /// gọi với các tham số trên đường dẫn. Không có trong bảng thì trả 204.
+  /// gọi với các tham số trên đường dẫn, là chuỗi thì trả nguyên văn. Không có
+  /// trong bảng thì trả 204.
   late final answers = <String, Object?>{
     'POST /admin/login': {
       'token': 'jwt-quan-tri',
@@ -28,6 +29,9 @@ class FakeAdminServer {
         if (q['flagged'] != 'true' || s['flagged'] != 0) s,
     ], q),
     'GET /admin/sessions/30': {...sessions.first, 'turns': turns},
+    'GET /admin/llm/stats': {'items': stats},
+    'GET /admin/llm/calls': (Map<String, String> q) => paged(calls30Days, q),
+    'GET /admin/llm/calls.csv': csv,
     'GET /admin/users': (Map<String, String> q) => paged(users, q),
   };
 
@@ -134,6 +138,59 @@ class FakeAdminServer {
     },
   ];
 
+  final stats = [
+    {
+      'model': 'gemini-3.5-flash-lite',
+      'is_primary': true,
+      'calls': 1000,
+      'p50_ms': 1010,
+      'p95_ms': 1901,
+      'errors': 7,
+      'timeouts': 3,
+      'invalid_json': 4,
+      'tokens_in': 97000,
+      'tokens_out': 19400,
+      'cost_usd': 0.0573,
+      'cost_per_1000_turns': 1.2,
+      'warn': true,
+    },
+    {
+      'model': 'mo-hinh-la',
+      'is_primary': false,
+      'calls': 40,
+      'p50_ms': 410,
+      'p95_ms': 761,
+      'errors': 0,
+      'timeouts': 0,
+      'invalid_json': 0,
+      'tokens_in': 0,
+      'tokens_out': 0,
+      'cost_usd': 0,
+      'cost_per_1000_turns': null,
+      'warn': false,
+    },
+  ];
+
+  /// 25 lời gọi, 5 lời gọi đầu có đủ các loại kết quả.
+  final calls30Days = [
+    for (var i = 0; i < 25; i++)
+      {
+        'created_at': '2026-12-27T05:00:00+00:00',
+        'model': 'gemini-3.5-flash-lite',
+        'kind': i.isEven ? 'roleplay' : 'analysis',
+        'attempt': i == 1 ? 2 : 1,
+        'status':
+            const {2: 'timeout', 3: 'invalid_json', 4: 'error'}[i] ?? 'ok',
+        'latency_ms': 820,
+        'tokens_in': 1000,
+        'tokens_out': 200,
+        'cost_usd': 0.0003,
+      },
+  ];
+
+  static const csv =
+      'thoi_gian,mo_hinh\r\n2026-12-27T12:00:00+07:00,gemini\r\n';
+
   /// Một trang của [rows] như máy chủ thật trả.
   static Map<String, dynamic> paged(List<Object?> rows, Map<String, String> q) {
     final size = int.parse(q['page_size'] ?? '20');
@@ -164,6 +221,7 @@ class FakeAdminServer {
     }
     var answer = answers[name];
     if (answer is Function) answer = answer(r.url.queryParameters);
+    if (answer is String) return http.Response(answer, 200);
     return answer == null ? http.Response('', 204) : _json(200, answer);
   }
 

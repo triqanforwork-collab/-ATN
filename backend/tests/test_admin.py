@@ -5,6 +5,7 @@
 PostgreSQL là thật, trong CSDL riêng tên weesay_test_admin, nạp sẵn dữ liệu mẫu (sample_data.py) có số liệu biết trước.
 """
 import asyncio
+import csv
 import io
 import logging
 import os
@@ -94,6 +95,9 @@ async def main() -> None:
     assert (o["users"], o["sessions"], o["modes"]) == ({"total": 0, "active": 0}, {"total": 0, "last_7_days": 0},
                                                        {"practice": 0, "simulation": 0}), o
     assert [d["count"] for d in o["sessions_by_day"]] == [0] * 14 and o["errors"] == [] and o["ai_cost_usd"] == 0
+
+    assert ok(await call("GET", "/admin/llm/stats", empty)) == {"items": []}
+    assert ok(await call("GET", "/admin/llm/calls", empty)) == {"items": [], "total": 0}
 
     with psycopg.connect(TEST_URL) as conn:
         fill(conn)
@@ -194,6 +198,39 @@ async def main() -> None:
     await sql("UPDATE scenarios SET title_vi = 'Tên mới' WHERE title_vi = %s", old)
     assert (await sessions())["items"][0]["scenario_title_vi"] == old
     await sql("UPDATE scenarios SET title_vi = %s WHERE title_vi = 'Tên mới'", old)
+
+    # 6. TC-ADM-15: theo dõi AI trong 30 ngày. Lời gọi thứ i có độ trễ 20 × i nên p50, p95 tính tay được.
+    items = ok(await call("GET", "/admin/llm/stats", QT))["items"]
+    assert [m["model"] for m in items] == ["gemini-3.5-flash-lite", "gpt-6-luna", "claude-haiku-5-5"]
+    gemini, gpt, claude = items
+    assert gemini | {"cost_usd": 0, "cost_per_1000_turns": 0} == {
+        "model": "gemini-3.5-flash-lite", "is_primary": True, "warn": True, "calls": 100, "p50_ms": 1010, "p95_ms": 1901,
+        "errors": 2, "timeouts": 1, "invalid_json": 0, "tokens_in": 97000, "tokens_out": 19400, "cost_usd": 0,
+        "cost_per_1000_turns": 0}, gemini
+    assert [gpt[k] for k in ("calls", "p50_ms", "p95_ms", "errors", "invalid_json", "warn", "is_primary")] == [
+        60, 610, 1141, 0, 1, False, False]
+    assert [claude[k] for k in ("calls", "p50_ms", "p95_ms", "warn")] == [40, 410, 761, False]
+    #    Mỗi lượt nói gồm một lần nhập vai và một lần phân tích. Tiền của lời gọi hỏng vẫn tính; thiếu một loại thì để trống.
+    assert (round(gemini["cost_per_1000_turns"], 4), round(gpt["cost_per_1000_turns"], 4)) == (1.2, 0.5138)
+    assert claude["cost_per_1000_turns"] is None and round(sum(m["cost_usd"] for m in items), 6) == 0.0929
+
+    r = ok(await call("GET", "/admin/llm/calls", QT))
+    assert (r["total"], len(r["items"])) == (200, 20)
+    assert set(r["items"][0]) == {"created_at", "model", "kind", "attempt", "status", "latency_ms", "tokens_in", "tokens_out",
+                                  "cost_usd"}
+    assert r["items"][0]["latency_ms"] == 20 and [c["created_at"] for c in r["items"]] == sorted(
+        (c["created_at"] for c in r["items"]), reverse=True)
+
+    #    TC-ADM-16: tệp CSV chỉ có số liệu, không có câu nói hay thông tin người học.
+    r = await call("GET", "/admin/llm/calls.csv", QT)
+    assert r.status_code == 200 and r.headers["content-type"] == "text/csv; charset=utf-8"
+    rows = list(csv.reader(io.StringIO(r.content.decode("utf-8"))))
+    assert rows[0] == "thoi_gian,mo_hinh,loai,do_tre_ms,token_vao,token_ra,chi_phi_usd,trang_thai".split(",")
+    assert len(rows) == 201 and all(len(row) == 8 and row[0].endswith("+07:00") for row in rows[1:])
+    newest = datetime.fromisoformat(rows[1][0])
+    assert timedelta(0) < datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")) - newest < timedelta(minutes=5), newest
+    assert abs(sum(float(row[6]) for row in rows[1:]) - 0.0929) < 1e-9
+    assert "mau" not in r.text and "@" not in r.text and "airport" not in r.text
 
     # ===== Từ đây có ghi: các bài chỉ đọc số liệu phải đứng trước =====
 

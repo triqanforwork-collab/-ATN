@@ -294,7 +294,7 @@ assert failed(await call("GET", "/admin/sessions/999999", QT), 404, "not_found")
 - `GET /admin/llm/calls.csv` → `text/csv; charset=utf-8`
 - `void saveFile(String name, List<int> bytes)`, chọn bản bằng `import 'save_file.dart' if (dart.library.js_interop) 'save_file_web.dart'`
 
-- [ ] **Step 1: Viết test máy chủ** (TC-ADM-15, 16; các số dưới đây tính tay từ bảng ở Task 1)
+- [x] **Step 1: Viết test máy chủ** (TC-ADM-15, 16; các số dưới đây tính tay từ bảng ở Task 1)
 
 ```python
 s = {m["model"]: m for m in (await call("GET", "/admin/llm/stats", QT)).json()["items"]}
@@ -313,10 +313,10 @@ assert abs(sum(float(x[6]) for x in rows[1:]) - 0.0929) < 1e-9
 assert "mau" not in r.text and "@" not in r.text
 ```
 
-- [ ] **Step 2: Chạy, thấy hỏng; Step 3: Viết API** bằng `percentile_cont` làm tròn tới mili giây, `count(*) FILTER (...)`; số liệu theo quy tắc ở spec; CSV bằng module `csv` của Python
-- [ ] **Step 4: Viết test web:** mã mô hình lạ hiện nguyên mã; trạng thái `error` có nhãn chữ kèm biểu tượng (bản mẫu thiếu); `attempt` 2 hiện "Thành công (lần 2)"; chi phí `null` hiện "–"; chưa có lời gọi nào thì hiện câu rỗng; bấm Xuất CSV thì `saveFile` nhận đúng nội dung máy chủ trả
-- [ ] **Step 5: Nối trang.** `modelById` gặp mã lạ thì trả tên bằng chính mã đó. Thêm `web` vào `pubspec.yaml` đúng bản đang có trong `pubspec.lock`. Xóa số liệu giả còn lại, giữ `ModelConfigPage` và phần trạng thái của nó cho PB-46, không đưa vào menu.
-- [ ] **Step 6:** `flutter analyze`, `flutter test`, build web, tải CSV thật và mở bằng Excel; commit `PB-45: theo dõi AI và xuất CSV`
+- [x] **Step 2: Chạy, thấy hỏng; Step 3: Viết API** bằng `percentile_cont` làm tròn tới mili giây, `count(*) FILTER (...)`; số liệu theo quy tắc ở spec; CSV bằng module `csv` của Python
+- [x] **Step 4: Viết test web:** mã mô hình lạ hiện nguyên mã; trạng thái `error` có nhãn chữ kèm biểu tượng (bản mẫu thiếu); `attempt` 2 hiện "Thành công (lần 2)"; chi phí `null` hiện "–"; chưa có lời gọi nào thì hiện câu rỗng; bấm Xuất CSV thì `saveFile` nhận đúng nội dung máy chủ trả
+- [x] **Step 5: Nối trang.** `modelById` gặp mã lạ thì trả tên bằng chính mã đó. Thêm `web` vào `pubspec.yaml` đúng bản đang có trong `pubspec.lock`. Xóa số liệu giả còn lại, giữ `ModelConfigPage` và phần trạng thái của nó cho PB-46, không đưa vào menu.
+- [x] **Step 6:** `flutter analyze`, `flutter test`, build web, tải CSV thật và mở bằng Excel; commit `PB-45: theo dõi AI và xuất CSV`
 
 ### Task 8: Đánh dấu góp ý sai (PB-47)
 
