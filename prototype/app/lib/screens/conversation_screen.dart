@@ -1,31 +1,39 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
+import '../data/api.dart';
 import '../data/mock_repository.dart';
+import '../data/recorder.dart';
+import '../data/tts.dart';
 import '../models/scenario.dart';
 import '../models/session.dart';
 import 'common_widgets.dart';
 import 'feedback_sheet.dart';
-import 'summary_screen.dart';
-
-/// Sự cố giả lập để xem các trạng thái lỗi trong prototype.
-enum _Issue { none, aiError, offline }
 
 /// Hội thoại ở chế độ luyện tập (PRAC-03) và mô phỏng thực tế (PRAC-05),
 /// kèm các trạng thái PRAC-03a…03f. UR-12 · UR-13 · UR-14 · UR-16.
 ///
-/// Prototype chưa ghi âm thật: mỗi lần giữ rồi thả nút micro sẽ lấy lượt
-/// tiếp theo trong mock_session.json. Trả về `true` khi về trang chủ.
+/// Một câu nói đi qua các bước: giữ nút ([_press]) → ghi âm → thả nút
+/// ([_release]) → gửi ([_submit]) → hiện câu đã nhận dạng, đọc lời đáp → hỏi góp
+/// ý mỗi giây tới khi AI chấm xong ([_awaitFeedback]).
+///
+/// Trả về `true` khi kết thúc phiên để về trang chủ.
 class ConversationScreen extends StatefulWidget {
   final MockRepository repository;
   final Scenario scenario;
   final PracticeMode mode;
+
+  /// Bài kiểm tra truyền bản giả vì không có micro.
+  final Recorder? recorder;
 
   const ConversationScreen({
     super.key,
     required this.repository,
     required this.scenario,
     required this.mode,
+    this.recorder,
   });
 
   @override
@@ -33,20 +41,49 @@ class ConversationScreen extends StatefulWidget {
 }
 
 class _ConversationScreenState extends State<ConversationScreen> {
-  List<Turn> _allTurns = [];
-  int _shown = 0;
-  bool _recording = false;
-  bool _processing = false;
-  bool _aiErrorPending = false;
-  bool _endSuggestionDismissed = false;
-  _Issue _issue = _Issue.none;
+  /// Máy chủ không nhận câu dài hơn, nên tới hạn thì tự gửi.
+  static const _maxLength = Duration(seconds: 60);
+
+  /// Ngắn hơn mức này là chạm nhầm, không gửi.
+  static const _minLength = Duration(milliseconds: 500);
+
+  late final Recorder _recorder = widget.recorder ?? Recorder();
   final _scroll = ScrollController();
 
+  /// null khi chưa bắt đầu được phiên.
+  int? _sessionId;
+  ApiException? _startError;
+
+  final List<Turn> _turns = [];
+
+  /// Mã các lượt đang chờ AI chấm.
+  final Set<int> _grading = {};
+
+  /// Số thứ tự câu đã ghi âm. Mỗi lần ghi mới là một số mới, chỉ "Gửi lại" mới
+  /// dùng lại số cũ: máy chủ nhờ số này để không tính một câu thành hai lượt.
+  int _recorded = 0;
+
+  /// Lần giữ nút đang diễn ra; xong với true là micro đã bắt đầu ghi, false là
+  /// không ghi được.
+  Future<bool>? _pressing;
+  bool _recording = false;
+  final _length = Stopwatch();
+  Timer? _limit;
+
+  /// Đang chờ máy chủ nhận dạng và trả lời.
+  bool _sending = false;
+
+  /// Câu chưa xử lý được, kèm cách gửi lại.
+  ({ApiException error, Future<Turn> Function() again})? _failed;
+
+  /// Lời nhắc ngắn khi câu vừa rồi không tính là một lượt.
+  String? _notice;
+  bool _endSuggestionDismissed = false;
+
   bool get _practice => widget.mode == PracticeMode.practice;
-  List<Turn> get _turns => _allTurns.take(_shown).toList();
 
   Set<String> get _completed => {
-    for (final t in _turns) ...t.analysis.milestonesCompleted,
+    for (final t in _turns) ...?t.feedback?.milestonesReached,
   };
 
   int get _completedCount =>
@@ -57,15 +94,43 @@ class _ConversationScreenState extends State<ConversationScreen> {
   @override
   void initState() {
     super.initState();
-    widget.repository.getMockSession().then((s) {
-      if (mounted) setState(() => _allTurns = s.turns);
-    });
+    _start();
   }
 
   @override
   void dispose() {
+    _limit?.cancel();
+    stopSpeaking();
+    _recorder.dispose();
     _scroll.dispose();
     super.dispose();
+  }
+
+  /// Tạo phiên trên máy chủ, rồi AI nói câu mở đầu (FR-CONV-02).
+  Future<void> _start() async {
+    setState(() => _startError = null);
+    try {
+      final id = await widget.repository.startSession(
+        widget.scenario.id,
+        widget.mode,
+      );
+      if (!mounted) return;
+      setState(() => _sessionId = id);
+      _say(widget.scenario.openingLine);
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _startError = e);
+    }
+  }
+
+  void _say(String text) {
+    final repo = widget.repository;
+    if (repo.soundOn) unawaited(speak(context, text, repo.ttsSpeed));
+  }
+
+  void _toggleSound() {
+    final repo = widget.repository;
+    setState(() => repo.soundOn = !repo.soundOn);
+    if (!repo.soundOn) unawaited(stopSpeaking());
   }
 
   void _scrollToEnd() {
@@ -82,52 +147,86 @@ class _ConversationScreenState extends State<ConversationScreen> {
 
   // --- Micro ---
 
-  Future<void> _onMicDown() async {
-    if (_issue == _Issue.offline || _processing || _aiErrorPending) return;
-    if (!widget.repository.micGranted) {
-      await _askMicPermission();
-      return;
-    }
-    if (_shown >= _allTurns.length) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Bản prototype đã hết câu mẫu.')),
-      );
-      return;
-    }
-    setState(() => _recording = true);
-  }
+  bool get _micReady => _sessionId != null && !_sending && _failed == null;
 
-  void _onMicUp() {
-    if (!_recording) return;
-    setState(() => _recording = false);
-    if (_issue == _Issue.aiError) {
-      // PRAC-03a: mọi mô hình đều lỗi, giữ lại câu nói, không trả kết quả giả.
-      setState(() {
-        _issue = _Issue.none;
-        _aiErrorPending = true;
+  void _press() {
+    if (!_micReady || _pressing != null) return;
+    setState(() {
+      _pressing = _startRecording().then((started) {
+        if (!started) _pressing = null; // không có gì để dừng, cho bấm lần khác
+        return started;
       });
-      _scrollToEnd();
-      return;
+    });
+  }
+
+  Future<bool> _startRecording() async {
+    unawaited(stopSpeaking()); // để micro không ghi luôn giọng của AI
+    try {
+      if (!await _recorder.allowed()) {
+        await _askMicPermission();
+        return false; // người học đã thả tay để bấm hộp thoại, phải giữ lại nút
+      }
+      await _recorder.start();
+    } on Object catch (e) {
+      debugPrint('Ghi âm lỗi: $e');
+      if (mounted) {
+        setState(() => _notice = 'Máy chưa ghi âm được. Bạn thử lại nhé.');
+      }
+      return false;
     }
-    _send();
+    if (!mounted) return true;
+    _length
+      ..reset()
+      ..start();
+    _limit = Timer(_maxLength, _release);
+    setState(() {
+      _recording = true;
+      _notice = null;
+    });
+    return true;
   }
 
-  Future<void> _send() async {
-    setState(() {
-      _aiErrorPending = false;
-      _processing = true;
-    });
-    _scrollToEnd();
-    await Future<void>.delayed(const Duration(milliseconds: 700));
-    if (!mounted) return;
-    setState(() {
-      _processing = false;
-      _shown++;
-    });
-    _scrollToEnd();
+  /// Thả nút thì gửi. [send] false khi hệ thống ngắt ngang (có cuộc gọi đến,
+  /// vuốt về màn hình chính): bỏ câu đang nói dở.
+  Future<void> _release({bool send = true}) async {
+    // Thả tay rất nhanh thì micro có thể còn đang mở, phải chờ mở xong mới dừng.
+    // Vừa tự gửi vì đủ 60 giây thì lần thả tay sau đó không còn gì để làm.
+    if (await _pressing != true || _pressing == null) return;
+    _pressing = null;
+    _limit?.cancel();
+    final tooShort = _length.elapsed < _minLength;
+    try {
+      if (!send || tooShort || !mounted) {
+        await _recorder.cancel();
+        if (!mounted) return;
+        setState(() {
+          _recording = false;
+          _notice = send
+              ? 'Bạn giữ nút trong lúc nói, nói xong mới thả.'
+              : null;
+        });
+        return;
+      }
+      final audio = await _recorder.stop();
+      if (!mounted) return;
+      setState(() => _recording = false);
+      if (audio == null) {
+        setState(() => _notice = 'Mình chưa nghe rõ. Bạn nói lại nhé.');
+        return;
+      }
+      final no = ++_recorded;
+      await _submit(() => widget.repository.sendTurn(_sessionId!, no, audio));
+    } on Object catch (e) {
+      debugPrint('Ghi âm lỗi: $e');
+      if (!mounted) return;
+      setState(() {
+        _recording = false;
+        _notice = 'Máy chưa ghi âm được. Bạn thử lại nhé.';
+      });
+    }
   }
 
-  /// PRAC-03c: xin quyền micro (prototype: bấm "Cho phép" là coi như đã cấp).
+  /// PRAC-03c: nói rõ vì sao cần micro rồi mới mở hộp thoại xin quyền của máy.
   Future<void> _askMicPermission() async {
     final allow = await showDialog<bool>(
       context: context,
@@ -153,64 +252,127 @@ class _ConversationScreenState extends State<ConversationScreen> {
         ],
       ),
     );
-    if (allow == true) widget.repository.micGranted = true;
+    if (allow != true) return;
+    final granted = await _recorder.allowed(ask: true);
+    if (!mounted) return;
+    setState(
+      () => _notice = granted
+          ? 'Giờ bạn giữ nút micro để nói nhé.'
+          // Từ chối hai lần thì Android không hiện hộp thoại nữa.
+          : 'WeeSay chưa được dùng micro. Bạn bật quyền micro cho WeeSay '
+                'trong Cài đặt của máy.',
+    );
+  }
+
+  // --- Lượt nói ---
+
+  /// Gửi một câu, hoặc gửi lại câu hỏng, rồi hiện câu đã nhận dạng và lời đáp.
+  Future<void> _submit(Future<Turn> Function() send) async {
+    setState(() {
+      _failed = null;
+      _notice = null;
+      _sending = true;
+    });
+    _scrollToEnd();
+    try {
+      final turn = await send();
+      if (!mounted) return;
+      _keep(turn);
+      _say(turn.aiReply!);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      if (e.status == 422) {
+        // Không nghe thấy lời nói, bản ghi hỏng: mời nói lại, không tính lượt.
+        setState(() => _notice = e.message);
+      } else {
+        // Máy chủ đã lưu câu nói thì chỉ gọi lại phần AI, chưa thì gửi lại bản ghi.
+        final saved = e.savedTurn;
+        if (saved != null) _keep(saved);
+        setState(
+          () => _failed = (
+            error: e,
+            again: saved == null
+                ? send
+                : () => widget.repository.retryTurn(saved.id),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _sending = false);
+        _scrollToEnd();
+      }
+    }
+  }
+
+  /// Đưa lượt vào màn hình. Lượt gửi lại thì đã có sẵn, chỉ thêm lời đáp.
+  void _keep(Turn turn) {
+    final old = _turns.where((t) => t.id == turn.id).firstOrNull;
+    setState(() {
+      if (old == null) {
+        _turns.add(turn);
+      } else {
+        old.aiReply = turn.aiReply;
+      }
+    });
+    unawaited(_awaitFeedback(old ?? turn));
+  }
+
+  /// Hỏi góp ý mỗi giây tới khi có, tối đa 30 giây. Cả hai chế độ đều cần vì số
+  /// mốc đã đạt nằm trong góp ý. Không chấm được thì để trống, không bịa.
+  Future<void> _awaitFeedback(Turn turn) async {
+    if (turn.feedback != null || !_grading.add(turn.id)) return;
+    for (var i = 0; i < 30 && mounted && turn.feedback == null; i++) {
+      try {
+        turn.feedback = await widget.repository.getFeedback(turn.id);
+      } on ApiException catch (e) {
+        if (e.status != 0) break; // chỉ mất mạng mới đáng hỏi tiếp
+      }
+      if (turn.feedback == null) {
+        await Future<void>.delayed(const Duration(seconds: 1));
+      }
+    }
+    if (!mounted) return;
+    setState(() => _grading.remove(turn.id));
+    if (_allDone) _scrollToEnd(); // cho thấy thẻ gợi ý kết thúc
   }
 
   // --- Kết thúc ---
 
-  Future<void> _onEndPressed() async {
-    if (!_allDone) {
-      // PRAC-03e: kết thúc khi chưa đạt hết các mốc.
-      final total = widget.scenario.milestones.length;
-      final end = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Kết thúc hội thoại?'),
-          content: Text(
-            'Bạn mới hoàn thành $_completedCount/$total mốc. Phiên vẫn được '
-            'lưu và có tổng kết cho các câu đã nói.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Nói tiếp'),
-            ),
-            FilledButton(
-              style: dialogButtonStyle,
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Kết thúc'),
-            ),
-          ],
-        ),
-      );
-      if (end != true) return;
+  Future<void> _end() async {
+    // Chưa nói câu nào thì không có gì để tổng kết (FR-CONV-07).
+    if (_turns.isNotEmpty) {
+      if (!_allDone && !await _confirmEnd()) return;
+      await widget.repository.markPracticedToday();
     }
-    await _openSummary();
+    if (mounted) Navigator.of(context).pop(true);
   }
 
-  Future<void> _openSummary() async {
-    final goHome = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => SummaryScreen(
-          repository: widget.repository,
-          scenario: widget.scenario,
-          mode: widget.mode,
-          turns: _turns,
-          completedMilestones: _completed,
-        ),
-      ),
-    );
-    if (!mounted) return;
-    if (goHome == true) {
-      Navigator.of(context).pop(true);
-    } else {
-      // "Luyện lại": bắt đầu lại phiên mới cùng tình huống.
-      setState(() {
-        _shown = 0;
-        _endSuggestionDismissed = false;
-        _aiErrorPending = false;
-      });
-    }
+  /// PRAC-03e: kết thúc khi chưa đạt hết các mốc.
+  Future<bool> _confirmEnd() async {
+    final total = widget.scenario.milestones.length;
+    return await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('Kết thúc hội thoại?'),
+            content: Text(
+              'Bạn mới hoàn thành $_completedCount/$total mốc. Phiên vẫn được '
+              'lưu và có tổng kết cho các câu đã nói.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Nói tiếp'),
+              ),
+              FilledButton(
+                style: dialogButtonStyle,
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Kết thúc'),
+              ),
+            ],
+          ),
+        ) ??
+        false;
   }
 
   // --- Giao diện ---
@@ -224,25 +386,17 @@ class _ConversationScreenState extends State<ConversationScreen> {
         .map((m) => m.descriptionVi)
         .firstOrNull;
 
-    return Scaffold(
+    final soundOn = widget.repository.soundOn;
+    final screen = Scaffold(
       appBar: AppBar(
         title: Text(s.titleVi, style: Theme.of(context).textTheme.titleMedium),
         actions: [
-          TextButton(onPressed: _onEndPressed, child: const Text('Kết thúc')),
-          PopupMenuButton<_Issue>(
-            tooltip: 'Giả lập sự cố',
-            onSelected: (i) => setState(() => _issue = i),
-            itemBuilder: (_) => const [
-              PopupMenuItem(
-                value: _Issue.aiError,
-                child: Text('Giả lập lỗi AI ở câu tiếp theo'),
-              ),
-              PopupMenuItem(
-                value: _Issue.offline,
-                child: Text('Giả lập mất mạng'),
-              ),
-            ],
+          IconButton(
+            tooltip: soundOn ? 'Tắt giọng đọc' : 'Bật giọng đọc',
+            icon: Icon(soundOn ? Icons.volume_up : Icons.volume_off),
+            onPressed: _toggleSound,
           ),
+          TextButton(onPressed: _end, child: const Text('Kết thúc')),
         ],
         // Mốc tiếp theo trong một viên mint ngay dưới tiêu đề.
         bottom: PreferredSize(
@@ -304,89 +458,77 @@ class _ConversationScreenState extends State<ConversationScreen> {
           ),
         ),
       ),
-      body: Column(
-        children: [
-          if (_issue == _Issue.offline) _offlineBanner(),
-          Expanded(
-            child: ListView(
-              controller: _scroll,
-              padding: const EdgeInsets.all(16),
+      body: _sessionId == null
+          ? Center(
+              child: _startError == null
+                  ? const CircularProgressIndicator()
+                  : EmptyState(
+                      title: 'Chưa bắt đầu được phiên luyện',
+                      message: _startError!.message,
+                      actionLabel: 'Thử lại',
+                      onAction: _start,
+                    ),
+            )
+          : Column(
               children: [
-                if (!_practice)
-                  const _ModeNote(
-                    'Chế độ mô phỏng thực tế: không hiện góp ý trong lúc nói.',
-                  ),
-                _Bubble(text: s.openingLine, fromUser: false),
-                for (final t in _turns) ...[
-                  _Bubble(
-                    text: t.userText,
-                    fromUser: true,
-                    status: _practice ? t.analysis.status : null,
-                    onTap: _practice
-                        ? () => showFeedbackSheet(context, turn: t, scenario: s)
-                        : null,
-                  ),
-                  _Bubble(text: t.aiReply, fromUser: false),
-                ],
-                if (_aiErrorPending) ...[
-                  _Bubble(text: _allTurns[_shown].userText, fromUser: true),
-                  _aiErrorCard(),
-                ],
-                if (_processing)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 8),
-                    child: Text(
-                      'Đang xử lý…',
-                      style: TextStyle(color: AppColors.textMuted),
-                    ),
-                  ),
-                if (_allDone && !_endSuggestionDismissed) _endSuggestion(),
-                if (_practice && _shown > 0)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 8),
-                    child: Text(
-                      'Chấm cạnh câu: ✓ xanh = ổn, ! vàng = có góp ý. '
-                      'Bấm vào câu để xem góp ý.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: AppColors.textMuted,
-                      ),
-                    ),
-                  ),
+                Expanded(child: _messages()),
+                _micArea(),
               ],
             ),
-          ),
-          _micArea(),
-        ],
-      ),
+    );
+    // Nút quay lại của máy cũng là kết thúc, để không bỏ dở phiên đã có câu nói.
+    return PopScope<bool>(
+      canPop: _turns.isEmpty && !_sending,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _end();
+      },
+      child: screen,
     );
   }
 
-  Widget _offlineBanner() {
-    return Container(
-      color: AppColors.softPink.withValues(alpha: 0.35),
-      padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-      child: Row(
-        children: [
-          const Icon(Icons.wifi_off, size: 20, color: AppColors.errorRed),
-          const SizedBox(width: 10),
-          const Expanded(
-            child: Text(
-              'Không có kết nối mạng. Kiểm tra Wi-Fi hoặc dữ liệu di động.',
-              style: TextStyle(fontSize: 13, color: AppColors.darkGreen),
-            ),
+  Widget _messages() {
+    final s = widget.scenario;
+    return ListView(
+      controller: _scroll,
+      padding: const EdgeInsets.all(16),
+      children: [
+        if (!_practice)
+          const _ModeNote(
+            'Chế độ mô phỏng thực tế: không hiện góp ý trong lúc nói.',
           ),
-          TextButton(
-            onPressed: () => setState(() => _issue = _Issue.none),
-            child: const Text('Thử lại'),
+        _Bubble(text: s.openingLine, fromUser: false),
+        for (final t in _turns) ...[
+          _Bubble(
+            text: t.userText,
+            fromUser: true,
+            ok: _practice ? t.feedback?.ok : null,
+            onTap: _practice && t.feedback != null
+                ? () => showFeedbackSheet(
+                    context,
+                    turn: t,
+                    targetVocab: s.targetVocab,
+                  )
+                : null,
           ),
+          if (t.aiReply case final reply?)
+            _Bubble(text: reply, fromUser: false),
         ],
-      ),
+        if (_failed != null) _errorCard(),
+        if (_sending) const _Hint('Đang xử lý…'),
+        if (_notice case final notice?) _Hint(notice),
+        if (_allDone && !_endSuggestionDismissed) _endSuggestion(),
+        if (_practice && _turns.any((t) => t.feedback != null))
+          const _Hint(
+            'Chấm cạnh câu: ✓ xanh = ổn, ! vàng = có góp ý. '
+            'Bấm vào câu để xem góp ý.',
+          ),
+      ],
     );
   }
 
-  Widget _aiErrorCard() {
+  /// PRAC-03a: AI hỏng hoặc mất mạng, giữ câu nói để gửi lại.
+  Widget _errorCard() {
+    final (:error, :again) = _failed!;
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 8),
       padding: const EdgeInsets.all(14),
@@ -406,24 +548,23 @@ class _ConversationScreenState extends State<ConversationScreen> {
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
-            'Dịch vụ AI đang gặp sự cố nên WeeSay chưa trả lời và chưa chấm '
-            'câu của bạn. Câu nói đã được giữ lại.',
-            style: TextStyle(fontSize: 13, color: AppColors.textMuted),
+          Text(
+            error.message,
+            style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
           ),
           const SizedBox(height: 10),
           Row(
             children: [
               Expanded(
                 child: FilledButton(
-                  onPressed: _send,
+                  onPressed: () => _submit(again),
                   child: const Text('Gửi lại'),
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: OutlinedButton(
-                  onPressed: () => setState(() => _aiErrorPending = false),
+                  onPressed: () => setState(() => _failed = null),
                   child: const Text('Nói câu khác'),
                 ),
               ),
@@ -456,10 +597,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
             style: TextStyle(fontSize: 13, color: AppColors.darkGreen),
           ),
           const SizedBox(height: 10),
-          FilledButton(
-            onPressed: _openSummary,
-            child: const Text('Xem tổng kết'),
-          ),
+          FilledButton(onPressed: _end, child: const Text('Xem tổng kết')),
           TextButton(
             onPressed: () => setState(() => _endSuggestionDismissed = true),
             child: const Text('Nói tiếp'),
@@ -470,14 +608,15 @@ class _ConversationScreenState extends State<ConversationScreen> {
   }
 
   Widget _micArea() {
-    final offline = _issue == _Issue.offline;
-    final busy = _processing || _aiErrorPending;
-    final color = offline || busy
+    final color = !_micReady
         ? AppColors.border
         : (_recording ? AppColors.errorRed : AppColors.primaryGreen);
-    final label = offline
-        ? 'Chưa nói được khi mất mạng'
-        : (_recording ? 'Đang nghe… thả ra để gửi' : 'Giữ để nói');
+    final label = _recording
+        ? 'Đang nghe… thả ra để gửi'
+        // Lần đầu mở micro có thể mất cả giây, nói ngay thì mất chữ đầu câu.
+        : _pressing != null
+        ? 'Đang mở micro…'
+        : 'Giữ để nói';
 
     // Khu micro là một khối trắng nổi, cùng kiểu thanh điều hướng.
     return SafeArea(
@@ -501,27 +640,24 @@ class _ConversationScreenState extends State<ConversationScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Nhấn giữ = ghi âm, thả ra = gửi (đúng thao tác của bản thật).
-            // Semantics: GestureDetector trần không có nhãn, trình đọc màn hình
-            // không nhận ra đây là nút (WCAG 4.1.2). Nhấp đúp trong TalkBack /
-            // VoiceOver gửi onTap: ghi âm rồi gửi ngay như một lần giữ-thả.
+            // Listener nhận thẳng lúc chạm và lúc nhấc tay: ngón tay xê dịch
+            // trong lúc nói vẫn tính là đang giữ, còn GestureDetector thì hủy.
+            // Trình đọc màn hình (TalkBack, VoiceOver) không giữ nút được nên
+            // chạm hai lần để bắt đầu, chạm hai lần nữa để gửi (WCAG 4.1.2).
             Semantics(
               button: true,
-              enabled: !offline && !busy,
-              label: offline ? 'Micro, đang mất mạng' : 'Micro',
-              hint: _recording ? 'Đang nghe' : 'Giữ để nói',
-              onTap: offline || busy
-                  ? null
-                  : () {
-                      _onMicDown();
-                      _onMicUp();
-                    },
+              enabled: _micReady,
+              label: 'Micro',
+              hint: _recording ? 'Đang nghe, chạm để gửi' : 'Giữ để nói',
+              onTap: _micReady
+                  ? () => _recording ? _release() : _press()
+                  : null,
               excludeSemantics: true,
-              child: GestureDetector(
+              child: Listener(
                 key: const ValueKey('mic'),
-                onTapDown: (_) => _onMicDown(),
-                onTapUp: (_) => _onMicUp(),
-                onTapCancel: _onMicUp,
+                onPointerDown: (_) => _press(),
+                onPointerUp: (_) => _release(),
+                onPointerCancel: (_) => _release(send: false),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 150),
                   width: _recording ? 84 : 72,
@@ -530,11 +666,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                     color: color,
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(
-                    offline ? Icons.mic_off : Icons.mic,
-                    color: AppColors.white,
-                    size: 34,
-                  ),
+                  child: Icon(Icons.mic, color: AppColors.white, size: 34),
                 ),
               ),
             ),
@@ -583,17 +715,35 @@ class _ModeNote extends StatelessWidget {
   }
 }
 
-/// Bong bóng hội thoại. [status] `green`/`yellow` vẽ chấm màu (chế độ luyện tập).
+/// Dòng chữ nhỏ giữa màn hình: đang xử lý, lời nhắc, chú thích.
+class _Hint extends StatelessWidget {
+  final String text;
+  const _Hint(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
+      ),
+    );
+  }
+}
+
+/// Bong bóng hội thoại. [ok] khác null thì vẽ chấm: true xanh, false vàng.
 class _Bubble extends StatelessWidget {
   final String text;
   final bool fromUser;
-  final String? status;
+  final bool? ok;
   final VoidCallback? onTap;
 
   const _Bubble({
     required this.text,
     required this.fromUser,
-    this.status,
+    this.ok,
     this.onTap,
   });
 
@@ -624,10 +774,13 @@ class _Bubble extends StatelessWidget {
       ),
     );
 
-    final ok = status == 'green';
     // Trình đọc màn hình đọc cả dòng như một nút: ai nói, trạng thái, nội dung.
     final speaker = fromUser ? 'Câu của bạn' : 'Lời đáp';
-    final statusText = status == null ? '' : (ok ? ', ổn' : ', có góp ý');
+    final statusText = switch (ok) {
+      null => '',
+      true => ', ổn',
+      false => ', có góp ý',
+    };
 
     return Semantics(
       container: true,
@@ -643,7 +796,7 @@ class _Bubble extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             if (fromUser) const SizedBox(width: 40),
-            if (status != null)
+            if (ok case final ok?)
               // Chấm phân biệt bằng cả màu lẫn biểu tượng (✓ / !), không chỉ
               // màu (WCAG 1.4.1). Vùng chạm 36×36 dù chấm chỉ 22.
               ExcludeSemantics(
@@ -655,7 +808,7 @@ class _Bubble extends StatelessWidget {
                     height: 36,
                     child: Center(
                       child: Container(
-                        key: ValueKey('dot-$status'),
+                        key: ValueKey(ok ? 'dot-green' : 'dot-yellow'),
                         width: 22,
                         height: 22,
                         decoration: BoxDecoration(

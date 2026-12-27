@@ -22,133 +22,87 @@ class GrammarError {
   }
 }
 
-/// Kết quả phân tích ngữ pháp của một lượt nói.
-class GrammarAnalysis {
+/// Góp ý 4 tiêu chí của một lượt nói (`GET /turns/{id}/feedback`).
+class TurnFeedback {
+  /// Chấm xanh; false là chấm vàng, có điều cần góp ý (FR-FB-01).
+  final bool ok;
+  final String praiseVi;
+
+  /// Tối đa 3 lỗi, lỗi làm sai nghĩa đứng trước. Máy chủ đã xếp sẵn.
   final List<GrammarError> errors;
 
-  const GrammarAnalysis({required this.errors});
+  /// Mã nhãn: relevant, partially_relevant, off_topic.
+  final String relevance;
+  final String relevanceReasonVi;
 
-  factory GrammarAnalysis.fromJson(Map<String, dynamic> json) {
-    return GrammarAnalysis(
-      errors: (json['errors'] as List)
-          .map((item) => GrammarError.fromJson(item as Map<String, dynamic>))
-          .toList(),
-    );
-  }
-}
+  /// Từ mục tiêu dùng trong câu này.
+  final List<String> usedVocab;
 
-/// Kết quả đánh giá mức độ phù hợp ngữ cảnh của câu trả lời.
-class RelevanceAnalysis {
-  final String label;
-  final String explanationVi;
+  /// Từ mục tiêu chưa dùng lần nào từ đầu phiên tới câu này.
+  final List<String> unusedVocab;
 
-  const RelevanceAnalysis({
-    required this.label,
-    required this.explanationVi,
-  });
+  /// null khi câu quá ngắn để đo tốc độ.
+  final ({int wordsPerMinute, int longPauses})? fluency;
+  final List<String> milestonesReached;
 
-  factory RelevanceAnalysis.fromJson(Map<String, dynamic> json) {
-    return RelevanceAnalysis(
-      label: json['label'] as String,
-      explanationVi: json['explanation_vi'] as String,
-    );
-  }
-}
-
-/// Kết quả kiểm tra từ vựng mục tiêu đã dùng và chưa dùng.
-class VocabAnalysis {
-  final List<String> used;
-  final List<String> missed;
-
-  const VocabAnalysis({
-    required this.used,
-    required this.missed,
-  });
-
-  factory VocabAnalysis.fromJson(Map<String, dynamic> json) {
-    return VocabAnalysis(
-      used: List<String>.from(json['used'] as List),
-      missed: List<String>.from(json['missed'] as List),
-    );
-  }
-}
-
-/// Chỉ số độ trôi chảy của một lượt nói.
-class FluencyAnalysis {
-  final int wordsPerMinute;
-  final int longPauses;
-
-  const FluencyAnalysis({
-    required this.wordsPerMinute,
-    required this.longPauses,
-  });
-
-  factory FluencyAnalysis.fromJson(Map<String, dynamic> json) {
-    return FluencyAnalysis(
-      wordsPerMinute: json['words_per_minute'] as int,
-      longPauses: json['long_pauses'] as int,
-    );
-  }
-}
-
-/// Toàn bộ kết quả đánh giá 4 tiêu chí cho một lượt nói.
-class TurnAnalysis {
-  final String status;
-  final String positiveNoteVi;
-  final GrammarAnalysis grammar;
-  final RelevanceAnalysis relevance;
-  final VocabAnalysis vocab;
-  final FluencyAnalysis fluency;
-  final List<String> milestonesCompleted;
-
-  const TurnAnalysis({
-    required this.status,
-    required this.positiveNoteVi,
-    required this.grammar,
+  const TurnFeedback({
+    required this.ok,
+    required this.praiseVi,
+    required this.errors,
     required this.relevance,
-    required this.vocab,
+    required this.relevanceReasonVi,
+    required this.usedVocab,
+    required this.unusedVocab,
     required this.fluency,
-    required this.milestonesCompleted,
+    required this.milestonesReached,
   });
 
-  factory TurnAnalysis.fromJson(Map<String, dynamic> json) {
-    return TurnAnalysis(
-      status: json['status'] as String,
-      positiveNoteVi: json['positive_note_vi'] as String,
-      grammar:
-          GrammarAnalysis.fromJson(json['grammar'] as Map<String, dynamic>),
-      relevance:
-          RelevanceAnalysis.fromJson(json['relevance'] as Map<String, dynamic>),
-      vocab: VocabAnalysis.fromJson(json['vocab'] as Map<String, dynamic>),
-      fluency:
-          FluencyAnalysis.fromJson(json['fluency'] as Map<String, dynamic>),
-      milestonesCompleted:
-          List<String>.from(json['milestones_completed'] as List),
+  factory TurnFeedback.fromJson(Map<String, dynamic> json) {
+    final relevance = json['relevance'] as Map<String, dynamic>;
+    final vocab = json['vocab'] as Map<String, dynamic>;
+    final fluency = json['fluency'] as Map<String, dynamic>?;
+    return TurnFeedback(
+      ok: json['status'] == 'green',
+      praiseVi: json['praise_vi'] as String,
+      errors: [
+        for (final e in json['errors'] as List)
+          GrammarError.fromJson(e as Map<String, dynamic>),
+      ],
+      relevance: relevance['label'] as String,
+      relevanceReasonVi: relevance['reason_vi'] as String,
+      usedVocab: List<String>.from(vocab['used'] as List),
+      unusedVocab: List<String>.from(vocab['unused'] as List),
+      fluency: fluency == null
+          ? null
+          : (
+              wordsPerMinute: fluency['words_per_minute'] as int,
+              longPauses: fluency['long_pauses'] as int,
+            ),
+      milestonesReached: List<String>.from(json['milestones_reached'] as List),
     );
   }
 }
 
-/// Một lượt hội thoại gồm câu của người học, phản hồi AI và kết quả chấm.
+/// Một lượt nói (`POST /sessions/{id}/turns`).
 class Turn {
-  final int index;
+  final int id;
   final String userText;
-  final String aiReply;
-  final TurnAnalysis analysis;
 
-  const Turn({
-    required this.index,
-    required this.userText,
-    required this.aiReply,
-    required this.analysis,
-  });
+  /// null khi AI chưa trả lời được, gửi lại thì có.
+  String? aiReply;
+
+  /// null khi AI còn đang chấm hoặc không chấm được.
+  TurnFeedback? feedback;
+
+  Turn({required this.id, required this.userText, this.aiReply, this.feedback});
 
   factory Turn.fromJson(Map<String, dynamic> json) {
+    final feedback = json['feedback'] as Map<String, dynamic>?;
     return Turn(
-      index: json['index'] as int,
-      userText: json['user_text'] as String,
-      aiReply: json['ai_reply'] as String,
-      analysis:
-          TurnAnalysis.fromJson(json['analysis'] as Map<String, dynamic>),
+      id: json['turn_id'] as int,
+      userText: json['transcript'] as String,
+      aiReply: json['ai_reply'] as String?,
+      feedback: feedback == null ? null : TurnFeedback.fromJson(feedback),
     );
   }
 }
@@ -247,29 +201,6 @@ class SessionSummary {
           .map((item) => SentenceRetry.fromJson(item as Map<String, dynamic>))
           .toList(),
       overallCommentVi: json['overall_comment_vi'] as String,
-    );
-  }
-}
-
-/// Toàn bộ dữ liệu một phiên hội thoại mẫu.
-class MockSession {
-  final String scenarioId;
-  final List<Turn> turns;
-  final SessionSummary summary;
-
-  const MockSession({
-    required this.scenarioId,
-    required this.turns,
-    required this.summary,
-  });
-
-  factory MockSession.fromJson(Map<String, dynamic> json) {
-    return MockSession(
-      scenarioId: json['scenario_id'] as String,
-      turns: (json['turns'] as List)
-          .map((item) => Turn.fromJson(item as Map<String, dynamic>))
-          .toList(),
-      summary: SessionSummary.fromJson(json['summary'] as Map<String, dynamic>),
     );
   }
 }

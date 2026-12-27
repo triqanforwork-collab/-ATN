@@ -17,7 +17,35 @@ const sampleSurvey = SurveyResult(
   selfWeaknesses: ['tense'],
 );
 
-/// Máy chủ giả: trả lời đúng dạng của backend/app/account.py và ghi lại các
+/// Một lượt nói đã xử lý xong, đúng dạng của `POST /sessions/{id}/turns`.
+Map<String, dynamic> sampleTurn(int id, String said, String reply) => {
+  'turn_id': id,
+  'turn_no': id,
+  'transcript': said,
+  'ai_reply': reply,
+};
+
+/// Góp ý đúng dạng của `GET /turns/{id}/feedback`.
+Map<String, dynamic> sampleFeedback({
+  bool ok = true,
+  List<Map<String, String>> errors = const [],
+  String relevance = 'relevant',
+  List<String> used = const [],
+  List<String> unused = const [],
+  Map<String, int>? fluency = const {'words_per_minute': 110, 'long_pauses': 0},
+  List<String> milestones = const [],
+}) => {
+  'status': ok ? 'green' : 'yellow',
+  'praise_vi': 'Bạn nói rõ ý.',
+  'corrected': '',
+  'errors': errors,
+  'relevance': {'label': relevance, 'reason_vi': 'Trả lời đúng câu hỏi.'},
+  'vocab': {'used': used, 'unused': unused},
+  'fluency': fluency,
+  'milestones_reached': milestones,
+};
+
+/// Máy chủ giả: trả lời đúng dạng của máy chủ thật (backend/app/) và ghi lại các
 /// lời gọi. Đặt [error] để lời gọi kế tiếp hỏng.
 class FakeServer {
   final List<(String, Map<String, dynamic>, String?)> calls = [];
@@ -45,6 +73,14 @@ class FakeServer {
     jsonDecode(File('assets/mock/scenarios.json').readAsStringSync()) as List,
   );
 
+  /// Câu trả lời sắp tới cho mỗi lần gửi câu nói hoặc gửi lại. Mỗi phần tử là
+  /// một lượt, hoặc (mã HTTP, code) khi hỏng.
+  final List<Object> turns = [];
+
+  /// Góp ý theo mã lượt: null là đang chấm, không có trong bảng là không chấm
+  /// được.
+  final Map<int, Map<String, dynamic>?> feedback = {};
+
   /// Máy chủ thật không trả lời tức thì: màn hình kịp vẽ trạng thái đang chờ.
   Duration delay = Duration.zero;
 
@@ -66,9 +102,16 @@ class FakeServer {
 
   Future<http.Response> _answer(http.Request r) async {
     final path = r.url.path.replaceFirst('/api/v1', '');
-    final body = r.body.isEmpty
-        ? <String, dynamic>{}
-        : jsonDecode(r.body) as Map<String, dynamic>;
+    final body = switch (r.headers['content-type']) {
+      _ when r.bodyBytes.isEmpty => <String, dynamic>{},
+      // Bản ghi âm gửi dạng multipart: chỉ cần đọc số thứ tự lượt.
+      final type? when type.startsWith('multipart') => <String, dynamic>{
+        'turn_no': RegExp(
+          r'name="turn_no"\s+(\d+)',
+        ).firstMatch(latin1.decode(r.bodyBytes))![1],
+      },
+      _ => jsonDecode(r.body) as Map<String, dynamic>,
+    };
     calls.add((path, body, r.headers['Authorization']));
     if (delay > Duration.zero) await Future<void>.delayed(delay);
     if (error case (final status, final code, final message)) {
@@ -107,6 +150,32 @@ class FakeServer {
       case '/me/survey':
         user = {...user, ...body, 'survey_done': true};
         return _json(200, user);
+    }
+    if (path == '/sessions') return _json(201, {'session_id': 31});
+    if (path.endsWith('/turns') || path.endsWith('/retry')) {
+      switch (turns.removeAt(0)) {
+        case (final int status, final String code):
+          final saved = code == 'llm_unavailable';
+          return _json(status, {
+            'code': code,
+            'message_vi': 'Lỗi $code.',
+            if (saved) 'turn_id': 1,
+            if (saved) 'transcript': 'I want table for two.',
+          });
+        case final turn:
+          return _json(201, turn);
+      }
+    }
+    if (path.endsWith('/feedback')) {
+      final id = int.parse(path.split('/')[2]);
+      if (!feedback.containsKey(id)) {
+        return _json(503, {
+          'code': 'llm_unavailable',
+          'message_vi': 'Chưa chấm được.',
+        });
+      }
+      final f = feedback[id];
+      return f == null ? http.Response('', 202) : _json(200, f);
     }
     if (path == '/scenarios') {
       return _json(200, [

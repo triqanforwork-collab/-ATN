@@ -48,6 +48,8 @@ def nothing_said(heard: dict) -> bool:
 
     ponytail: luật rút từ các bản ghi giọng máy và tiếng ồn tự tạo ngày 27/12/2026; kiểm lại với giọng thật ở PB-52.
     Groq luôn trả no_speech_prob = 0 cho mô hình này nên không dùng được trường đó.
+    Im lặng hẳn thì có lúc ra "Thank you." giống hệt câu thật, ở đây không nhận ra được; ứng dụng đo âm lượng và
+    không gửi các bản ghi này (prototype/app/lib/data/recorder.dart).
     """
     return (
         not re.search(r"\w", heard["text"])  # tiếng ồn: chỉ ra dấu câu "."

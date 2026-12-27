@@ -106,9 +106,6 @@ class MockRepository {
   Future<void> giveConsent() async =>
       saveSession(await api.giveConsent(_session!.token));
 
-  /// Đã cấp quyền micro (PRAC-03c).
-  bool micGranted = false;
-
   /// Bật sau một phiên luyện để demo hộp thoại gợi ý lên trình độ (HOME-02).
   /// ponytail: luật thật là "điểm cao ổn định 3 phiên", backend sẽ tính.
   bool levelUpPending = false;
@@ -116,6 +113,9 @@ class MockRepository {
   // --- Cài đặt (ACC-04) ---
   PracticeMode defaultMode = PracticeMode.practice;
   double ttsSpeed = 1.0;
+
+  /// Tự đọc lời đáp của AI (FR-CONV-04), bật tắt ngay trên màn hội thoại.
+  bool soundOn = true;
   bool reminderOn = true;
   String reminderTime = '20:00';
 
@@ -227,8 +227,20 @@ class MockRepository {
 
   Future<Scenario> getScenario(String id) => api.scenario(_session!.token, id);
 
+  // --- Hội thoại. Bốn hàm này đều báo lỗi bằng [ApiException]. ---
+
+  Future<int> startSession(String scenarioId, PracticeMode mode) =>
+      api.startSession(_session!.token, scenarioId, mode);
+
+  Future<Turn> sendTurn(int sessionId, int turnNo, Uint8List audio) =>
+      api.sendTurn(_session!.token, sessionId, turnNo, audio);
+
+  Future<Turn> retryTurn(int turnId) => api.retryTurn(_session!.token, turnId);
+
+  Future<TurnFeedback?> getFeedback(int turnId) =>
+      api.feedback(_session!.token, turnId);
+
   List<Scenario>? _scenariosCache;
-  MockSession? _sessionCache;
   UserProfile? _userProfileCache;
 
   /// Đọc danh sách tình huống từ assets/mock/scenarios.json, cho web quản trị
@@ -243,17 +255,6 @@ class MockRepository {
         .map((item) => Scenario.fromJson(item as Map<String, dynamic>))
         .toList();
     return _scenariosCache!;
-  }
-
-  /// Đọc phiên hội thoại mẫu từ assets/mock/mock_session.json.
-  Future<MockSession> getMockSession() async {
-    if (_sessionCache != null) {
-      return _sessionCache!;
-    }
-    final raw = await rootBundle.loadString('assets/mock/mock_session.json');
-    final decoded = jsonDecode(raw) as Map<String, dynamic>;
-    _sessionCache = MockSession.fromJson(decoded);
-    return _sessionCache!;
   }
 
   /// Đọc hồ sơ người học mẫu từ assets/mock/mock_user.json.

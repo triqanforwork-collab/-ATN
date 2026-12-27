@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
 import '../models/labels.dart';
-import '../models/scenario.dart';
 import '../models/session.dart';
 import 'common_widgets.dart';
 
 /// Góp ý chi tiết một lượt nói (PRAC-04, UR-15), mở dạng bottom sheet.
+/// Chỉ gọi khi lượt đã chấm xong.
 Future<void> showFeedbackSheet(
   BuildContext context, {
   required Turn turn,
-  required Scenario scenario,
+  required List<String> targetVocab,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -21,29 +21,33 @@ Future<void> showFeedbackSheet(
       expand: false,
       initialChildSize: 0.75,
       maxChildSize: 0.95,
-      builder: (context, controller) =>
-          _FeedbackBody(turn: turn, scenario: scenario, controller: controller),
+      builder: (context, controller) => _FeedbackBody(
+        turn: turn,
+        targetVocab: targetVocab,
+        controller: controller,
+      ),
     ),
   );
 }
 
 class _FeedbackBody extends StatelessWidget {
   final Turn turn;
-  final Scenario scenario;
+  final List<String> targetVocab;
   final ScrollController controller;
 
   const _FeedbackBody({
     required this.turn,
-    required this.scenario,
+    required this.targetVocab,
     required this.controller,
   });
 
   @override
   Widget build(BuildContext context) {
-    final a = turn.analysis;
+    final f = turn.feedback!;
     final t = Theme.of(context).textTheme;
-    final errors = a.grammar.errors;
-    final relevant = a.relevance.label == 'relevant';
+    final errors = f.errors;
+    final relevant = f.relevance == 'relevant';
+    final fluency = f.fluency;
 
     return ListView(
       controller: controller,
@@ -79,7 +83,7 @@ class _FeedbackBody extends StatelessWidget {
                     Text('Điểm làm tốt', style: t.titleMedium),
                     const SizedBox(height: 2),
                     Text(
-                      a.positiveNoteVi,
+                      f.praiseVi,
                       style: t.bodySmall?.copyWith(color: AppColors.darkGreen),
                     ),
                   ],
@@ -99,8 +103,7 @@ class _FeedbackBody extends StatelessWidget {
                 title: 'Không có lỗi ngữ pháp',
               )
             else
-              // Luật góp ý: tối đa 3 lỗi mỗi lượt.
-              for (final e in errors.take(3)) _ErrorTile(e),
+              for (final e in errors) _ErrorTile(e),
           ],
         ),
         SectionGroup(
@@ -111,8 +114,8 @@ class _FeedbackBody extends StatelessWidget {
               iconColor: relevant
                   ? AppColors.primaryGreen
                   : AppColors.feedbackAmber,
-              title: Labels.relevance[a.relevance.label] ?? a.relevance.label,
-              subtitle: a.relevance.explanationVi,
+              title: Labels.relevance[f.relevance] ?? f.relevance,
+              subtitle: f.relevanceReasonVi,
             ),
           ],
         ),
@@ -121,12 +124,20 @@ class _FeedbackBody extends StatelessWidget {
           titleTrailing: Text('Nền đậm = đã dùng', style: t.bodySmall),
           padding: const EdgeInsets.all(12),
           children: [
+            Text(
+              f.usedVocab.isEmpty
+                  ? 'Câu này chưa dùng từ nào.'
+                  : 'Câu này dùng: ${f.usedVocab.join(', ')}.',
+              style: t.bodySmall,
+            ),
+            const SizedBox(height: 10),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
-                for (final v in scenario.targetVocab)
-                  TagChip(v, filled: a.vocab.used.contains(v)),
+                // Từ đã dùng ở câu trước cũng tính là đã dùng.
+                for (final v in targetVocab)
+                  TagChip(v, filled: !f.unusedVocab.contains(v)),
               ],
             ),
           ],
@@ -136,10 +147,14 @@ class _FeedbackBody extends StatelessWidget {
           children: [
             GroupTile(
               icon: Icons.speed,
-              title: '${a.fluency.wordsPerMinute} từ/phút',
-              subtitle: a.fluency.longPauses == 0
-                  ? 'Không ngừng dài'
-                  : '${a.fluency.longPauses} lần ngừng dài',
+              title: fluency == null
+                  ? 'Câu ngắn nên chưa đo được'
+                  : '${fluency.wordsPerMinute} từ/phút',
+              subtitle: switch (fluency?.longPauses) {
+                null => 'Nói từ 5 từ trở lên để xem tốc độ',
+                0 => 'Không ngừng dài',
+                final n => '$n lần ngừng dài',
+              },
             ),
           ],
         ),

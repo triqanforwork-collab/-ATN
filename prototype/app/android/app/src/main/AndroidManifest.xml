@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Mic trên thẻ từ vựng: nhận giọng nói bằng dịch vụ của máy. -->
+    <!-- Ghi âm câu nói khi luyện hội thoại; mic trên thẻ từ vựng. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <uses-permission android:name="android.permission.INTERNET"/>
     <application

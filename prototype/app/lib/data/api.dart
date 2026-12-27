@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 
 import '../models/auth_session.dart';
 import '../models/scenario.dart';
+import '../models/session.dart';
 import '../models/user_profile.dart';
 
 /// Địa chỉ máy chủ. Máy chủ thật: thêm `--dart-define=API_URL=https://...` khi build.
@@ -33,7 +34,10 @@ class ApiException implements Exception {
   final String code;
   final String message;
 
-  const ApiException(this.status, this.code, this.message);
+  /// Lượt nói máy chủ đã lưu nhưng AI chưa trả lời được (`llm_unavailable`).
+  final Turn? savedTurn;
+
+  const ApiException(this.status, this.code, this.message, [this.savedTurn]);
 
   @override
   String toString() => 'ApiException($status, $code)';
@@ -138,12 +142,64 @@ class Api {
   // --- Tình huống (backend/app/scenarios.py) ---
 
   Future<List<ScenarioItem>> scenarios(String token) async => [
-    for (final s in await _send('GET', '/scenarios', null, token) as List)
+    for (final s
+        in await _send(_request('GET', '/scenarios', null), token) as List)
       ScenarioItem.fromJson(s as Map<String, dynamic>),
   ];
 
   Future<Scenario> scenario(String token, String id) async =>
       Scenario.fromJson(await _call('GET', '/scenarios/$id', null, token));
+
+  // --- Hội thoại (backend/app/conversation.py) ---
+
+  /// Một lượt nói chờ Whisper rồi chờ lời đáp, máy chủ tự dừng sau 28 giây
+  /// (NFR-03), nên chờ lâu hơn các lời gọi khác.
+  static const _turnTimeout = Duration(seconds: 30);
+
+  /// Bắt đầu phiên luyện, trả về mã phiên.
+  Future<int> startSession(
+    String token,
+    String scenarioId,
+    PracticeMode mode,
+  ) async {
+    final body = await _call('POST', '/sessions', {
+      'scenario_id': scenarioId,
+      'mode': mode.name,
+    }, token);
+    return body['session_id'] as int;
+  }
+
+  /// Gửi bản ghi của một câu. Gửi lại cùng [turnNo] thì không bị tính hai lượt.
+  Future<Turn> sendTurn(
+    String token,
+    int sessionId,
+    int turnNo,
+    Uint8List audio,
+  ) async {
+    final request =
+        http.MultipartRequest('POST', _url('/sessions/$sessionId/turns'))
+          ..fields['turn_no'] = '$turnNo'
+          ..files.add(
+            http.MultipartFile.fromBytes(
+              'audio',
+              audio,
+              filename: 'cau_noi.m4a',
+            ),
+          );
+    final json = await _send(request, token, _turnTimeout);
+    return Turn.fromJson(json as Map<String, dynamic>);
+  }
+
+  /// Gọi lại phần AI còn thiếu của một lượt đã lưu, không phải nói lại.
+  Future<Turn> retryTurn(String token, int turnId) async => Turn.fromJson(
+    await _call('POST', '/turns/$turnId/retry', null, token, _turnTimeout),
+  );
+
+  /// Góp ý của một lượt; null là AI còn đang chấm (mã 202, không có nội dung).
+  Future<TurnFeedback?> feedback(String token, int turnId) async {
+    final body = await _call('GET', '/turns/$turnId/feedback', null, token);
+    return body.isEmpty ? null : TurnFeedback.fromJson(body);
+  }
 
   AuthSession _session(Map<String, dynamic> body) => AuthSession.fromServer(
     body['token'] as String,
@@ -156,28 +212,40 @@ class Api {
     String path,
     Map<String, dynamic>? body, [
     String? token,
+    Duration timeout = _timeout,
   ]) async =>
-      await _send(method, path, body, token) as Map<String, dynamic>? ?? {};
+      await _send(_request(method, path, body), token, timeout)
+          as Map<String, dynamic>? ??
+      {};
+
+  Uri _url(String path) => Uri.parse('$_defaultServer/api/v1$path');
+
+  http.Request _request(
+    String method,
+    String path,
+    Map<String, dynamic>? body,
+  ) => http.Request(method, _url(path))
+    ..headers['Content-Type'] = 'application/json'
+    ..body = body == null ? '' : jsonEncode(body);
+
+  static const _timeout = Duration(seconds: 15);
 
   /// Gửi một lời gọi, trả về JSON đã giải mã, null khi không có nội dung.
   /// Mọi lỗi đều thành [ApiException].
   Future<Object?> _send(
-    String method,
-    String path,
-    Map<String, dynamic>? body, [
+    http.BaseRequest request, [
     String? token,
+    Duration timeout = _timeout,
   ]) async {
-    final request =
-        http.Request(method, Uri.parse('$_defaultServer/api/v1$path'))
-          ..headers['Content-Type'] = 'application/json'
-          ..body = body == null ? '' : jsonEncode(body);
     if (token != null) request.headers['Authorization'] = 'Bearer $token';
 
     final http.Response response;
     try {
-      response = await http.Response.fromStream(
-        await _client.send(request),
-      ).timeout(const Duration(seconds: 15));
+      // Hạn chờ tính cho cả lúc gửi, không chỉ lúc nhận câu trả lời.
+      response = await _client
+          .send(request)
+          .then(http.Response.fromStream)
+          .timeout(timeout);
     } on Exception {
       throw const ApiException(
         0,
@@ -194,11 +262,14 @@ class Api {
       json = null; // máy chủ trung gian trả trang HTML chẳng hạn
     }
     if (response.statusCode >= 400) {
-      final error = json is Map ? json : const {};
+      final error = json is Map<String, dynamic>
+          ? json
+          : const <String, dynamic>{};
       throw ApiException(
         response.statusCode,
         error['code'] as String? ?? 'unknown',
         error['message_vi'] as String? ?? 'Máy chủ gặp lỗi. Bạn thử lại sau.',
+        error.containsKey('turn_id') ? Turn.fromJson(error) : null,
       );
     }
     return json;

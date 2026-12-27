@@ -38,9 +38,7 @@ class SummaryScreen extends StatefulWidget {
 class _SummaryScreenState extends State<SummaryScreen> {
   late final Future<SessionSummary> _future = _loadSummary();
 
-  Future<SessionSummary> _loadSummary() async =>
-      widget.past?.summary ??
-      (await widget.repository.getMockSession()).summary;
+  Future<SessionSummary> _loadSummary() async => widget.past!.summary;
 
   void _finish(bool goHome) {
     final repo = widget.repository;
@@ -204,13 +202,16 @@ class _SummaryScreenState extends State<SummaryScreen> {
                 SectionGroup(
                   title: 'Xem lại từng lượt',
                   children: [
-                    for (final t in widget.turns)
+                    for (final (i, t) in widget.turns.indexed)
                       GroupTile(
                         icon: Icons.record_voice_over_outlined,
-                        title: 'Lượt ${t.index}',
+                        title: 'Lượt ${i + 1}',
                         subtitle: '"${t.userText}"',
-                        onTap: () =>
-                            showFeedbackSheet(context, turn: t, scenario: s),
+                        onTap: () => showFeedbackSheet(
+                          context,
+                          turn: t,
+                          targetVocab: s.targetVocab,
+                        ),
                       ),
                   ],
                 ),

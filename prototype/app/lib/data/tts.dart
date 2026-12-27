@@ -4,6 +4,11 @@ import 'package:flutter_tts/flutter_tts.dart';
 
 final _tts = FlutterTts();
 
+/// Đổi số mỗi lần đọc hoặc ngừng. Bộ đọc của máy mất một lúc để khởi động, nên
+/// trước khi phát phải xem còn cần đọc câu này không: có thể người học đã bấm
+/// micro.
+int _ticket = 0;
+
 /// Đọc [text] bằng giọng tiếng Anh có sẵn trên máy (FR-LRN-07).
 ///
 /// [speed] lấy từ Cài đặt, 1.0 là tốc độ thường. Trên Android và iOS plugin
@@ -11,6 +16,7 @@ final _tts = FlutterTts();
 /// Máy không đọc được thì báo cho người học, không im lặng bỏ qua.
 Future<void> speak(BuildContext context, String text, double speed) async {
   final messenger = ScaffoldMessenger.of(context);
+  final ticket = ++_ticket;
   try {
     if (!kIsWeb && await _tts.isLanguageAvailable('en-US') != true) {
       throw StateError('Máy chưa có giọng tiếng Anh');
@@ -18,7 +24,7 @@ Future<void> speak(BuildContext context, String text, double speed) async {
     await _tts.stop(); // bấm liên tiếp thì đọc lại từ đầu, không xếp hàng
     await _tts.setLanguage('en-US');
     await _tts.setSpeechRate(kIsWeb ? speed : speed * 0.5);
-    await _tts.speak(text);
+    if (ticket == _ticket) await _tts.speak(text);
   } catch (e) {
     debugPrint('TTS lỗi: $e');
     messenger
@@ -36,6 +42,7 @@ Future<void> speak(BuildContext context, String text, double speed) async {
 
 /// Ngừng đọc, để mic không nghe nhầm giọng của máy.
 Future<void> stopSpeaking() async {
+  _ticket++;
   try {
     await _tts.stop();
   } catch (e) {

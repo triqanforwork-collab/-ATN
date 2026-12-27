@@ -189,7 +189,8 @@ def save_recording(path: Path, recording: bytes) -> None:
 def answer(turn: dict) -> Turn:
     if turn["ai_reply"] is None:
         raise ApiError(503, "llm_unavailable", "Dịch vụ AI đang gặp sự cố nên WeeSay chưa trả lời được. "
-                                               "Câu nói của bạn đã được giữ lại.", turn_id=turn["id"])
+                                               "Câu nói của bạn đã được giữ lại.",
+                       turn_id=turn["id"], transcript=turn["transcript"])
     return Turn(turn_id=turn["id"], turn_no=turn["turn_no"], transcript=turn["transcript"], ai_reply=turn["ai_reply"])
 
 

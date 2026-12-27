@@ -455,6 +455,7 @@ async def main() -> None:
     answers |= {"roleplay": down, "analysis": down}
     r = await retry(turn["turn_id"])
     assert failed(r, 503, "llm_unavailable") and r.json()["turn_id"] == turn["turn_id"]
+    assert r.json()["transcript"], "ứng dụng cần câu đã nhận dạng để hiện lại cho người học"
     failed(await feedback(turn["turn_id"]), 503, "llm_unavailable")
     #     Người học nói câu khác rồi mới gửi lại: AI trả lời theo hội thoại tới đúng lượt đó, không thấy câu nói sau.
     answers |= {"whisper": heard("Never mind."), "roleplay": "OK.", "analysis": graded("Never mind.")}

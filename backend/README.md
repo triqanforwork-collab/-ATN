@@ -50,7 +50,7 @@ Quên mật khẩu bằng số điện thoại thì mã hiện trong log (`SMS g
 2. Mở http://127.0.0.1:8000/docs, bấm vào `POST /api/v1/sessions`, bấm **Try it out**, thay nội dung bằng `{"scenario_id": "restaurant_order", "mode": "practice"}` rồi bấm **Execute**. Nhớ số `session_id` trong phần trả về.
 3. Bấm vào `POST /api/v1/sessions/{session_id}/turns`, bấm **Try it out**, điền `session_id`, chọn tệp ở ô `audio`, để `turn_no` là 1 rồi bấm **Execute**. Khoảng 2 giây sau có câu đã nhận dạng và lời đáp của AI. Nói câu tiếp theo thì tăng `turn_no` thêm 1.
 4. Bấm vào `GET /api/v1/turns/{turn_id}/feedback`, điền `turn_id` vừa nhận. Mã 202 là đang chấm, chờ một giây rồi bấm lại; mã 200 kèm góp ý.
-5. Bước 3 hoặc 4 báo `llm_unavailable` là AI hỏng, câu nói vẫn được giữ. Bấm vào `POST /api/v1/turns/{turn_id}/retry`, điền `turn_id` để gọi lại phần còn thiếu, không phải ghi âm lại. Góp ý thì lấy như bước 4.
+5. Bước 3 hoặc 4 báo `llm_unavailable` là AI hỏng, câu nói vẫn được giữ (bước 3 báo kèm `turn_id` và câu đã nhận dạng để ứng dụng hiện lại). Bấm vào `POST /api/v1/turns/{turn_id}/retry`, điền `turn_id` để gọi lại phần còn thiếu, không phải ghi âm lại. Góp ý thì lấy như bước 4.
 
 Bản ghi được gửi tới Groq, câu nói được gửi tới Google. Khóa miễn phí thì chỉ nói nội dung thử, đừng nói thông tin riêng của mình hay của người khác.
 

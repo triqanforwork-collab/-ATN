@@ -1,0 +1,293 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:speaking_practice_prototype/core/theme/app_theme.dart';
+import 'package:speaking_practice_prototype/data/mock_repository.dart';
+import 'package:speaking_practice_prototype/data/recorder.dart';
+import 'package:speaking_practice_prototype/models/scenario.dart';
+import 'package:speaking_practice_prototype/screens/conversation_screen.dart';
+
+import 'fake_server.dart';
+
+/// Micro giả: ghi lại các lệnh đã nhận.
+class FakeRecorder implements Recorder {
+  final List<String> log = [];
+  bool permitted = true;
+  bool silent = false;
+
+  /// Người học bấm gì ở hộp thoại xin quyền của máy.
+  bool willPermit = true;
+
+  @override
+  Future<bool> allowed({bool ask = false}) async {
+    if (ask) permitted = willPermit;
+    return permitted;
+  }
+
+  @override
+  Future<void> start() async => log.add('start');
+  @override
+  Future<Uint8List?> stop() async {
+    log.add('stop');
+    return silent ? null : Uint8List.fromList([1, 2, 3]);
+  }
+
+  @override
+  Future<void> cancel() async => log.add('cancel');
+  @override
+  Future<void> dispose() async {}
+}
+
+// PB-31: luyện nói bằng giọng, từ câu mở đầu tới lúc kết thúc.
+void main() {
+  const heard = 'I want table for two.';
+  const reply = 'Sure! Follow me, please.';
+  final mic = find.byKey(const ValueKey('mic'));
+
+  late FakeServer server;
+  late MockRepository repo;
+  late FakeRecorder recorder;
+  late List<String> spoken;
+  late Object? result;
+
+  setUp(() async {
+    server = FakeServer();
+    repo = server.repository();
+    recorder = FakeRecorder();
+    spoken = [];
+    result = null;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(const MethodChannel('flutter_tts'), (
+          c,
+        ) async {
+          if (c.method == 'speak') spoken.add(c.arguments as String);
+          return c.method == 'isLanguageAvailable' ? true : 1;
+        });
+    await repo.saveSession(await server.api.login('a', 'b'));
+    server.calls.clear();
+  });
+
+  Future<void> open(
+    WidgetTester tester, {
+    PracticeMode mode = PracticeMode.practice,
+  }) async {
+    tester.view.physicalSize = const Size(400, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final scenario = Scenario.fromJson(server.scenarios.first);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () async => result = await Navigator.of(context).push(
+              MaterialPageRoute<bool>(
+                builder: (_) => ConversationScreen(
+                  repository: repo,
+                  scenario: scenario,
+                  mode: mode,
+                  recorder: recorder,
+                ),
+              ),
+            ),
+            child: const Text('mở'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('mở'));
+    await tester.pumpAndSettle();
+  }
+
+  /// Giữ nút micro [hold] giây rồi thả. Đồng hồ thật nên chờ bằng runAsync.
+  Future<void> say(WidgetTester tester, {int holdMs = 600}) async {
+    final finger = await tester.startGesture(tester.getCenter(mic));
+    await tester.pump();
+    await tester.runAsync(
+      () => Future<void>.delayed(Duration(milliseconds: holdMs)),
+    );
+    await tester.pump();
+    await finger.up();
+    await tester.pumpAndSettle();
+  }
+
+  Iterable<String?> turnNumbers() => server.calls
+      .where((c) => c.$1.endsWith('/turns'))
+      .map((c) => c.$2['turn_no'] as String?);
+
+  testWidgets('Câu mở đầu, giữ nút để nói, hiện câu đã nhận dạng và lời đáp, '
+      'đọc lời đáp, đếm mốc', (tester) async {
+    server.turns.add(sampleTurn(1, heard, reply));
+    server.feedback[1] = null; // còn đang chấm
+    await open(tester);
+    final opening = server.scenarios.first['opening_line'] as String;
+    expect(find.text(opening), findsOneWidget);
+    expect(spoken, [opening]);
+    expect(find.text('0/5'), findsOneWidget);
+
+    server.delay = const Duration(milliseconds: 300);
+    final finger = await tester.startGesture(tester.getCenter(mic));
+    await tester.pump();
+    expect(find.text('Đang nghe… thả ra để gửi'), findsOneWidget);
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 600)),
+    );
+    await finger.up();
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Đang xử lý…'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump();
+    expect(find.text('Đang xử lý…'), findsNothing);
+    expect(find.text(heard), findsOneWidget);
+    expect(find.text(reply), findsOneWidget);
+    expect(spoken.last, reply);
+    expect(find.text('0/5'), findsOneWidget);
+
+    // AI chấm xong ở lần hỏi sau: số mốc tăng.
+    server.feedback[1] = sampleFeedback(milestones: ['m1', 'm2']);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.text('2/5'), findsOneWidget);
+    expect(turnNumbers(), ['1']);
+  });
+
+  testWidgets('Tắt giọng đọc thì lời đáp không đọc nữa', (tester) async {
+    server.turns.add(sampleTurn(1, heard, reply));
+    server.feedback[1] = sampleFeedback();
+    await open(tester);
+    await tester.tap(find.byTooltip('Tắt giọng đọc'));
+    await tester.pumpAndSettle();
+    await say(tester);
+    expect(find.text(reply), findsOneWidget);
+    expect(spoken, hasLength(1)); // chỉ câu mở đầu
+    expect(find.byTooltip('Bật giọng đọc'), findsOneWidget);
+  });
+
+  testWidgets('Chạm nhầm nút, không nghe thấy lời nói: không tính lượt', (
+    tester,
+  ) async {
+    await open(tester);
+    await say(tester, holdMs: 0);
+    expect(recorder.log, ['start', 'cancel']);
+    expect(find.textContaining('giữ nút trong lúc nói'), findsOneWidget);
+    expect(turnNumbers(), isEmpty);
+
+    recorder.silent = true;
+    await say(tester);
+    expect(find.textContaining('Mình chưa nghe rõ'), findsOneWidget);
+    expect(turnNumbers(), isEmpty); // im lặng thì không gửi đi
+
+    recorder.silent = false;
+    server.turns.add((422, 'no_speech'));
+    await say(tester);
+    expect(find.text('Lỗi no_speech.'), findsOneWidget);
+    expect(find.text('Gửi lại'), findsNothing);
+    expect(find.text('Giữ để nói'), findsOneWidget);
+  });
+
+  testWidgets('Mất mạng: giữ bản ghi, gửi lại đúng câu đó; nói câu khác thì '
+      'là lượt mới', (tester) async {
+    await open(tester);
+    server.error = (0, '', '');
+    await say(tester);
+    expect(find.text('Chưa xử lý được câu này'), findsOneWidget);
+    expect(find.textContaining('Không kết nối được máy chủ'), findsOneWidget);
+
+    server.turns.add((503, 'stt_unavailable'));
+    await tester.tap(find.text('Gửi lại'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lỗi stt_unavailable.'), findsOneWidget);
+    expect(turnNumbers(), ['1', '1']);
+
+    await tester.tap(find.text('Nói câu khác'));
+    await tester.pumpAndSettle();
+    server.turns.add(sampleTurn(2, heard, reply));
+    server.feedback[2] = sampleFeedback();
+    await say(tester);
+    expect(find.text(reply), findsOneWidget);
+    expect(turnNumbers(), ['1', '1', '2']);
+  });
+
+  testWidgets('Mọi mô hình AI lỗi: hiện câu đã lưu, gửi lại chỉ gọi phần còn '
+      'thiếu', (tester) async {
+    await open(tester);
+    server.turns.add((503, 'llm_unavailable'));
+    await say(tester);
+    expect(find.text(heard), findsOneWidget);
+    expect(find.text('Lỗi llm_unavailable.'), findsOneWidget);
+    expect(spoken, hasLength(1)); // không có lời đáp giả nào
+
+    server.turns.add(sampleTurn(1, heard, reply));
+    server.feedback[1] = sampleFeedback(milestones: ['m1']);
+    await tester.tap(find.text('Gửi lại'));
+    await tester.pumpAndSettle();
+    expect(server.paths, contains('/turns/1/retry'));
+    expect(turnNumbers(), ['1']);
+    expect(find.text(heard), findsOneWidget);
+    expect(find.text(reply), findsOneWidget);
+    expect(find.text('Chưa xử lý được câu này'), findsNothing);
+    expect(find.text('1/5'), findsOneWidget);
+  });
+
+  testWidgets('Xin quyền micro: từ chối thì chỉ đường, cho phép thì nói được', (
+    tester,
+  ) async {
+    recorder
+      ..permitted = false
+      ..willPermit = false;
+    await open(tester);
+    await say(tester);
+    expect(find.text('WeeSay cần dùng micro'), findsOneWidget);
+    await tester.tap(find.text('Cho phép'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('trong Cài đặt của máy'), findsOneWidget);
+    expect(recorder.log, isEmpty);
+
+    recorder.willPermit = true;
+    await say(tester);
+    await tester.tap(find.text('Cho phép'));
+    await tester.pumpAndSettle();
+    server.turns.add(sampleTurn(1, heard, reply));
+    server.feedback[1] = sampleFeedback();
+    await say(tester);
+    expect(find.text(reply), findsOneWidget);
+  });
+
+  testWidgets('Đủ mốc thì gợi ý kết thúc; chưa đủ thì hỏi lại', (tester) async {
+    server.turns.add(sampleTurn(1, heard, reply));
+    server.feedback[1] = sampleFeedback(milestones: ['m1']);
+    await open(tester);
+    await say(tester);
+    await tester.binding.handlePopRoute(); // nút quay lại của máy
+    await tester.pumpAndSettle();
+    expect(find.textContaining('mới hoàn thành 1/5 mốc'), findsOneWidget);
+    await tester.tap(find.text('Nói tiếp'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ConversationScreen), findsOneWidget);
+
+    server.turns.add(sampleTurn(2, 'Bye.', 'Goodbye!'));
+    server.feedback[2] = sampleFeedback(milestones: ['m2', 'm3', 'm4', 'm5']);
+    await say(tester);
+    expect(find.text('Bạn đã hoàn thành cả 5 mốc!'), findsOneWidget);
+    expect(find.text('5/5'), findsOneWidget);
+    await tester.tap(find.text('Kết thúc'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ConversationScreen), findsNothing);
+    expect(result, isTrue);
+  });
+
+  testWidgets('Chưa bắt đầu được phiên thì báo và thử lại', (tester) async {
+    server.error = (503, 'db_unavailable', 'Máy chủ chưa sẵn sàng.');
+    await open(tester);
+    expect(find.text('Máy chủ chưa sẵn sàng.'), findsOneWidget);
+    expect(mic, findsNothing);
+    await tester.tap(find.text('Thử lại'));
+    await tester.pumpAndSettle();
+    expect(find.text('Giữ để nói'), findsOneWidget);
+    await tester.tap(find.text('Kết thúc')); // chưa nói câu nào
+    await tester.pumpAndSettle();
+    expect(find.byType(ConversationScreen), findsNothing);
+  });
+}
