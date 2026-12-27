@@ -3,14 +3,43 @@
 Bản chụp ngắn của Google Sheet "Tiến độ đồ án tốt nghiệp" cho agent không đọc được Sheet. Lệch nhau thì theo Sheet:
 https://docs.google.com/spreadsheets/d/1qoR48O5YfPbe9g1Nq3n3hfsmzd9y-R3H5yKsKuLvH9s/edit
 
-**Đồng bộ lần cuối:** 27/12/2026 (Claude Code).
+**Đồng bộ lần cuối:** 28/12/2026 (Claude Code).
 
 ## Sprint hiện tại
 
-- **Sprint 2** (15/12 – 28/12/2026), còn 1 ngày. Mục tiêu: phân tích yêu cầu (BPMN, yêu cầu, use case, user story, ma trận truy vết, kiểm chứng bằng prototype), viết chương tổng quan.
+- **Sprint 2** (15/12 – 28/12/2026), hết hôm nay (28/12). Mục tiêu: phân tích yêu cầu (BPMN, yêu cầu, use case, user story, ma trận truy vết, kiểm chứng bằng prototype), viết chương tổng quan.
 - Cam kết 20 điểm, đã xong 18 (90%): PB-11..PB-15, PB-54 sinh viên duyệt ngày 27/12. **Chưa đóng sprint 2**: PB-16 giữ "Đang làm" ở sprint 2, chờ buổi xem với cô (sinh viên chốt 27/12). Toàn dự án: 65/216 điểm (30%, gồm sprint 3, PB-20, PB-21, PB-24 của sprint 4 và cả sprint 5 làm xong sớm), vận tốc trung bình 7,5 điểm/sprint.
 - Sprint 1 đã kết thúc: xong 10/16 điểm (PB-05, PB-06, PB-08, PB-09), PB-07, PB-10 còn "Đang làm". Sprint 0: 5/7 điểm, còn PB-01 chờ GVHD.
 - Sprint 3 (29/12/2026 – 11/01/2027): kiến trúc, CSDL, JSON Schema, cam kết 8 điểm. Xong sớm 8/8 điểm: PB-17, PB-18, PB-19 sinh viên duyệt ngày 27/12. Sprint 4 đã xong sớm 11/19 điểm (PB-20, PB-21, PB-24), còn PB-22, PB-23, PB-55. Sprint 5 đã xong sớm 13/13 điểm (PB-25..PB-28). Kế hoạch: `Docs/superpowers/plans/2026-12-26-sprint-3-thiet-ke.md`.
+
+## Đợt làm đêm 27–28/12/2026: PB-27 đến PB-34
+
+**Đã xong, chờ sinh viên duyệt** (Sheet để "Đang làm"): PB-29, PB-30, PB-31, PB-32, PB-33, PB-34, tổng 24 điểm. PB-27, PB-28 sinh viên đã duyệt từ tối 27/12. Tất cả commit nằm trên máy, chưa push.
+
+Đã kiểm tra: 74 bài kiểm tra ứng dụng và bốn tệp kiểm tra máy chủ đạt, `flutter analyze` sạch. Đã nói thử nhiều phiên trên máy ảo Pixel 7 bằng giọng máy, qua Whisper và Gemini thật; điểm tổng kết của 3 phiên khớp số cộng tay.
+
+**Chưa thử:** micro thật, loa thật, giọng người Việt, iOS. Trạng thái "AI hỏng" và "chưa chấm được" mới thử bằng AI giả.
+
+**Sáng mai cần sinh viên chốt:**
+
+1. Cách quy đổi điểm tổng kết ra 0–100 (bảng ở `backend/README.md`, mục "Điểm tổng kết tính thế nào"). Đang dùng tạm: ngữ pháp 100 trừ 25 mỗi lỗi; mức độ phù hợp 100/50/0; từ vựng là phần trăm từ mục tiêu đã dùng; trôi chảy bằng số từ/phút, tối đa 100, trừ 10 mỗi lần ngừng dài. Nói từ 100 từ/phút là được 100 điểm trôi chảy, nên tiêu chí này dễ đạt tối đa.
+2. Danh sách "Xem lại từng lượt" đang hiện ở cả hai chế độ, trong khi SRS chỉ đòi ở chế độ mô phỏng. Giữ hay chỉ để ở chế độ mô phỏng?
+
+**Sáng mai cần sinh viên thử,** trên điện thoại thật nếu được (cách nối điện thoại vào máy chủ ở `backend/README.md`, mục "Chạy ứng dụng với máy chủ này"; Claude chưa thử được bước này vì không có điện thoại):
+
+1. Làm khảo sát, chọn Để sau ở màn đồng ý, rồi làm lại khảo sát trong Cài đặt (PB-29).
+2. Mở vài tình huống, đổi chế độ mặc định trong Cài đặt (PB-30).
+3. Nói một phiên luyện tập: nói ngay lúc vừa giữ nút xem có mất chữ đầu không, nói nhỏ, nói chỗ ồn, nghe giọng đọc (PB-31). Nói một câu đúng, một câu sai rồi bấm chấm (PB-32).
+4. Nói một phiên mô phỏng, mở từng lượt ở tổng kết (PB-33), cộng tay lại điểm (PB-34).
+
+**Cần biết:**
+
+- Máy ảo `Pixel_7_Google` bị đơ từ khoảng 23:50, không nhận lệnh. Claude không tắt vì không phải máy do Claude bật: tắt đi mở lại, rồi cài bản mới bằng `flutter run`. Phần cuối (PB-32 đến PB-34) Claude thử trên bản sao tạm của `Pixel_7-mayao` (Android 34), đã tắt.
+- CSDL dev còn tài khoản thử `may.ao@example.com` cùng 8 phiên và bản ghi giọng máy, xóa được bất cứ lúc nào.
+- Groq miễn phí chỉ cho 10 lượt/phút, 100 lượt/ngày.
+- Gemini chấm sai 2 lần khi nói thử, đã ghi ở tab "Thử nghiệm prompt": một câu lạc đề bị sửa "Yesterday" thành "Today" mà bỏ sót lỗi thì; mốc "Đưa giấy tờ tùy thân" được tính khi người học chưa đưa. Chưa sửa prompt vì phải chỉnh trên tập dev.
+- Tắt ứng dụng giữa phiên thì phiên đó không vào lịch sử, vì chưa bấm Kết thúc.
+- Mục "Lỗi hay gặp" ở trang chủ và xu hướng lỗi ở Lịch sử để trống tới PB-39, kể cả khi đã luyện.
 
 ## Việc đang làm
 
@@ -40,6 +69,11 @@ Trạng thái theo Sheet. Cột "Agent" là phân công đề xuất (Sheet chư
 | PB-26 | Endpoint lượt nói: Whisper rồi gọi song song nhập vai và phân tích | Xong (Sprint 5) | Claude | Dựng xong 27/12 (`fb80510`, `6b47518`). 3 API: bắt đầu phiên, gửi lượt nói, lấy góp ý. Chạy thật một hội thoại 6 lượt bằng giọng máy: lời đáp sau 1,2–2,9 giây, bắt đúng 3 lỗi cài sẵn, không báo nhầm câu đúng. Chưa thử với giọng người Việt. Sinh viên xem qua, đồng ý (27/12) |
 | PB-27 | Thời gian chờ, thử lại, ghi `llm_calls`, gửi lại lượt hỏng | Xong (Sprint 5) | Claude | 27/12 (`e0f9ef3`): chờ 12 giây mỗi lời gọi, thử lại tối đa 2 lần, cả lượt dừng sau 28 giây; `POST /turns/{id}/retry` chỉ gọi phần còn thiếu. Chạy thật đạt, gặp một lỗi 503 thật của Gemini và lần thử lại cứu được |
 | PB-28 | Tốc độ nói và số lần ngừng dài | Xong (Sprint 5) | Claude | 27/12 (`5acf4f7`): khớp 5 mẫu tính tay; chạy thật ra 115 từ/phút, 1 lần ngừng dài đúng như tệp thử. Ngưỡng do sinh viên chốt. Chưa thử với giọng người Việt |
+| PB-29 | Khảo sát đầu vào | Đang làm (Sprint 6) | Claude | Chờ sinh viên duyệt. `657331c`: `PUT /me/survey`, trang chủ gợi ý theo trình độ và mục tiêu vừa chọn |
+| PB-30 | Danh sách và chi tiết tình huống | Đang làm (Sprint 6) | Claude | Chờ sinh viên duyệt. `2b19037`: `GET /scenarios`, `GET /scenarios/{id}`, chọn chế độ phản hồi |
+| PB-31 | Luyện nói bằng giọng | Đang làm (Sprint 6) | Claude | Chờ sinh viên duyệt và thử bằng micro thật. `551e56d` |
+| PB-32 | Chấm xanh, vàng và góp ý | Đang làm (Sprint 6) | Claude | Chờ sinh viên duyệt. `ca3113f` |
+| PB-33, PB-34 | Chế độ mô phỏng thực tế; tổng kết phiên, lịch sử | Đang làm (Sprint 6, 7) | Claude | Chờ sinh viên duyệt và chốt cách tính điểm. `8bfacb4`, chung một commit vì chế độ mô phỏng xem góp ý ở trang tổng kết |
 | PB-54 | Chương tổng quan | Xong (Sprint 2) | Claude | Chương 1 viết đủ (`79185c2`); đã duyệt |
 | PB-55 | Chương phân tích và thiết kế | Đang làm (Sprint 4) | Claude | Mục 2.1, 2.2.2, 2.3, 2.5–2.7 (`36693c9`), 2.4 và 2.9 (`ec6596d`) làm trước; còn 2.2.1, 2.2.3, 2.8, 2.10–2.12 |
 | PB-61..PB-67 | Chuỗi ngày học, lộ trình ôn tập (từ vựng, ngữ pháp, IPA), lịch sử bài ôn, cài đặt, đăng xuất | Đang làm | Claude | Prototype xong (commit `0c738ac`), bố cục gọn (`a90fdf5`); PB-62..64: nút nghe phát tiếng thật, tiến độ lưu trên máy (24/12); PB-62: làm lại phần từ vựng thành lộ trình có học thẻ, luyện tập, nghe viết, nút nói (25/12), mockup Figma đã vẽ theo (26/12); còn nội dung đầy đủ (PB-68) và backend ở sprint 6–8 |
@@ -51,10 +85,10 @@ Trạng thái theo Sheet. Cột "Agent" là phân công đề xuất (Sheet chư
 
 - PB-01 chờ GVHD chốt bản đề cương cuối.
 - Sprint 2, còn mở (cập nhật 27/12/2026): (1) 4 số vẫn ghi "đề xuất, chưa chốt" trong SRS vì chưa hỏi sinh viên: 19/20 câu tấn công (NFR-06), tệp ghi âm 5 MB (mục 6.3), web quản trị từ 1024 điểm ảnh (NFR-13), 4 bài từ vựng mỗi cấp (FR-LRN-09; A2 mới có 3 bài); (2) Gemini 3.5 Flash-Lite giá 0,30/2,50 USD mỗi 1 triệu token vào/ra, GPT-6 Luna và Claude Haiku 5.5 là 0,10/0,50: xem lại mô hình chính theo số liệu chương 4; (3) điểm PB-25, PB-29, PB-65: xem lại khi lập sprint tương ứng; (4) mục 2.2.1 và 2.2.3 của báo cáo chưa có việc trong backlog.
-- Link Drive của TL-05, TL-06 (tab Tài liệu) chưa được tải bản mới lên: bản gốc trong repo là SRS v0.10 và báo cáo ngày 27/12/2026. Chỉ upload khi sinh viên yêu cầu.
+- Link Drive của TL-05, TL-06 (tab Tài liệu) chưa được tải bản mới lên: bản gốc trong repo là SRS v0.11 (28/12/2026) và báo cáo ngày 27/12/2026; tab Tài liệu còn ghi SRS v0.10. Chỉ upload khi sinh viên yêu cầu.
 - PB-09, NFR-01: gói Free của Groq cho `whisper-large-v3-turbo` giới hạn 10 lượt/phút, 100 lượt/ngày, 1.800 giây âm thanh/giờ, 7.200 giây/ngày (xem ngày 27/12/2026). Đủ để thử PB-09; đo 100 lượt cho NFR-01 là hết một ngày; đợt 10–15 người dùng thử phải lên gói Developer, cũng là yêu cầu của NFR-09.
 - Figma cũ hơn app từ 27/12/2026: LEARN-01a (số chủ điểm ngữ pháp), PRAC-02 (khối "Dịch vụ nhận dữ liệu"), ACC-02a (câu về thiết bị khác), ADM-07 (tên mô hình, ghi chú dữ liệu người dùng thật), màn đăng ký (ô xác nhận độ tuổi), chưa có màn hỏi tên khi lần đầu vào bằng Google. Sửa khi vẽ lại Figma.
-- Khi làm backend và nối app (Claude): (1) PB-29: `PUT /me/consent` đã làm ở PB-25; khi có `PUT /me/survey` thì bỏ danh sách `surveyed_accounts` trong `mock_repository.dart` (máy tự nhớ tài khoản nào đã khảo sát); tiến độ ôn tập vẫn một bộ cho cả máy, người thứ hai đăng nhập và làm khảo sát thì tiến độ của người trước bị xóa; (2) PB-41: mô hình chính treo thì hai lần chờ 12 giây đã hết gần cả 28 giây của lượt, mô hình dự phòng không còn giờ để chạy, trong khi NFR-02 đòi thử đủ 2 lần rồi mới chuyển. Sinh viên chốt 27/12/2026: hết thời gian chờ thì chuyển ngay sang dự phòng, lỗi trả về nhanh vẫn thử lại 2 lần; NFR-02, FR-ADM-26 trong SRS sửa ở đợt web quản trị; (3) PB-31..PB-34: đổi tên trường trong `prototype/app/lib/models/session.dart` theo SRS mục 6.3 (`positive_note_vi` → `praise_vi`, `vocab.missed` → `vocab.unused`, `milestones_completed` → `milestones_reached`…) và bỏ `overall_comment_vi` vì không màn nào hiện; (4) PB-40: cần nhớ lần đã hỏi lên trình độ để không hỏi lặp lại; (5) PB-47: prompt nhập vai có các biến trong ngoặc nhọn (`{ai_role}`, `{milestone_plan}`…), trước khi lưu phải kiểm tra đủ biến và không có ngoặc nhọn lạ, nếu không mọi lượt nói của phiên mới đều lỗi; (6) PB-48: nút Xóa tài khoản trong ứng dụng mới xóa dữ liệu trên máy và đăng xuất, tài khoản trên máy chủ vẫn còn, phải nối `DELETE /me` trước khi cho người dùng thật thử; xóa tài khoản thì xóa cả thư mục bản ghi `/data/audio/<mã người học>`; (7) PB-52: Whisper trả từng từ kèm dấu câu ("Yes,", "old,") và viết số bằng chữ số ("seven" thành "7"), chuẩn hóa trước khi tính WER; luật nhận ra bản ghi không có lời nói (`stt.py`) rút từ giọng máy, kiểm lại với giọng thật; (8) PB-35: có dữ liệu thật thì đổi CSDL bằng migration, không tạo lại CSDL; chỉ chạy một tiến trình máy chủ; sao lưu cả volume `recordings`; chặn tệp quá 5 MB ngay ở nginx.
+- Khi làm backend và nối app (Claude): (1) tiến độ ôn tập vẫn một bộ cho cả máy, người thứ hai đăng nhập và làm khảo sát thì tiến độ của người trước bị xóa; (2) PB-41: mô hình chính treo thì hai lần chờ 12 giây đã hết gần cả 28 giây của lượt, mô hình dự phòng không còn giờ để chạy, trong khi NFR-02 đòi thử đủ 2 lần rồi mới chuyển. Sinh viên chốt 27/12/2026: hết thời gian chờ thì chuyển ngay sang dự phòng, lỗi trả về nhanh vẫn thử lại 2 lần; NFR-02, FR-ADM-26 trong SRS sửa ở đợt web quản trị; (3) PB-16: ứng dụng không còn dữ liệu mẫu cho luyện nói, cần bản prototype cũ để cô xem mà không có máy chủ thì dựng từ commit trước `657331c`; (4) PB-40: cần nhớ lần đã hỏi lên trình độ để không hỏi lặp lại; (5) PB-47: prompt nhập vai có các biến trong ngoặc nhọn (`{ai_role}`, `{milestone_plan}`…), trước khi lưu phải kiểm tra đủ biến và không có ngoặc nhọn lạ, nếu không mọi lượt nói của phiên mới đều lỗi; (6) PB-48: nút Xóa tài khoản trong ứng dụng mới xóa dữ liệu trên máy và đăng xuất, tài khoản trên máy chủ vẫn còn, phải nối `DELETE /me` trước khi cho người dùng thật thử; xóa tài khoản thì xóa cả thư mục bản ghi `/data/audio/<mã người học>`; (7) PB-52: Whisper trả từng từ kèm dấu câu ("Yes,", "old,") và viết số bằng chữ số ("seven" thành "7"), chuẩn hóa trước khi tính WER; luật nhận ra bản ghi không có lời nói (`stt.py`) rút từ giọng máy, kiểm lại với giọng thật; (8) PB-35: có dữ liệu thật thì đổi CSDL bằng migration, không tạo lại CSDL; chỉ chạy một tiến trình máy chủ; sao lưu cả volume `recordings`; chặn tệp quá 5 MB ngay ở nginx.
 - Thêm thư viện Flutter mới mà bản web báo `MissingPluginException`: xóa `prototype/app/.dart_tool/flutter_build` rồi `flutter build web` lại, vì Flutter dùng danh sách thư viện cũ trong bộ đệm.
 - Đăng nhập Google trên máy ảo: dùng `Pixel_7_Google` (Pixel 7, Android 37, có Play Store, dịch vụ Google 26.11). Ngày 27/12/2026 bấm nút trên máy này hiện bảng chọn tài khoản rồi tới màn đăng nhập của Google; `Pixel_7-mayao` và `flutter_emulator` (Android 34) thì hỏng, vì dịch vụ Google 23.18 không đọc được kiểu yêu cầu mới (log: "Failed to parse BeginGetCustomCredentialOption"), thêm tài khoản cũng không hết. Lần bật đầu tiên máy chậm vài phút, bảng của Google có thể tự đóng, bấm lại là được.
 - Rà soát bảo mật (sprint 9): chưa giới hạn tần suất theo địa chỉ mạng cho đăng ký, xin OTP và đăng nhập Google; mới chặn theo từng tài khoản.
@@ -157,3 +191,4 @@ Mỗi phiên thêm một dòng ở cuối: ngày | agent | mã PB | đã làm | 
 - 27/12/2026 | Claude Code | PB-12, PB-26, PB-27, PB-28 | Sinh viên yêu cầu cập nhật các chỗ cũ trên Sheet: tab Tài liệu (URD v1.7, SRS v0.10, 48 API), cột Kết quả của PB-12 (103 yêu cầu chức năng, còn 4 số chưa chốt), Nhật ký thêm PB-26..PB-28. PB-27, PB-28 trên Sheet đang là "Đang làm" vì phiên làm PB-27..PB-34 ghi lại theo lời dặn của sinh viên, còn bảng ở trên ghi "Xong": chờ sinh viên chọn | commit này
 - 27/12/2026 | Claude Code | PB-27, PB-28 | Sinh viên chọn "Ghi lại Xong": Sheet và bảng ở trên cùng ghi "Xong", toàn dự án 65/216 điểm; cột Kết quả giữ bản có phiếu kiểm 5 mẫu `Docs/Kiem_tay_do_troi_chay_PB28.md` | commit này
 - 27/12/2026 | Claude Code | PB-42..PB-45, PB-47 | Nghiên cứu và lên kế hoạch web quản trị: `Docs/superpowers/specs/2026-12-27-web-quan-tri-design.md`, `Docs/superpowers/plans/2026-12-27-web-quan-tri.md` (10 task, 16 điểm), chờ sinh viên duyệt. Sinh viên chốt: PB-46 làm cùng PB-41, AI treo thì chuyển mô hình ngay, bỏ temperature, 30 phút hết phiên, 20 dòng mỗi trang, cảnh báo từ 1%. Chưa viết mã, SRS chưa sửa | commit này
+- 28/12/2026 | Claude Code | PB-29..PB-34 | Làm qua đêm theo lời dặn của sinh viên: khảo sát, tình huống, luyện nói, góp ý, chế độ mô phỏng, tổng kết và lịch sử đều chạy với máy chủ thật; bỏ hồ sơ người học mẫu. Thử trên máy ảo Pixel 7 thấy và sửa một lỗi: mở tình huống từ danh sách Tất cả thì nút Về trang chủ dừng ở danh sách. SRS v0.11 (cách tính điểm ghi "đề xuất, chưa chốt"), AGENTS.md. Sheet: trạng thái, Kết quả, Nhật ký, Thử nghiệm prompt. Chưa push | 657331c, 2b19037, 551e56d, ca3113f, 8bfacb4, commit này

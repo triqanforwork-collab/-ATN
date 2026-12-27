@@ -55,6 +55,20 @@ Quên mật khẩu bằng số điện thoại thì mã hiện trong log (`SMS g
 
 Bản ghi được gửi tới Groq, câu nói được gửi tới Google. Khóa miễn phí thì chỉ nói nội dung thử, đừng nói thông tin riêng của mình hay của người khác.
 
+## Chạy ứng dụng với máy chủ này
+
+Máy ảo Android: chạy `flutter run` trong `prototype/app/` là đủ, ứng dụng tự gọi `http://10.0.2.2:8000` (địa chỉ của máy tính nhìn từ máy ảo).
+
+Điện thoại thật: máy chủ dev chỉ nhận kết nối từ chính máy tính, nên cắm cáp USB, bật gỡ lỗi USB, rồi cho điện thoại mượn cổng 8000 của máy tính. Rút cáp thì chạy lại lệnh đầu.
+
+```powershell
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" -d reverse tcp:8000 tcp:8000
+```
+
+```powershell
+flutter run --dart-define=API_URL=http://127.0.0.1:8000
+```
+
 ## Lệnh hay dùng
 
 | Việc | Lệnh |
