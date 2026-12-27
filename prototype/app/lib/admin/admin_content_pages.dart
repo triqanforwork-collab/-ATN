@@ -52,9 +52,9 @@ class _ScenariosPageState extends State<ScenariosPage> {
       context,
       title: 'Xóa tình huống?',
       message:
-          'Xóa "${s.titleVi}" khỏi kho. ${fmtInt(sessions)} phiên luyện cũ '
-          'vẫn giữ nhưng người học không chọn được tình huống này nữa, và bạn '
-          'không khôi phục được. '
+          'Người học không chọn được "${s.titleVi}" nữa và bạn không khôi '
+          'phục được. '
+          '${sessions == 0 ? '' : '${fmtInt(sessions)} phiên luyện cũ vẫn giữ. '}'
           'Muốn tạm ngưng thì dùng "Ẩn khỏi ứng dụng".',
       confirmLabel: 'Xóa',
       danger: true,
@@ -132,11 +132,13 @@ class _ScenariosPageState extends State<ScenariosPage> {
                       DataRow(
                         onSelectChanged: (_) => _edit(reload, s),
                         cells: [
-                          DataCell(TwoLineCell(s.titleVi, s.titleEn)),
-                          DataCell(LevelBadge(s.level)),
-                          DataCell(Text(Labels.goal(s.goal))),
                           DataCell(
-                            CellText('${s.aiRole} / ${s.userRole}', width: 150),
+                            TwoLineCell(s.titleVi, s.titleEn, width: 190),
+                          ),
+                          DataCell(LevelBadge(s.level)),
+                          DataCell(CellText(Labels.goal(s.goal), width: 95)),
+                          DataCell(
+                            CellText('${s.aiRole} / ${s.userRole}', width: 130),
                           ),
                           DataCell(Text('${s.milestones.length}')),
                           DataCell(
@@ -144,6 +146,7 @@ class _ScenariosPageState extends State<ScenariosPage> {
                               s.commonErrorTypes
                                   .map(Labels.errorType)
                                   .join(', '),
+                              width: 145,
                             ),
                           ),
                           DataCell(

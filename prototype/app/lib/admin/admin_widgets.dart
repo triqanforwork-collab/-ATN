@@ -44,7 +44,9 @@ class AdminPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(32, 28, 32, 40),
+      padding: MediaQuery.sizeOf(context).width < 1100
+          ? const EdgeInsets.fromLTRB(16, 28, 16, 40)
+          : const EdgeInsets.fromLTRB(32, 28, 32, 40),
       child: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
@@ -552,7 +554,8 @@ class _AdminTableState extends State<AdminTable> {
               dataRowMinHeight: 52,
               dataRowMaxHeight: 64,
               horizontalMargin: 12,
-              columnSpacing: 16,
+              // Cửa sổ 1024: cột sát hơn để nút thao tác không bị khuất.
+              columnSpacing: c.maxWidth < 900 ? 10 : 16,
               showCheckboxColumn: false,
               headingTextStyle: Theme.of(context).textTheme.labelMedium,
               dataTextStyle: const TextStyle(

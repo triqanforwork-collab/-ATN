@@ -241,28 +241,31 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Cửa sổ 1280: bảng người dùng và phiên luyện khỏi cuộn ngang', (
-    tester,
-  ) async {
-    await open(tester, size: const Size(1280, 800));
-    for (final icon in [
-      Icons.group_outlined,
-      Icons.record_voice_over_outlined,
-    ]) {
-      await openPage(tester, icon);
-      final table = tester.widget<Scrollbar>(
-        find.descendant(
-          of: find.byType(AdminTable),
-          matching: find.byType(Scrollbar),
-        ),
-      );
-      expect(
-        table.controller!.position.maxScrollExtent,
-        lessThan(0.5),
-        reason: '$icon',
-      );
-    }
-  });
+  // NFR: web quản trị dùng được từ cửa sổ rộng 1024 điểm ảnh.
+  for (final width in [1280.0, 1024.0]) {
+    testWidgets('Cửa sổ ${width.toInt()}: bảng có nút thao tác khỏi cuộn '
+        'ngang', (tester) async {
+      await open(tester, size: Size(width, 800));
+      for (final icon in [
+        Icons.forum_outlined,
+        Icons.group_outlined,
+        Icons.record_voice_over_outlined,
+      ]) {
+        await openPage(tester, icon);
+        final table = tester.widget<Scrollbar>(
+          find.descendant(
+            of: find.byType(AdminTable),
+            matching: find.byType(Scrollbar),
+          ),
+        );
+        expect(
+          table.controller!.position.maxScrollExtent,
+          lessThan(0.5),
+          reason: '$icon',
+        );
+      }
+    });
+  }
 
   // PB-44: tổng quan, trang đầu tiên sau khi đăng nhập.
   group('Tổng quan', () {
