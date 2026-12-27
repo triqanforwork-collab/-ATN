@@ -76,8 +76,8 @@
 <text x="600.0" y="57.5" font-size="13" text-anchor="middle" font-weight="700">Cơ sở dữ liệu</text>
 <path d="M179.0 180.0h39.3v11l-6 6H179.0z" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.1"/>
 <text x="185.0" y="192.7" font-size="12" text-anchor="start" font-weight="700">loop</text>
-<rect x="223.3" y="182.8" width="260.2" height="14.4" fill="#fff"/>
-<text x="226.3" y="194.2" font-size="12" text-anchor="start">[tối đa 3 lần, dừng khi có kết quả đúng schema]</text>
+<rect x="223.3" y="182.8" width="354.5" height="14.4" fill="#fff"/>
+<text x="226.3" y="194.2" font-size="12" text-anchor="start">[tối đa 3 lần, dừng khi có kết quả đúng schema hoặc hết giờ chờ]</text>
 <path d="M179.0 385.0h39.3v11l-6 6H179.0z" fill="#EEF5F0" stroke="#193B2B" stroke-width="1.1"/>
 <text x="185.0" y="397.7" font-size="12" text-anchor="start" font-weight="700">loop</text>
 <rect x="223.3" y="387.8" width="259.4" height="14.4" fill="#fff"/>

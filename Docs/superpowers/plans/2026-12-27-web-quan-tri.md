@@ -384,12 +384,12 @@ assert await roleplay_prompt(old) == v1 and await roleplay_prompt(await start(HV
 
 **Files:** Modify `Docs/SRS_WeeSay.docx` (v0.11), `Docs/Ma_tran_truy_vet_WeeSay.xlsx`, `Docs/so_do/ve_uml.py` (SD-04, chạy lại), `AGENTS.md`, `PROGRESS.md`, `backend/README.md`
 
-- [ ] SRS: FR-ADM-02 (30 phút, tối đa 12 giờ), FR-ADM-05 (ô thông tin AI được dùng), FR-ADM-08 (luôn xóa mềm), FR-ADM-09 (20 dòng), FR-ADM-21 (kỳ 30 ngày, cách tính chi phí), FR-ADM-23 (1%), FR-ADM-26 (5–15 giây, bỏ temperature), FR-ADM-31 (6 biến; prompt phân tích không có biến), NFR-02 (treo thì chuyển ngay, lỗi nhanh thử lại 2 lần), UC-A02, UC-A07, `system_settings`, API `/admin/settings`
-- [ ] Ma trận: TC-ADM-17 (bỏ temperature, 5 và 15 giây), TC-ADM-18 (biến lạ bị từ chối), TC-NFR-02 (tách hai trường hợp treo và lỗi nhanh); ghi kết quả các ca đã chạy
-- [ ] SD-04: thêm nhánh "hết thời gian chờ thì sang mô hình dự phòng"
-- [ ] `AGENTS.md` mục `backend/` và `prototype/app/`: các tệp mới, cách chạy kiểm tra, web quản trị đã chạy dữ liệu thật
-- [ ] Chạy lại từ đầu: `docker compose down -v` chỉ khi sinh viên đồng ý xóa CSDL dev; nếu không thì dùng CSDL đang có. Chạy mọi tệp trong `backend/tests/`, `flutter analyze`, `flutter test`, build web, bấm qua 6 trang; quay lại ứng dụng người học trên Pixel 7: đăng nhập và nói một lượt vẫn chạy
-- [ ] Tự rà cả nhánh bằng `/code-review`, sửa lỗi tìm được; cập nhật `PROGRESS.md`; commit `PB-42..PB-45, PB-47: SRS v0.11 và ma trận truy vết`
+- [x] SRS: FR-ADM-02 (30 phút, tối đa 12 giờ), FR-ADM-05 (ô thông tin AI được dùng), FR-ADM-08 (luôn xóa mềm), FR-ADM-09 (20 dòng), FR-ADM-21 (kỳ 30 ngày, cách tính chi phí), FR-ADM-23 (1%), FR-ADM-26 (5–15 giây, bỏ temperature), FR-ADM-31 (6 biến; prompt phân tích không có biến), NFR-02 (treo thì chuyển ngay, lỗi nhanh thử lại 2 lần), UC-A02, UC-A07, `system_settings`, API `/admin/settings`
+- [x] Ma trận: TC-ADM-17 (bỏ temperature, 5 và 15 giây), TC-ADM-18 (biến lạ bị từ chối), TC-NFR-02 (tách hai trường hợp treo và lỗi nhanh); ghi kết quả các ca đã chạy
+- [x] SD-04: thêm nhánh "hết thời gian chờ thì sang mô hình dự phòng"
+- [x] `AGENTS.md` mục `backend/` và `prototype/app/`: các tệp mới, cách chạy kiểm tra, web quản trị đã chạy dữ liệu thật
+- [x] Chạy lại từ đầu: `docker compose down -v` chỉ khi sinh viên đồng ý xóa CSDL dev; nếu không thì dùng CSDL đang có. Chạy mọi tệp trong `backend/tests/`, `flutter analyze`, `flutter test`, build web, bấm qua 6 trang; quay lại ứng dụng người học trên Pixel 7: đăng nhập và nói một lượt vẫn chạy
+- [x] Tự rà cả nhánh bằng `/code-review`, sửa lỗi tìm được; cập nhật `PROGRESS.md`; commit `PB-42..PB-45, PB-47: SRS v0.11 và ma trận truy vết`
 
 ## Để lại cho PB-41 và PB-46
 
