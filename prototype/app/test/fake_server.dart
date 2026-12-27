@@ -5,6 +5,16 @@ import 'package:http/testing.dart';
 import 'package:speaking_practice_prototype/data/auth_api.dart';
 import 'package:speaking_practice_prototype/data/mock_repository.dart';
 import 'package:speaking_practice_prototype/models/auth_session.dart';
+import 'package:speaking_practice_prototype/models/user_profile.dart';
+
+/// Khảo sát mẫu cho các bài kiểm tra cần một người đã làm khảo sát.
+const sampleSurvey = SurveyResult(
+  level: 'B1',
+  goal: 'interview',
+  field: '',
+  minutesPerDay: 15,
+  selfWeaknesses: ['tense'],
+);
 
 /// Máy chủ giả: trả lời đúng dạng của backend/app/account.py và ghi lại các
 /// lời gọi. Đặt [error] để lời gọi kế tiếp hỏng.
@@ -19,11 +29,14 @@ class FakeServer {
     'full_name': 'Hà Anh Quân',
     'email': 'quan@example.com',
     'phone': null,
-    'level': null,
-    'goal': null,
     'settings': <String, dynamic>{},
     'consent_at': null,
     'survey_done': false,
+    'level': null,
+    'goal': null,
+    'field': null,
+    'minutes_per_day': null,
+    'self_weaknesses': <String>[],
   };
 
   /// Máy chủ thật không trả lời tức thì: màn hình kịp vẽ trạng thái đang chờ.
@@ -84,6 +97,9 @@ class FakeServer {
         return _json(200, user);
       case '/me/consent':
         user = {...user, 'consent_at': '2026-12-25T05:00:00Z'};
+        return _json(200, user);
+      case '/me/survey':
+        user = {...user, ...body, 'survey_done': true};
         return _json(200, user);
     }
     throw StateError('Máy chủ giả chưa có $path');

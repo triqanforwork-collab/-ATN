@@ -20,7 +20,12 @@ void main() {
   late List<VocabLesson> a1;
 
   setUp(() {
-    SharedPreferences.setMockInitialValues({});
+    // Đã xong bài đầu của A1 và A2, đang học dở bài thứ hai của A1.
+    SharedPreferences.setMockInitialValues({
+      'learning_progress':
+          '{"v_a1_greet":15,"v_a1_greet:quiz":100,"v_a1_greet:dictation":87,'
+          '"v_a1_family":6,"v_a2_food":15,"v_a2_food:quiz":90}',
+    });
     tts = [];
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(const MethodChannel('flutter_tts'), (

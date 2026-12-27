@@ -1,4 +1,4 @@
-"""Tài khoản: đăng ký, đăng nhập, quên mật khẩu, đăng xuất, đồng ý xử lý dữ liệu (SRS mục 3.1, 3.2, 6.3)."""
+"""Tài khoản: đăng ký, đăng nhập, quên mật khẩu, đăng xuất, đồng ý xử lý dữ liệu, khảo sát đầu vào (SRS mục 3.1–3.3, 6.3)."""
 import asyncio
 import hashlib
 import hmac
@@ -41,16 +41,24 @@ NewPassword = Annotated[str, Field(min_length=6, max_length=128)]
 FullName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=100)]
 
 
+Level = Literal["A2", "B1", "B2"]
+Goal = Literal["travel", "interview", "work"]
+
+
 class Me(BaseModel):
     id: int
     full_name: str
     email: str | None
     phone: str | None
-    level: Literal["A2", "B1", "B2"] | None
-    goal: str | None
     settings: dict
     consent_at: datetime | None
+    # Từ đây xuống là kết quả khảo sát đầu vào, trống khi survey_done còn là false.
     survey_done: bool
+    level: Level | None
+    goal: Goal | None
+    field: str | None
+    minutes_per_day: int | None
+    self_weaknesses: list[str]
 
 
 class LoggedIn(BaseModel):
@@ -58,7 +66,8 @@ class LoggedIn(BaseModel):
     user: Me
 
 
-ME = "id, full_name, email, phone, level, goal, settings, consent_at, survey_done_at IS NOT NULL AS survey_done"
+ME = ("id, full_name, email, phone, settings, consent_at, survey_done_at IS NOT NULL AS survey_done, "
+      "level, goal, field, minutes_per_day, self_weaknesses")
 
 
 def logged_in(user: dict) -> dict:
@@ -344,4 +353,25 @@ async def give_consent(user: CurrentUser, db: Db):
     """Ghi nhận đồng ý xử lý dữ liệu. Gửi lại thì giữ ngày đồng ý đầu tiên."""
     result = await db.execute(f"UPDATE users SET consent_at = coalesce(consent_at, now()) WHERE id = %s RETURNING {ME}",
                               [user["id"]])
+    return await result.fetchone()
+
+
+class Survey(BaseModel):
+    """Năm bước của khảo sát đầu vào (FR-SURV-01). Giá trị ngoài danh sách thì FastAPI trả 422, không vào tới CSDL."""
+    level: Level
+    goal: Goal
+    # Bỏ qua bước này thì ứng dụng gửi null hoặc chuỗi trống, CSDL đều lưu là trống.
+    field: Annotated[str, StringConstraints(strip_whitespace=True, max_length=100)] | None = None
+    minutes_per_day: Literal[5, 10, 15, 30]
+    # set: chọn trùng thì chỉ giữ một.
+    self_weaknesses: set[Literal["tense", "article", "preposition", "sva", "word_order", "vocab", "fluency"]]
+
+
+@router.put("/me/survey", response_model=Me)
+async def save_survey(survey: Survey, user: CurrentUser, db: Db):
+    """Lưu khảo sát đầu vào. Làm lại thì ghi đè; lịch sử luyện và ngày đồng ý xử lý dữ liệu giữ nguyên."""
+    result = await db.execute(f"UPDATE users SET level = %s, goal = %s, field = %s, minutes_per_day = %s, "
+                              f"self_weaknesses = %s, survey_done_at = now() WHERE id = %s RETURNING {ME}",
+                              [survey.level, survey.goal, survey.field or None, survey.minutes_per_day,
+                               sorted(survey.self_weaknesses), user["id"]])
     return await result.fetchone()

@@ -1,3 +1,5 @@
+import 'user_profile.dart';
+
 /// Phiên đăng nhập đã lưu trên thiết bị (UR-27).
 class AuthSession {
   /// Mã tài khoản trên máy chủ.
@@ -6,7 +8,9 @@ class AuthSession {
   /// JWT gửi kèm mọi lời gọi máy chủ.
   final String token;
   final String displayName;
-  final bool surveyCompleted;
+
+  /// Khảo sát đầu vào máy chủ đang giữ; null là chưa làm.
+  final SurveyResult? survey;
 
   /// Email hoặc số điện thoại của tài khoản.
   final String? contact;
@@ -18,10 +22,12 @@ class AuthSession {
     this.id = 0,
     this.token = '',
     required this.displayName,
-    required this.surveyCompleted,
+    this.survey,
     this.contact,
     this.consentDate,
   });
+
+  bool get surveyCompleted => survey != null;
 
   /// [user] là phần thông tin tài khoản máy chủ trả về (SRS mục 6.3).
   factory AuthSession.fromServer(String token, Map<String, dynamic> user) {
@@ -30,7 +36,7 @@ class AuthSession {
       id: user['id'] as int,
       token: token,
       displayName: user['full_name'] as String,
-      surveyCompleted: user['survey_done'] as bool,
+      survey: user['survey_done'] as bool ? SurveyResult.fromJson(user) : null,
       contact: (user['email'] ?? user['phone']) as String?,
       consentDate: consentAt == null
           ? null
@@ -44,7 +50,9 @@ class AuthSession {
     id: json['id'] as int,
     token: json['token'] as String,
     displayName: json['displayName'] as String,
-    surveyCompleted: json['surveyCompleted'] as bool,
+    survey: json['survey'] == null
+        ? null
+        : SurveyResult.fromJson(json['survey'] as Map<String, dynamic>),
     contact: json['contact'] as String?,
     consentDate: json['consentDate'] as String?,
   );
@@ -53,17 +61,8 @@ class AuthSession {
     'id': id,
     'token': token,
     'displayName': displayName,
-    'surveyCompleted': surveyCompleted,
+    'survey': survey?.toJson(),
     'contact': contact,
     'consentDate': consentDate,
   };
-
-  AuthSession copyWith({bool? surveyCompleted}) => AuthSession(
-    id: id,
-    token: token,
-    displayName: displayName,
-    surveyCompleted: surveyCompleted ?? this.surveyCompleted,
-    contact: contact,
-    consentDate: consentDate,
-  );
 }

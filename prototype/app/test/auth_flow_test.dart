@@ -93,8 +93,11 @@ void main() {
   testWidgets('Đã làm khảo sát thì đăng nhập xong vào thẳng trang chủ', (
     tester,
   ) async {
-    server.user = {...server.user, 'survey_done': true};
-    await tester.runAsync(repo.getUserProfile);
+    server.user = {
+      ...server.user,
+      ...sampleSurvey.toJson(),
+      'survey_done': true,
+    };
     await open(tester);
     await login(tester);
     await tester.pump(const Duration(seconds: 1));
@@ -338,15 +341,15 @@ void main() {
     }
   });
 
-  test('Đăng nhập lại trên máy đã làm khảo sát thì không hỏi lại', () async {
+  test('Khảo sát đi theo tài khoản: đăng nhập lại, mất mạng vẫn còn', () async {
     await repo.saveSession(await server.api.login('a', 'b'));
-    await repo.markSurveyCompleted();
+    expect(repo.savedSession!.surveyCompleted, isFalse);
+    await repo.saveSurvey(sampleSurvey);
     await repo.logout();
     await repo.saveSession(await server.api.login('a', 'b'));
-    expect(repo.savedSession!.surveyCompleted, isTrue);
-    server.user = {...server.user, 'id': 8};
-    await repo.saveSession(await server.api.login('c', 'd'));
-    expect(repo.savedSession!.surveyCompleted, isFalse, reason: 'người khác');
+    expect(repo.survey.toJson(), sampleSurvey.toJson());
+    server.error = (0, '', '');
+    expect((await reopen()).survey.toJson(), sampleSurvey.toJson());
   });
 
   testWidgets('Đồng ý dữ liệu: máy chủ chưa ghi nhận thì chưa tính là đồng ý', (

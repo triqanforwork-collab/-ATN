@@ -35,6 +35,15 @@ class SurveyResult {
       selfWeaknesses: List<String>.from(json['self_weaknesses'] as List),
     );
   }
+
+  /// Tên trường trùng với `PUT /me/survey` và `GET /me`.
+  Map<String, dynamic> toJson() => {
+    'level': level,
+    'goal': goal,
+    'field': field,
+    'minutes_per_day': minutesPerDay,
+    'self_weaknesses': selfWeaknesses,
+  };
 }
 
 /// Số lần mắc một loại lỗi trong hồ sơ lỗi của người học.
@@ -48,21 +57,6 @@ class ErrorProfileItem {
     return ErrorProfileItem(
       type: json['type'] as String,
       count: json['count'] as int,
-    );
-  }
-}
-
-/// Một tình huống được gợi ý kèm lý do tiếng Việt.
-class Recommendation {
-  final String scenarioId;
-  final String reasonVi;
-
-  const Recommendation({required this.scenarioId, required this.reasonVi});
-
-  factory Recommendation.fromJson(Map<String, dynamic> json) {
-    return Recommendation(
-      scenarioId: json['scenario_id'] as String,
-      reasonVi: json['reason_vi'] as String,
     );
   }
 }
@@ -126,51 +120,25 @@ class ErrorTrendItem {
 
 /// Hồ sơ người học tổng hợp từ mock_user.json.
 class UserProfile {
-  final String email;
-  final String consentDate;
-  final SurveyResult survey;
   final List<ErrorProfileItem> errorProfile;
   final List<ErrorTrendItem> errorTrend;
-  final List<Recommendation> recommendations;
   final List<SessionHistoryItem> history;
 
-  /// Các ngày đã học, dạng `yyyy-mm-dd` (tính chuỗi ngày học).
-  final List<String> practiceDates;
-
-  /// Mã thẻ từ vựng / chủ điểm ngữ pháp → số bài đã xong. Có mặt = đã mở học.
-  final Map<String, int> learningProgress;
-
   const UserProfile({
-    required this.practiceDates,
-    required this.learningProgress,
-    required this.email,
-    required this.consentDate,
-    required this.survey,
     required this.errorProfile,
     required this.errorTrend,
-    required this.recommendations,
     required this.history,
   });
 
   factory UserProfile.fromJson(Map<String, dynamic> json) {
     return UserProfile(
-      practiceDates: List<String>.from(json['practice_dates'] as List),
-      learningProgress: Map<String, int>.from(
-        json['learning_progress'] as Map,
-      ),
-      email: json['email'] as String,
-      consentDate: json['consent_date'] as String,
       errorTrend: (json['error_trend'] as List)
           .map((item) => ErrorTrendItem.fromJson(item as Map<String, dynamic>))
           .toList(),
-      survey: SurveyResult.fromJson(json['survey'] as Map<String, dynamic>),
       errorProfile: (json['error_profile'] as List)
           .map(
             (item) => ErrorProfileItem.fromJson(item as Map<String, dynamic>),
           )
-          .toList(),
-      recommendations: (json['recommendations'] as List)
-          .map((item) => Recommendation.fromJson(item as Map<String, dynamic>))
           .toList(),
       history: (json['history'] as List)
           .map(

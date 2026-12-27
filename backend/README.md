@@ -27,7 +27,8 @@ Mở http://127.0.0.1:8000/docs:
 
 1. `POST /api/v1/auth/register`, bấm **Try it out**, gửi `{"full_name": "Người thử", "identifier": "thu@example.com", "password": "123456", "age_confirmed": true}`. `age_confirmed` là lời tự xác nhận từ đủ 16 tuổi, hoặc cha mẹ, người giám hộ đã đồng ý; thiếu thì không tạo tài khoản. `identifier` là email hoặc số điện thoại dạng `+84987654321`.
 2. Chép chuỗi `token` trong phần trả về, bấm **Authorize** ở đầu trang, dán vào rồi bấm **Authorize**. Từ đây mọi lời gọi trong trang này là của tài khoản đó.
-3. `PUT /api/v1/me/consent` để đồng ý xử lý dữ liệu. Chưa đồng ý thì chưa luyện nói được.
+3. `PUT /api/v1/me/survey` để lưu khảo sát đầu vào, ví dụ `{"level": "B1", "goal": "work", "field": null, "minutes_per_day": 15, "self_weaknesses": ["tense"]}`. Gửi lại thì ghi đè.
+4. `PUT /api/v1/me/consent` để đồng ý xử lý dữ liệu. Chưa đồng ý thì chưa luyện nói được.
 
 Quên mật khẩu bằng số điện thoại thì mã hiện trong log (`SMS giả lập tới số có đuôi …`), vì SMS thật chưa nối. Bằng email thì thư được gửi thật từ Gmail của WeeSay, cần `SMTP_USER` và `SMTP_PASSWORD` trong `.env`.
 
@@ -58,7 +59,7 @@ Bản ghi được gửi tới Groq, câu nói được gửi tới Google. Khó
 | Việc | Lệnh |
 |---|---|
 | Kiểm tra khung API (khi máy chủ đang chạy) | `docker compose exec backend python tests/test_api.py` |
-| Kiểm tra đăng ký, đăng nhập, quên mật khẩu, không gửi thư thật | `docker compose exec backend python tests/test_account.py` |
+| Kiểm tra đăng ký, đăng nhập, quên mật khẩu, khảo sát, không gửi thư thật | `docker compose exec backend python tests/test_account.py` |
 | Kiểm tra kết quả chấm, từ mục tiêu, độ trôi chảy (không cần Docker) | `python backend/tests/test_analysis.py` |
 | Kiểm tra lượt nói, dùng AI giả nên không tốn lượt gọi | `docker compose exec backend python tests/test_conversation.py` |
 | Gõ SQL thẳng vào CSDL (`\dt` xem các bảng, `\q` thoát) | `docker compose exec db psql -U weesay` |
@@ -104,7 +105,7 @@ Lấy `GET /health` làm ví dụ:
 | `app/llm.py` | Lớp trung gian LLM: `reply()` nhập vai, `analyze()` phân tích; thử lại, ghi `llm_calls`, bảng giá mô hình (PB-27) |
 | `app/prompts.py` | Nội dung hai prompt (PB-21) |
 | `app/auth.py` | Ai đang gọi API: phát hành và kiểm tra JWT |
-| `app/account.py` | Đăng ký, đăng nhập, Google, quên mật khẩu, đăng xuất, đồng ý xử lý dữ liệu (PB-25) |
+| `app/account.py` | Đăng ký, đăng nhập, Google, quên mật khẩu, đăng xuất, đồng ý xử lý dữ liệu (PB-25), khảo sát đầu vào (PB-29) |
 | `app/seed.py` | Nạp 15 tình huống và hai prompt vào CSDL lúc máy chủ bật |
 | `app/db.py` | Nhóm kết nối CSDL và `Db`, thứ mọi API dùng để truy vấn |
 | `app/errors.py` | `ApiError` và chỗ đổi mọi lỗi về cùng một dạng |
@@ -179,6 +180,10 @@ Mục 9 của tài liệu vẽ nhiều thư mục con (`routers/`, `schemas/`, `
 **JWT còn hạn thì làm sao đăng xuất được?** Trong JWT có số `ver`, bằng `token_version` của tài khoản lúc đăng nhập. Đăng xuất hoặc đổi mật khẩu tăng số này trong CSDL, mọi JWT cũ lệch số nên bị từ chối.
 
 **Vì sao băm mật khẩu bằng argon2 mà không phải SHA-256?** SHA-256 quá nhanh: có CSDL trong tay thì thử được hàng tỉ mật khẩu mỗi giây. Argon2 cố ý chậm và tốn bộ nhớ.
+
+**Vì sao khảo sát nằm ngay trong bảng `users`?** Mỗi người chỉ có một bản khảo sát đang dùng, làm lại là thay bản cũ. Bảng riêng chỉ cần khi muốn giữ lịch sử các lần làm.
+
+**Khảo sát gửi lên sai kiểu thì ai chặn?** Lớp `Survey` trong `account.py`: `Literal` liệt kê đúng những giá trị được nhận, nên trình độ C1 hay 7 phút mỗi ngày bị FastAPI trả 422 trước khi hàm của mình chạy. CSDL còn một lớp chặn nữa bằng `CHECK`.
 
 **Vì sao sai mật khẩu và không có tài khoản báo giống nhau?** Báo khác nhau thì ai cũng dò được email nào đang dùng WeeSay.
 

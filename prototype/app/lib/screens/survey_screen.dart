@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
+import '../data/auth_api.dart';
 import '../data/mock_repository.dart';
 import '../models/labels.dart';
 import '../models/user_profile.dart';
@@ -11,7 +12,8 @@ import 'main_shell.dart';
 /// Khảo sát đầu vào 5 bước (ONB-01 → ONB-05, UR-07).
 ///
 /// Một widget giữ cả 5 bước, [_step] cho biết đang ở bước nào; như vậy
-/// câu trả lời các bước nằm chung một State, không phải truyền qua lại.
+/// câu trả lời các bước nằm chung một State, không phải truyền qua lại. Làm lại
+/// từ Cài đặt thì chọn sẵn câu trả lời lần trước.
 class SurveyScreen extends StatefulWidget {
   final MockRepository repository;
 
@@ -51,11 +53,16 @@ class _SurveyScreenState extends State<SurveyScreen> {
   };
 
   int _step = 0;
-  String? _level;
-  String? _goal;
-  final _fieldController = TextEditingController();
-  int? _minutesPerDay;
-  final Set<String> _selectedWeaknesses = {};
+  bool _saving = false;
+  String? _error;
+
+  /// Câu trả lời lần trước; null là lần đầu làm khảo sát.
+  late final SurveyResult? _last = widget.repository.savedSession?.survey;
+  late String? _level = _last?.level;
+  late String? _goal = _last?.goal;
+  late final _fieldController = TextEditingController(text: _last?.field);
+  late int? _minutesPerDay = _last?.minutesPerDay;
+  late final Set<String> _selectedWeaknesses = {...?_last?.selfWeaknesses};
 
   @override
   void dispose() {
@@ -77,21 +84,36 @@ class _SurveyScreenState extends State<SurveyScreen> {
       return;
     }
     final repo = widget.repository;
-    repo.survey = SurveyResult(
-      level: _level!,
-      goal: _goal!,
-      field: _fieldController.text.trim(),
-      minutesPerDay: _minutesPerDay!,
-      selfWeaknesses: _selectedWeaknesses.toList(),
-    );
-    final firstTime = repo.savedSession?.surveyCompleted != true;
-    // Lần đầu làm khảo sát mới là người mới; làm lại từ Hồ sơ thì giữ lịch sử.
     final nav = Navigator.of(context);
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      await repo.saveSurvey(
+        SurveyResult(
+          level: _level!,
+          goal: _goal!,
+          field: _fieldController.text.trim(),
+          minutesPerDay: _minutesPerDay!,
+          selfWeaknesses: _selectedWeaknesses.toList(),
+        ),
+      );
+    } on ApiException catch (e) {
+      // Máy chủ chưa lưu được thì ở lại bước này, các lựa chọn vẫn còn.
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _error = e.message;
+      });
+      return;
+    }
+    // Lần đầu làm khảo sát mới là người mới; làm lại từ Cài đặt thì giữ lịch sử.
+    final firstTime = _last == null;
     if (firstTime) {
       repo.isNewUser = true;
       await repo.resetLearning();
     }
-    await repo.markSurveyCompleted();
     // Đồng ý xử lý dữ liệu chỉ hỏi một lần, ngay sau khảo sát lần đầu. Chọn
     // "Để sau" thì vẫn vào trang chủ; khi bấm luyện sẽ hỏi lại, vì chưa đồng ý
     // thì không được gửi giọng nói đi (UR-05).
@@ -176,8 +198,21 @@ class _SurveyScreenState extends State<SurveyScreen> {
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
               child: Column(
                 children: [
+                  // Chữ nằm trên nút chứ không dùng SnackBar: SnackBar che mất nút
+                  // cần bấm lại.
+                  if (_error case final error?)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        error,
+                        textAlign: TextAlign.center,
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: AppColors.errorRed,
+                        ),
+                      ),
+                    ),
                   FilledButton(
-                    onPressed: _canContinue ? _next : null,
+                    onPressed: _canContinue && !_saving ? _next : null,
                     child: Text(_step == 4 ? 'Hoàn thành' : 'Tiếp tục'),
                   ),
                   if (_step == 2)
@@ -243,8 +278,10 @@ class _SurveyScreenState extends State<SurveyScreen> {
             children: [
               TextField(
                 controller: _fieldController,
+                maxLength: 100, // bằng giới hạn của máy chủ
                 decoration: const InputDecoration(
                   hintText: 'Ví dụ: Công nghệ thông tin',
+                  counterText: '',
                 ),
                 onChanged: (_) => setState(() {}),
               ),

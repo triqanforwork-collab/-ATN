@@ -6,7 +6,6 @@ import '../features/authentication/screens/login_screen.dart';
 import '../models/labels.dart';
 import '../models/learning.dart';
 import '../models/scenario.dart';
-import '../models/user_profile.dart';
 import 'common_widgets.dart';
 import 'home_screen.dart';
 import 'survey_screen.dart';
@@ -18,11 +17,8 @@ class ProfileScreen extends StatelessWidget {
 
   const ProfileScreen({super.key, required this.repository});
 
-  Future<(UserProfile, SurveyResult, int)> _load() async => (
-    await repository.getUserProfile(),
-    await repository.getSurvey(),
-    currentStreak(await repository.getPracticeDates(), DateTime.now()),
-  );
+  Future<int> _loadStreak() async =>
+      currentStreak(await repository.getPracticeDates(), DateTime.now());
 
   /// Đăng xuất (ACC-02a): bỏ phiên đăng nhập, dữ liệu học vẫn giữ (khác xóa tài khoản).
   Future<void> _confirmLogout(BuildContext context) async {
@@ -87,16 +83,19 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = repository.savedSession?.displayName ?? 'Người học';
+    final session = repository.savedSession;
+    // Vừa đăng xuất, màn này còn hiện một nhịp trước khi chuyển đi.
+    if (session == null) return const SizedBox();
+    final survey = repository.survey;
 
     return SafeArea(
-      child: FutureBuilder<(UserProfile, SurveyResult, int)>(
-        future: _load(),
+      child: FutureBuilder<int>(
+        future: _loadStreak(),
         builder: (context, snapshot) {
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
           }
-          final (profile, survey, streak) = snapshot.data!;
+          final streak = snapshot.data!;
           final t = Theme.of(context).textTheme;
 
           return ListView(
@@ -122,11 +121,11 @@ class ProfileScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(name, style: t.titleLarge),
-                            Text(
-                              repository.savedSession?.contact ?? profile.email,
-                              style: t.bodySmall,
-                            ),
+                            Text(session.displayName, style: t.titleLarge),
+                            // Trống khi đăng nhập bằng Google mà Google chưa xác
+                            // minh email.
+                            if (session.contact case final contact?)
+                              Text(contact, style: t.bodySmall),
                           ],
                         ),
                       ),
@@ -232,9 +231,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     // còn. PB-48 gọi DELETE /me; chưa có thì chưa được đưa cho người dùng thật.
     await _repo.resetLearning();
     await _repo.logout();
-    _repo
-      ..survey = null
-      ..isNewUser = false;
+    _repo.isNewUser = false;
     nav.pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => LoginScreen(repository: _repo)),
       (_) => false,
@@ -373,15 +370,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
               ),
-              FutureBuilder<UserProfile>(
-                future: _repo.getUserProfile(),
-                builder: (context, s) => GroupTile(
-                  icon: Icons.verified_user_outlined,
-                  title: 'Đồng ý xử lý dữ liệu',
-                  subtitle: _repo.consentGiven && s.hasData
-                      ? 'Đã đồng ý ngày ${Labels.date(_repo.savedSession!.consentDate!)}'
-                      : 'Chưa đồng ý',
-                ),
+              GroupTile(
+                icon: Icons.verified_user_outlined,
+                title: 'Đồng ý xử lý dữ liệu',
+                subtitle: _repo.consentGiven
+                    ? 'Đã đồng ý ngày ${Labels.date(_repo.savedSession!.consentDate!)}'
+                    : 'Chưa đồng ý',
               ),
             ],
           ),

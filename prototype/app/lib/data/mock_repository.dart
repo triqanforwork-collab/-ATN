@@ -54,25 +54,11 @@ class MockRepository {
     }
   }
 
-  // ponytail: máy chủ chưa lưu khảo sát (PB-29), nên máy tự nhớ tài khoản nào
-  // đã làm; không thì mỗi lần đăng nhập lại phải khảo sát lại và mất tiến độ ôn
-  // tập. PB-29 xong thì bỏ, chỉ dùng survey_done của máy chủ.
-  static const _surveyedKey = 'surveyed_accounts';
-
   /// Đăng nhập, đăng ký thành công: giữ phiên lại cho lần mở app sau.
   Future<void> saveSession(AuthSession session) async {
-    final prefs = await SharedPreferences.getInstance();
-    final surveyed = prefs.getStringList(_surveyedKey) ?? [];
-    _session = session.copyWith(
-      surveyCompleted:
-          session.surveyCompleted || surveyed.contains('${session.id}'),
-    );
-    await _writeSession();
-  }
-
-  /// Kho hỏng (trình duyệt không HTTPS, thiếu thư viện…) thì vẫn vào được app,
-  /// chỉ là lần sau phải đăng nhập lại.
-  Future<void> _writeSession() async {
+    _session = session;
+    // Kho hỏng (trình duyệt không HTTPS, thiếu thư viện…) thì vẫn vào được app,
+    // chỉ là lần sau phải đăng nhập lại.
     try {
       await _secure.write(key: _sessionKey, value: jsonEncode(_session));
     } on Object catch (e) {
@@ -100,22 +86,15 @@ class MockRepository {
     );
   }
 
-  Future<void> markSurveyCompleted() async {
-    final session = _session;
-    if (session == null) return;
-    _session = session.copyWith(surveyCompleted: true);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(
-      _surveyedKey,
-      {...?prefs.getStringList(_surveyedKey), '${session.id}'}.toList(),
-    );
-    await _writeSession();
-  }
+  /// Khảo sát đầu vào của người đang đăng nhập (UR-07). Trang chủ, Hồ sơ chỉ mở
+  /// được sau khi làm khảo sát nên lúc đó luôn có.
+  SurveyResult get survey => _session!.survey!;
+
+  /// Báo lỗi [ApiException] khi máy chủ chưa lưu được.
+  Future<void> saveSurvey(SurveyResult survey) async =>
+      saveSession(await api.saveSurvey(_session!.token, survey));
 
   // --- Trạng thái giả lập trong bộ nhớ (backend sẽ lưu thật) ---
-
-  /// Kết quả khảo sát vừa làm; null thì dùng khảo sát mẫu trong mock_user.json.
-  SurveyResult? survey;
 
   /// Vừa xong khảo sát, chưa luyện phiên nào: trang chủ HOME-01a, lịch sử rỗng.
   bool isNewUser = false;
@@ -141,7 +120,7 @@ class MockRepository {
   String reminderTime = '20:00';
 
   // --- Chuỗi ngày học và tiến độ ôn tập ---
-  // Lưu trên máy để tắt app không mất; lần đầu nạp từ mock_user.json.
+  // Lưu trên máy để tắt app không mất.
   // ponytail: một bộ cho cả máy, backend có rồi thì lưu theo tài khoản
   // (bảng learning_progress).
   static const _progressKey = 'learning_progress';
@@ -152,19 +131,17 @@ class MockRepository {
   Future<Set<DateTime>> getPracticeDates() async {
     if (_practiceDates != null) return _practiceDates!;
     final prefs = await SharedPreferences.getInstance();
-    final saved =
-        prefs.getStringList(_datesKey) ??
-        (await getUserProfile()).practiceDates;
-    return _practiceDates ??= {for (final d in saved) DateTime.parse(d)};
+    return _practiceDates ??= {
+      for (final d in prefs.getStringList(_datesKey) ?? []) DateTime.parse(d),
+    };
   }
 
   Future<Map<String, int>> getLearningProgress() async {
     if (_progress != null) return _progress!;
     final raw = (await SharedPreferences.getInstance()).getString(_progressKey);
-    final saved = raw == null
-        ? (await getUserProfile()).learningProgress
-        : (jsonDecode(raw) as Map).cast<String, int>();
-    return _progress ??= Map.of(saved);
+    return _progress ??= {
+      if (raw != null) ...(jsonDecode(raw) as Map).cast<String, int>(),
+    };
   }
 
   Future<void> _saveLearning() async {
@@ -243,10 +220,6 @@ class MockRepository {
       jsonDecode(raw) as Map<String, dynamic>,
     );
   }
-
-  /// Khảo sát đang dùng: bản vừa làm hoặc bản mẫu.
-  Future<SurveyResult> getSurvey() async =>
-      survey ?? (await getUserProfile()).survey;
 
   List<Scenario>? _scenariosCache;
   MockSession? _sessionCache;

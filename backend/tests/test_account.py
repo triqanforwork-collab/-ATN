@@ -120,8 +120,9 @@ async def main() -> None:
     created = ok(await post("/auth/register", full_name="  Minh Thu ", identifier=" Thu@Example.com ", password="thu12345",
                             age_confirmed=True), 201)
     token, user = created["token"], created["user"]
-    expected = {"full_name": "Minh Thu", "email": "thu@example.com", "phone": None, "level": None, "goal": None,
-                "settings": {}, "consent_at": None, "survey_done": False}
+    expected = {"full_name": "Minh Thu", "email": "thu@example.com", "phone": None, "settings": {}, "consent_at": None,
+                "survey_done": False, "level": None, "goal": None, "field": None, "minutes_per_day": None,
+                "self_weaknesses": []}
     assert {k: v for k, v in user.items() if k != "id"} == expected, user
     assert ok(await me(token)) == user
     row = (await sql("SELECT * FROM users"))[0]
@@ -331,7 +332,28 @@ async def main() -> None:
     assert first["consent_at"] and ok(await api.put("/me/consent", headers=headers)) == first
     ok(await api.post("/sessions", json=start, headers=headers), 201)
 
-    # 11. Đăng xuất ở một máy là đăng xuất mọi máy, không ảnh hưởng người khác. Mọi API về tài khoản đều cần đăng nhập.
+    # 11. Khảo sát đầu vào: lưu đủ 5 bước, đọc lại đúng như vậy, không đụng tới người khác.
+    async def survey(token: str | None = token, **changes) -> httpx2.Response:
+        answers = {"level": "B1", "goal": "work", "field": " Kinh doanh ", "minutes_per_day": 15,
+                   "self_weaknesses": ["tense", "vocab"]} | changes
+        return await api.put("/me/survey", json=answers, headers={"Authorization": f"Bearer {token}"} if token else {})
+
+    done = ok(await survey())
+    saved = {"survey_done": True, "level": "B1", "goal": "work", "field": "Kinh doanh", "minutes_per_day": 15,
+             "self_weaknesses": ["tense", "vocab"]}
+    assert done == first | saved and ok(await me(token)) == done, done
+    assert not ok(await me(lan["token"]))["survey_done"]
+    #    Dữ liệu sai thì giữ bản cũ.
+    for bad in ({"level": "C1"}, {"level": None}, {"goal": "music"}, {"minutes_per_day": 7}, {"minutes_per_day": None},
+                {"self_weaknesses": ["phat_am"]}, {"self_weaknesses": None}, {"field": "x" * 101}):
+        failed(await survey(**bad), 422, "invalid_input")
+    assert ok(await me(token)) == done
+    #    Làm lại thì ghi đè, bỏ qua lĩnh vực được, và vẫn giữ ngày đồng ý cũ nên ứng dụng không hỏi lại.
+    for skipped in ("", "  ", None):
+        again = ok(await survey(level="A2", field=skipped, self_weaknesses=["fluency", "fluency"]))
+        assert again == done | {"level": "A2", "field": None, "self_weaknesses": ["fluency"]}, again
+
+    # 12. Đăng xuất ở một máy là đăng xuất mọi máy, không ảnh hưởng người khác. Mọi API về tài khoản đều cần đăng nhập.
     second = ok(await login("thu@example.com", "moi12345"))["token"]
     assert (await post("/auth/logout", token)).status_code == 204
     for t in (token, second):
@@ -339,15 +361,16 @@ async def main() -> None:
     ok(await me(lan["token"]))
     failed(await post("/auth/logout"), 401, "unauthorized")
     failed(await api.put("/me/consent"), 401, "unauthorized")
+    failed(await survey(None), 401, "unauthorized")
     assert ok(await login("thu@example.com", "moi12345"))["user"]["consent_at"] == first["consent_at"]
 
-    # 12. Trình duyệt chỉ cho trang web trong WEB_ORIGINS gọi API.
+    # 13. Trình duyệt chỉ cho trang web trong WEB_ORIGINS gọi API.
     for origin, allowed in (("http://127.0.0.1:8765", True), ("http://evil.com", False)):
         r = await api.options("/me", headers={"Origin": origin, "Access-Control-Request-Method": "GET",
                                               "Access-Control-Request-Headers": "authorization"})
         assert (r.headers.get("access-control-allow-origin") == origin) is allowed, origin
 
-    # 13. Log không có mật khẩu, JWT, địa chỉ email.
+    # 14. Log không có mật khẩu, JWT, địa chỉ email.
     text = log.getvalue()
     for secret in ("thu12345", "moi12345", "thu@example.com", token, os.environ["JWT_SECRET"], "abcdefghijklmnop"):
         assert secret not in text, secret

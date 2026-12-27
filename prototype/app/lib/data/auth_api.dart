@@ -6,6 +6,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
 
 import '../models/auth_session.dart';
+import '../models/user_profile.dart';
 
 /// Địa chỉ máy chủ. Máy chủ thật: thêm `--dart-define=API_URL=https://...` khi build.
 /// Máy ảo Android gọi máy tính đang chạy nó bằng địa chỉ 10.0.2.2.
@@ -124,6 +125,13 @@ class AuthApi {
     token,
     await _call('PUT', '/me/consent', null, token),
   );
+
+  /// Lưu khảo sát đầu vào, kể cả khi làm lại.
+  Future<AuthSession> saveSurvey(String token, SurveyResult survey) async =>
+      AuthSession.fromServer(
+        token,
+        await _call('PUT', '/me/survey', survey.toJson(), token),
+      );
 
   AuthSession _session(Map<String, dynamic> body) => AuthSession.fromServer(
     body['token'] as String,

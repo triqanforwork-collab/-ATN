@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:speaking_practice_prototype/data/mock_repository.dart';
@@ -17,7 +16,7 @@ void main() {
       FakeServer().repository(
         session: AuthSession(
           displayName: 'Hà Anh Quân',
-          surveyCompleted: surveyCompleted,
+          survey: surveyCompleted ? sampleSurvey : null,
           consentDate: surveyCompleted ? '2026-12-01' : null,
         ),
       );
@@ -74,9 +73,7 @@ void main() {
     final repo = repoWith(surveyCompleted: true);
     expect(repo.consentGiven, isTrue);
     await repo.logout();
-    await repo.saveSession(
-      const AuthSession(displayName: 'Thu', surveyCompleted: false),
-    );
+    await repo.saveSession(const AuthSession(displayName: 'Thu'));
     expect(repo.consentGiven, isFalse);
   });
 
@@ -85,9 +82,6 @@ void main() {
   ) async {
     final server = FakeServer();
     final repo = server.repository();
-    // Bỏ lần nạp dở của test trước, rồi nạp ở ngoài đồng hồ giả của test.
-    rootBundle.clear();
-    await tester.runAsync(repo.getUserProfile);
     await tester.pumpWidget(SpeakingPracticeApp(repository: repo));
     await tester.pump(const Duration(milliseconds: 1500));
     await tester.ensureVisible(find.text('Đăng ký'));
@@ -114,6 +108,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(SurveyScreen), findsOneWidget);
 
+    await repo.saveSurvey(sampleSurvey);
     await repo.giveConsent();
     await tester.pumpWidget(
       MaterialApp(

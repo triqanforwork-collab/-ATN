@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
+import '../data/auth_api.dart';
 import '../data/mock_repository.dart';
 import '../models/labels.dart';
 import '../models/learning.dart';
@@ -29,10 +30,9 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeData {
   final List<Scenario> scenarios;
-  final UserProfile profile;
   final SurveyResult survey;
   final int streak;
-  const _HomeData(this.scenarios, this.profile, this.survey, this.streak);
+  const _HomeData(this.scenarios, this.survey, this.streak);
 }
 
 class _HomeScreenState extends State<HomeScreen> {
@@ -49,8 +49,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<_HomeData> _load() async {
     final data = _HomeData(
       await _repo.getScenarios(),
-      await _repo.getUserProfile(),
-      await _repo.getSurvey(),
+      _repo.survey,
       currentStreak(await _repo.getPracticeDates(), DateTime.now()),
     );
     if (_repo.levelUpPending) {
@@ -103,11 +102,18 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
     );
-    if (accepted == true) {
-      _repo.survey = (await _repo.getSurvey()).copyWith(level: next);
+    if (accepted != true) return;
+    try {
+      await _repo.saveSurvey(_repo.survey.copyWith(level: next));
+      if (!mounted) return;
       setState(() {
         _future = _load();
       });
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.message)));
     }
   }
 
@@ -140,11 +146,16 @@ class _HomeScreenState extends State<HomeScreen> {
     final textTheme = Theme.of(context).textTheme;
     final name = (_repo.savedSession?.displayName ?? 'bạn').split(' ').last;
     final survey = data.survey;
-    final byId = {for (final s in data.scenarios) s.id: s};
-    final recs = [
-      for (final r in data.profile.recommendations)
-        if (byId[r.scenarioId] != null) (byId[r.scenarioId]!, r.reasonVi),
-    ];
+    // Gợi ý theo khảo sát: đúng trình độ và mục tiêu, không có thì đúng mục tiêu.
+    // ponytail: PB-38 thay bằng gợi ý của máy chủ, tính thêm lỗi hay mắc và tình
+    // huống vừa luyện.
+    final pick = data.scenarios.firstWhere(
+      (s) => s.level == survey.level && s.goal == survey.goal,
+      orElse: () => data.scenarios.firstWhere(
+        (s) => s.goal == survey.goal,
+        orElse: () => data.scenarios.first,
+      ),
+    );
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
@@ -161,44 +172,26 @@ class _HomeScreenState extends State<HomeScreen> {
             onTap: () => showStreakSheet(context, _repo),
           ),
         ),
-        if (_repo.isNewUser)
-          ..._newUserSections(data)
-        else ...[
-          // Gợi ý số 1 thành thẻ chính, kèm lý do (cá nhân hóa có lý do).
-          if (recs.isNotEmpty)
-            _RecommendationHero(
-              scenario: recs.first.$1,
-              reason: recs.first.$2,
-              onTap: () => _openScenario(recs.first.$1),
+        _RecommendationHero(
+          scenario: pick,
+          reason:
+              'Hợp mục tiêu ${Labels.goal(survey.goal).toLowerCase()} và '
+              'trình độ ${survey.level} bạn chọn trong khảo sát.',
+          onTap: () => _openScenario(pick),
+        ),
+        _StatsRow(survey),
+        // ponytail: chưa có số liệu thật nên luôn trống; PB-39 nối hồ sơ lỗi.
+        const SectionGroup(
+          title: 'Lỗi hay gặp',
+          children: [
+            EmptyState(
+              title: 'Chưa có hồ sơ lỗi',
+              message:
+                  'Sau phiên luyện đầu tiên, WeeSay sẽ ghi lại các lỗi bạn '
+                  'hay mắc để gợi ý bài phù hợp.',
             ),
-          _StatsRow(survey: survey, sessions: data.profile.history.length),
-          if (recs.length > 1)
-            SectionGroup(
-              title: 'Gợi ý khác',
-              children: [
-                for (final (s, reason) in recs.skip(1))
-                  GroupTile(
-                    leading: _ScenarioIcon(s),
-                    title: s.titleVi,
-                    subtitle: '${s.level} · $reason',
-                    onTap: () => _openScenario(s),
-                  ),
-              ],
-            ),
-          SectionGroup(
-            title: 'Lỗi bạn hay gặp',
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 4),
-            children: [
-              for (final e in data.profile.errorProfile.take(3))
-                ValueBar(
-                  label: Labels.errorType(e.type),
-                  value: e.count,
-                  max: data.profile.errorProfile.first.count,
-                  trackColor: AppColors.white,
-                ),
-            ],
-          ),
-        ],
+          ],
+        ),
         // Tối đa 3 viên; "Tất cả" mở danh sách đủ, để trang không dài ra khi
         // thêm tình huống.
         Padding(
@@ -229,45 +222,12 @@ class _HomeScreenState extends State<HomeScreen> {
           ScenarioPill(s, onTap: () => _openScenario(s)),
         const SizedBox(height: 8),
         Text(
-          'Gợi ý dựa trên trình độ, mục tiêu và lỗi bạn hay mắc.',
+          'Gợi ý dựa trên trình độ và mục tiêu trong khảo sát của bạn.',
           textAlign: TextAlign.center,
           style: textTheme.bodySmall,
         ),
       ],
     );
-  }
-
-  /// HOME-01a: chưa có phiên nào nên gợi ý chỉ dựa trên khảo sát.
-  List<Widget> _newUserSections(_HomeData data) {
-    final survey = data.survey;
-    final pick = data.scenarios.firstWhere(
-      (s) => s.level == survey.level && s.goal == survey.goal,
-      orElse: () => data.scenarios.firstWhere(
-        (s) => s.goal == survey.goal,
-        orElse: () => data.scenarios.first,
-      ),
-    );
-    return [
-      _RecommendationHero(
-        scenario: pick,
-        reason:
-            'Hợp mục tiêu ${Labels.goal(survey.goal).toLowerCase()} và '
-            'trình độ ${survey.level} bạn chọn trong khảo sát.',
-        onTap: () => _openScenario(pick),
-      ),
-      _StatsRow(survey: survey, sessions: 0),
-      const SectionGroup(
-        title: 'Lỗi hay gặp',
-        children: [
-          EmptyState(
-            title: 'Chưa có hồ sơ lỗi',
-            message:
-                'Sau phiên luyện đầu tiên, WeeSay sẽ ghi lại các lỗi bạn '
-                'hay mắc để gợi ý bài phù hợp.',
-          ),
-        ],
-      ),
-    ];
   }
 }
 
@@ -298,9 +258,8 @@ class _RecommendationHero extends StatelessWidget {
 /// Hàng viên thông số dưới thẻ chính.
 class _StatsRow extends StatelessWidget {
   final SurveyResult survey;
-  final int sessions;
 
-  const _StatsRow({required this.survey, required this.sessions});
+  const _StatsRow(this.survey);
 
   @override
   Widget build(BuildContext context) {
@@ -315,7 +274,6 @@ class _StatsRow extends StatelessWidget {
             '${survey.minutesPerDay} phút/ngày',
             icon: Icons.timer_outlined,
           ),
-          StatPill('$sessions phiên', icon: Icons.forum_outlined),
         ],
       ),
     );
@@ -349,29 +307,6 @@ IconData _scenarioIcon(Scenario s) {
     'work' => Icons.business_center_outlined,
     _ => Icons.chat_bubble_outline,
   };
-}
-
-/// Ô biểu tượng trắng nhỏ cho dòng "Gợi ý khác".
-class _ScenarioIcon extends StatelessWidget {
-  final Scenario scenario;
-  const _ScenarioIcon(this.scenario);
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Icon(
-        _scenarioIcon(scenario),
-        color: AppColors.primaryGreen,
-        size: 22,
-      ),
-    );
-  }
 }
 
 /// Một tình huống dạng viên thuốc: màu theo trình độ, biểu tượng theo chủ đề.
