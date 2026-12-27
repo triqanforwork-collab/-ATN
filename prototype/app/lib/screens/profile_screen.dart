@@ -24,7 +24,7 @@ class ProfileScreen extends StatelessWidget {
     currentStreak(await repository.getPracticeDates(), DateTime.now()),
   );
 
-  /// Đăng xuất (ACC-02a): chỉ bỏ phiên trên máy, dữ liệu học vẫn giữ (khác xóa tài khoản).
+  /// Đăng xuất (ACC-02a): bỏ phiên đăng nhập, dữ liệu học vẫn giữ (khác xóa tài khoản).
   Future<void> _confirmLogout(BuildContext context) async {
     final nav = Navigator.of(context);
     final ok = await showDialog<bool>(
@@ -32,7 +32,8 @@ class ProfileScreen extends StatelessWidget {
       builder: (context) => AlertDialog(
         title: const Text('Đăng xuất?'),
         content: const Text(
-          'Dữ liệu học của bạn vẫn được giữ. Đăng nhập lại để học tiếp.',
+          'Dữ liệu học của bạn vẫn được giữ. Các thiết bị khác đang dùng '
+          'tài khoản này cũng sẽ bị đăng xuất.',
         ),
         actions: [
           TextButton(

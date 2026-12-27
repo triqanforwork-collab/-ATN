@@ -72,6 +72,22 @@ class _ConsentScreenState extends State<ConsentScreen> {
               ),
             ],
           ),
+          // Danh sách này phải khớp FR-ACC-01 trong SRS.
+          const SectionGroup(
+            title: 'Dịch vụ nhận dữ liệu',
+            children: [
+              GroupTile(
+                icon: Icons.graphic_eq,
+                title: 'Groq',
+                subtitle: 'Chuyển giọng nói thành văn bản',
+              ),
+              GroupTile(
+                icon: Icons.auto_awesome_outlined,
+                title: 'Google, OpenAI, Anthropic',
+                subtitle: 'Tạo lời đáp và chấm câu nói',
+              ),
+            ],
+          ),
           SectionGroup(
             title: 'Quyền của bạn',
             children: [

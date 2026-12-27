@@ -71,7 +71,7 @@ class LlmModel {
 }
 
 const llmModels = [
-  LlmModel('gemini', 'Gemini 3.1 Flash-Lite', 'Google'),
+  LlmModel('gemini', 'Gemini 3.5 Flash-Lite', 'Google'),
   LlmModel('gpt', 'GPT-6 Luna', 'OpenAI'),
   LlmModel('claude', 'Claude Haiku 5.5', 'Anthropic'),
 ];

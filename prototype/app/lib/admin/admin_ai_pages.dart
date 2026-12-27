@@ -476,10 +476,10 @@ class _ModelConfigPageState extends State<ModelConfigPage> {
                       SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'Dữ liệu người dùng thật chỉ được gửi tới mô hình có '
-                          'cam kết không dùng dữ liệu để huấn luyện (hiện là '
-                          'Gemini gói trả phí). GPT và Claude chỉ dùng cho dữ '
-                          'liệu thử nghiệm khi chưa ký điều khoản tương đương.',
+                          'Dữ liệu người dùng thật chỉ gửi qua gói trả phí. Khi '
+                          'mô hình chính lỗi, câu nói được gửi sang mô hình dự '
+                          'phòng. Màn đồng ý trong ứng dụng đã nêu tên Google, '
+                          'OpenAI và Anthropic.',
                         ),
                       ),
                     ],
