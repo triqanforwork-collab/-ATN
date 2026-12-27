@@ -3900,6 +3900,86 @@
               "vi": "Thực đơn ở trên bàn."
             }
           ]
+        },
+        {
+          "id": "g_a1_plural",
+          "title_vi": "Danh từ số nhiều",
+          "error_type": "plural",
+          "summary_vi": "Từ hai trở lên thì thêm -s vào danh từ (tickets), thêm -es sau s, x, ch, sh (boxes). Một số từ đổi hẳn: man → men, child → children.",
+          "examples": [
+            {
+              "en": "I have two brothers.",
+              "vi": "Tôi có hai anh trai."
+            },
+            {
+              "en": "The children are at school.",
+              "vi": "Bọn trẻ đang ở trường."
+            }
+          ]
+        },
+        {
+          "id": "g_a1_there_is",
+          "title_vi": "There is và there are",
+          "error_type": "sva",
+          "summary_vi": "Nói ở đâu có cái gì: there is + danh từ số ít hoặc không đếm được, there are + danh từ số nhiều. Không dịch chữ “có” ở đầu câu thành have.",
+          "examples": [
+            {
+              "en": "There is a bank near here.",
+              "vi": "Gần đây có một ngân hàng."
+            },
+            {
+              "en": "There are two beds in the room.",
+              "vi": "Trong phòng có hai giường."
+            }
+          ]
+        },
+        {
+          "id": "g_a1_prep_place",
+          "title_vi": "Giới từ chỉ nơi chốn in/on/at",
+          "error_type": "preposition",
+          "summary_vi": "in + không gian bao quanh (in the room, in Hanoi), on + bề mặt (on the table), at + một điểm (at the bus stop).",
+          "examples": [
+            {
+              "en": "My passport is in my bag.",
+              "vi": "Hộ chiếu của tôi ở trong túi."
+            },
+            {
+              "en": "I am at the airport.",
+              "vi": "Tôi đang ở sân bay."
+            }
+          ]
+        },
+        {
+          "id": "g_a1_question",
+          "title_vi": "Đặt câu hỏi",
+          "error_type": "word_order",
+          "summary_vi": "Có be hoặc can thì đưa lên trước chủ ngữ (Are you…?, Can I…?). Với động từ thường, thêm do/does trước chủ ngữ và giữ động từ nguyên mẫu.",
+          "examples": [
+            {
+              "en": "Where do you live?",
+              "vi": "Bạn sống ở đâu?"
+            },
+            {
+              "en": "Is this seat free?",
+              "vi": "Ghế này còn trống không?"
+            }
+          ]
+        },
+        {
+          "id": "g_a1_present_cont",
+          "title_vi": "Thì hiện tại tiếp diễn",
+          "error_type": "tense",
+          "summary_vi": "am/is/are + V-ing: việc đang diễn ra lúc nói. Không dùng với know, like, want.",
+          "examples": [
+            {
+              "en": "I am waiting for my friend.",
+              "vi": "Tôi đang đợi bạn tôi."
+            },
+            {
+              "en": "She is talking on the phone.",
+              "vi": "Cô ấy đang nói chuyện điện thoại."
+            }
+          ]
         }
       ]
     },
@@ -3952,6 +4032,86 @@
             {
               "en": "Can I have some information?",
               "vi": "Cho tôi xin ít thông tin."
+            }
+          ]
+        },
+        {
+          "id": "g_a2_future",
+          "title_vi": "Tương lai với be going to và will",
+          "error_type": "tense",
+          "summary_vi": "be going to + V: ý định đã có từ trước. will + V: quyết định ngay lúc nói, lời hứa hoặc dự đoán.",
+          "examples": [
+            {
+              "en": "I am going to visit my parents this weekend.",
+              "vi": "Cuối tuần này tôi định về thăm bố mẹ."
+            },
+            {
+              "en": "I will help you with that bag.",
+              "vi": "Để tôi xách giúp bạn cái túi đó."
+            }
+          ]
+        },
+        {
+          "id": "g_a2_compare",
+          "title_vi": "So sánh hơn và so sánh nhất",
+          "error_type": "word_form",
+          "summary_vi": "Tính từ ngắn thêm -er/-est (cheaper, the cheapest), tính từ dài dùng more/the most. Bất quy tắc: good → better → the best.",
+          "examples": [
+            {
+              "en": "This hotel is cheaper than that one.",
+              "vi": "Khách sạn này rẻ hơn khách sạn kia."
+            },
+            {
+              "en": "It is the most popular dish here.",
+              "vi": "Đây là món được gọi nhiều nhất ở đây."
+            }
+          ]
+        },
+        {
+          "id": "g_a2_adverb",
+          "title_vi": "Tính từ và trạng từ",
+          "error_type": "word_form",
+          "summary_vi": "Tính từ bổ nghĩa cho danh từ hoặc đứng sau be; trạng từ bổ nghĩa cho động từ, thường có đuôi -ly. Bất quy tắc: good → well, fast → fast.",
+          "examples": [
+            {
+              "en": "He is a careful driver.",
+              "vi": "Anh ấy là người lái xe cẩn thận."
+            },
+            {
+              "en": "He drives carefully.",
+              "vi": "Anh ấy lái xe cẩn thận."
+            }
+          ]
+        },
+        {
+          "id": "g_a2_quantifier",
+          "title_vi": "Từ chỉ số lượng some/any/much/many",
+          "error_type": "plural",
+          "summary_vi": "some: câu khẳng định, lời mời, lời xin; any: câu phủ định và câu hỏi. many, a few + danh từ số nhiều; much, a little + danh từ không đếm được.",
+          "examples": [
+            {
+              "en": "We have a few tables by the window.",
+              "vi": "Chúng tôi còn vài bàn cạnh cửa sổ."
+            },
+            {
+              "en": "I don't have much time.",
+              "vi": "Tôi không có nhiều thời gian."
+            }
+          ]
+        },
+        {
+          "id": "g_a2_frequency",
+          "title_vi": "Vị trí của trạng từ chỉ tần suất",
+          "error_type": "word_order",
+          "summary_vi": "always, usually, often, never đứng trước động từ thường, nhưng đứng sau be và trợ động từ (I have never been there).",
+          "examples": [
+            {
+              "en": "I usually have breakfast at seven.",
+              "vi": "Tôi thường ăn sáng lúc bảy giờ."
+            },
+            {
+              "en": "He is never late.",
+              "vi": "Anh ấy không bao giờ đến muộn."
             }
           ]
         }
@@ -4008,6 +4168,86 @@
               "vi": "Giá các phòng cao."
             }
           ]
+        },
+        {
+          "id": "g_b1_past_cont",
+          "title_vi": "Quá khứ tiếp diễn và quá khứ đơn",
+          "error_type": "tense",
+          "summary_vi": "was/were + V-ing: việc đang diễn ra tại một lúc trong quá khứ. Việc xen vào giữa chừng dùng quá khứ đơn, thường đi với when.",
+          "examples": [
+            {
+              "en": "I was cooking when you called.",
+              "vi": "Tôi đang nấu ăn thì bạn gọi."
+            },
+            {
+              "en": "At six, they were waiting at the gate.",
+              "vi": "Lúc sáu giờ, họ đang đợi ở cổng."
+            }
+          ]
+        },
+        {
+          "id": "g_b1_verb_pattern",
+          "title_vi": "Động từ đi với to V hoặc V-ing",
+          "error_type": "other",
+          "summary_vi": "to V sau want, need, decide, hope, plan. V-ing sau enjoy, finish, avoid, mind và sau giới từ.",
+          "examples": [
+            {
+              "en": "I decided to change my flight.",
+              "vi": "Tôi quyết định đổi chuyến bay."
+            },
+            {
+              "en": "I enjoy working with people.",
+              "vi": "Tôi thích làm việc với mọi người."
+            }
+          ]
+        },
+        {
+          "id": "g_b1_dep_prep",
+          "title_vi": "Giới từ đi sau động từ và tính từ",
+          "error_type": "preposition",
+          "summary_vi": "Nhiều động từ, tính từ đi với một giới từ cố định nên học cả cụm: depend on, listen to, good at, interested in, responsible for.",
+          "examples": [
+            {
+              "en": "I am responsible for the design.",
+              "vi": "Tôi phụ trách phần thiết kế."
+            },
+            {
+              "en": "It depends on the price.",
+              "vi": "Còn tùy vào giá."
+            }
+          ]
+        },
+        {
+          "id": "g_b1_ed_ing",
+          "title_vi": "Tính từ đuôi -ed và -ing",
+          "error_type": "word_form",
+          "summary_vi": "Đuôi -ed tả cảm giác của người (I am bored); đuôi -ing tả điều gây ra cảm giác đó (The film is boring).",
+          "examples": [
+            {
+              "en": "I am interested in this job.",
+              "vi": "Tôi quan tâm đến công việc này."
+            },
+            {
+              "en": "The trip was exciting but tiring.",
+              "vi": "Chuyến đi thú vị nhưng mệt."
+            }
+          ]
+        },
+        {
+          "id": "g_b1_zero_article",
+          "title_vi": "Khi nào không dùng mạo từ",
+          "error_type": "article",
+          "summary_vi": "Không dùng mạo từ khi nói chung về danh từ số nhiều hoặc không đếm được, trước tên phần lớn các nước, bữa ăn và môn học.",
+          "examples": [
+            {
+              "en": "Fresh fruit is good for your health.",
+              "vi": "Trái cây tươi tốt cho sức khỏe."
+            },
+            {
+              "en": "She studied economics in Japan.",
+              "vi": "Cô ấy học kinh tế ở Nhật Bản."
+            }
+          ]
         }
       ]
     },
@@ -4060,6 +4300,86 @@
             {
               "en": "If I had known, I would have come.",
               "vi": "Nếu tôi biết thì tôi đã đến."
+            }
+          ]
+        },
+        {
+          "id": "g_b2_past_perfect",
+          "title_vi": "Thì quá khứ hoàn thành",
+          "error_type": "tense",
+          "summary_vi": "had + V3: việc xảy ra trước một việc khác trong quá khứ. Việc xảy ra sau dùng quá khứ đơn.",
+          "examples": [
+            {
+              "en": "The train had left when we arrived.",
+              "vi": "Khi chúng tôi đến thì tàu đã chạy."
+            },
+            {
+              "en": "I was nervous because I had never flown before.",
+              "vi": "Tôi lo vì trước đó chưa từng đi máy bay."
+            }
+          ]
+        },
+        {
+          "id": "g_b2_reported",
+          "title_vi": "Câu tường thuật",
+          "error_type": "tense",
+          "summary_vi": "Kể lại lời người khác: động từ lùi một thì (is → was, will → would), đổi đại từ và từ chỉ thời gian cho hợp.",
+          "examples": [
+            {
+              "en": "She said that she was busy.",
+              "vi": "Cô ấy nói rằng cô ấy bận."
+            },
+            {
+              "en": "He told me that he would call back.",
+              "vi": "Anh ấy nói với tôi là sẽ gọi lại."
+            }
+          ]
+        },
+        {
+          "id": "g_b2_indirect_q",
+          "title_vi": "Câu hỏi gián tiếp",
+          "error_type": "word_order",
+          "summary_vi": "Sau Could you tell me, Do you know, I wonder, chủ ngữ đứng trước động từ như câu kể, không dùng do/does/did. Câu hỏi có hay không thì thêm if hoặc whether.",
+          "examples": [
+            {
+              "en": "Could you tell me where the station is?",
+              "vi": "Bạn cho tôi hỏi nhà ga ở đâu?"
+            },
+            {
+              "en": "Do you know if the museum is open today?",
+              "vi": "Bạn có biết hôm nay bảo tàng có mở cửa không?"
+            }
+          ]
+        },
+        {
+          "id": "g_b2_wish",
+          "title_vi": "Câu ước với wish và if only",
+          "error_type": null,
+          "summary_vi": "wish + quá khứ đơn: ước điều trái với hiện tại. wish + had V3: tiếc một việc đã qua. if only mang nghĩa mạnh hơn.",
+          "examples": [
+            {
+              "en": "I wish I spoke French.",
+              "vi": "Ước gì tôi nói được tiếng Pháp."
+            },
+            {
+              "en": "If only I had booked earlier!",
+              "vi": "Giá mà tôi đặt chỗ sớm hơn!"
+            }
+          ]
+        },
+        {
+          "id": "g_b2_deduction",
+          "title_vi": "Suy đoán với must/might/can't",
+          "error_type": null,
+          "summary_vi": "must: gần như chắc chắn đúng; might, could: có thể; can't: gần như chắc chắn không đúng. Suy đoán về quá khứ thì thêm have + V3.",
+          "examples": [
+            {
+              "en": "You must be tired after the flight.",
+              "vi": "Chắc bạn mệt sau chuyến bay."
+            },
+            {
+              "en": "She might have missed the bus.",
+              "vi": "Có thể cô ấy đã lỡ chuyến xe buýt."
             }
           ]
         }
@@ -4116,6 +4436,86 @@
               "vi": "Điều cốt yếu là cô ấy phải đúng giờ."
             }
           ]
+        },
+        {
+          "id": "g_c1_participle",
+          "title_vi": "Mệnh đề phân từ",
+          "error_type": null,
+          "summary_vi": "Hai mệnh đề cùng chủ ngữ thì rút gọn được một mệnh đề: dùng V-ing khi chủ ngữ làm hành động, V3 khi chủ ngữ chịu hành động.",
+          "examples": [
+            {
+              "en": "Walking home, I met an old friend.",
+              "vi": "Trên đường đi bộ về nhà, tôi gặp một người bạn cũ."
+            },
+            {
+              "en": "Built in 1890, the theatre is still in use.",
+              "vi": "Được xây năm 1890, nhà hát đến nay vẫn hoạt động."
+            }
+          ]
+        },
+        {
+          "id": "g_c1_mixed_cond",
+          "title_vi": "Câu điều kiện hỗn hợp",
+          "error_type": null,
+          "summary_vi": "Hai vế nói về hai thời điểm khác nhau. If + had V3, would + V: việc đã qua, kết quả ở hiện tại. If + quá khứ đơn, would have V3: điều trái với hiện tại, kết quả đã qua.",
+          "examples": [
+            {
+              "en": "If I had taken that job, I would live in Singapore now.",
+              "vi": "Nếu hồi đó tôi nhận việc ấy thì giờ tôi đang sống ở Singapore."
+            },
+            {
+              "en": "If she were more careful, she would not have lost her passport.",
+              "vi": "Nếu cô ấy cẩn thận hơn thì đã không làm mất hộ chiếu."
+            }
+          ]
+        },
+        {
+          "id": "g_c1_report_passive",
+          "title_vi": "Bị động với động từ tường thuật",
+          "error_type": null,
+          "summary_vi": "Nêu thông tin mà không nói ai là nguồn: It is said that + mệnh đề, hoặc chủ ngữ + is said to V. Việc đã qua thì dùng to have V3.",
+          "examples": [
+            {
+              "en": "It is believed that prices will rise.",
+              "vi": "Người ta cho rằng giá sẽ tăng."
+            },
+            {
+              "en": "He is said to have left the company.",
+              "vi": "Nghe nói anh ấy đã rời công ty."
+            }
+          ]
+        },
+        {
+          "id": "g_c1_contrast",
+          "title_vi": "Nối hai ý tương phản",
+          "error_type": null,
+          "summary_vi": "although, even though, whereas + mệnh đề; despite, in spite of + danh từ hoặc V-ing. Đã có although thì không thêm but.",
+          "examples": [
+            {
+              "en": "Although it was raining, we went out.",
+              "vi": "Tuy trời mưa nhưng chúng tôi vẫn ra ngoài."
+            },
+            {
+              "en": "Despite the late start, we finished on time.",
+              "vi": "Dù bắt đầu muộn, chúng tôi vẫn xong đúng giờ."
+            }
+          ]
+        },
+        {
+          "id": "g_c1_future_perfect",
+          "title_vi": "Tương lai tiếp diễn và tương lai hoàn thành",
+          "error_type": "tense",
+          "summary_vi": "will be + V-ing: việc đang diễn ra tại một lúc trong tương lai. will have + V3: việc xong trước một lúc trong tương lai, thường đi với by.",
+          "examples": [
+            {
+              "en": "This time tomorrow, I will be flying to Tokyo.",
+              "vi": "Giờ này ngày mai tôi đang bay đến Tokyo."
+            },
+            {
+              "en": "We will have finished the report by Friday.",
+              "vi": "Chậm nhất thứ Sáu chúng tôi sẽ viết xong báo cáo."
+            }
+          ]
         }
       ]
     },
@@ -4168,6 +4568,86 @@
             {
               "en": "He took full responsibility.",
               "vi": "Anh ấy nhận toàn bộ trách nhiệm."
+            }
+          ]
+        },
+        {
+          "id": "g_c2_cond_inversion",
+          "title_vi": "Đảo ngữ trong câu điều kiện",
+          "error_type": "word_order",
+          "summary_vi": "Bỏ if rồi đưa should, were, had lên trước chủ ngữ để câu trang trọng hơn: Should you need…, Were I…, Had I known…",
+          "examples": [
+            {
+              "en": "Should you need any help, please call me.",
+              "vi": "Nếu cần giúp gì, xin cứ gọi cho tôi."
+            },
+            {
+              "en": "Had we known about the strike, we would have changed our flight.",
+              "vi": "Nếu biết trước vụ đình công, chúng tôi đã đổi chuyến bay."
+            }
+          ]
+        },
+        {
+          "id": "g_c2_unreal_time",
+          "title_vi": "Thì quá khứ mang nghĩa hiện tại",
+          "error_type": "tense",
+          "summary_vi": "Sau it's time, would rather (khi nói về người khác) và as if (điều không có thật), động từ ở quá khứ đơn nhưng nói về hiện tại hoặc tương lai.",
+          "examples": [
+            {
+              "en": "It's time we left.",
+              "vi": "Đến lúc chúng ta phải đi rồi."
+            },
+            {
+              "en": "I'd rather you didn't tell anyone.",
+              "vi": "Tôi mong bạn đừng kể với ai."
+            }
+          ]
+        },
+        {
+          "id": "g_c2_noun_phrase",
+          "title_vi": "Cụm danh từ nhiều thành phần",
+          "error_type": "word_order",
+          "summary_vi": "Phần bổ nghĩa ngắn đứng trước danh từ chính, phần dài (cụm giới từ, mệnh đề) đứng sau. Danh từ dùng để bổ nghĩa thường ở số ít: a five-star hotel.",
+          "examples": [
+            {
+              "en": "We stayed in a newly opened five-star hotel.",
+              "vi": "Chúng tôi ở một khách sạn năm sao mới mở."
+            },
+            {
+              "en": "The proposal submitted last week needs a detailed cost estimate.",
+              "vi": "Bản đề xuất nộp tuần trước cần một bảng dự toán chi phí chi tiết."
+            }
+          ]
+        },
+        {
+          "id": "g_c2_probability",
+          "title_vi": "Nói mức độ chắc chắn",
+          "error_type": null,
+          "summary_vi": "be bound to: chắc chắn sẽ; be likely to: nhiều khả năng; may well: rất có thể; be unlikely to: ít khả năng.",
+          "examples": [
+            {
+              "en": "Prices are likely to rise next year.",
+              "vi": "Sang năm nhiều khả năng giá sẽ tăng."
+            },
+            {
+              "en": "She may well be right.",
+              "vi": "Rất có thể cô ấy đúng."
+            }
+          ]
+        },
+        {
+          "id": "g_c2_emphatic_do",
+          "title_vi": "Nhấn mạnh bằng do/does/did",
+          "error_type": null,
+          "summary_vi": "Trong câu khẳng định, đặt do/does/did trước động từ nguyên mẫu để nhấn mạnh, hoặc để đáp lại khi người nghe nghĩ ngược lại.",
+          "examples": [
+            {
+              "en": "I do understand your concern.",
+              "vi": "Tôi thực sự hiểu điều bạn lo."
+            },
+            {
+              "en": "We did send the invoice last week.",
+              "vi": "Tuần trước chúng tôi có gửi hóa đơn rồi mà."
             }
           ]
         }

@@ -632,7 +632,7 @@ class StatPill extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 40),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -640,11 +640,14 @@ class StatPill extends StatelessWidget {
                   Icon(icon, size: 18, color: iconColor),
                   const SizedBox(width: 6),
                 ],
-                Text(
-                  label,
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: AppColors.darkGreen,
-                    fontSize: 14,
+                // Nhãn dài hoặc cỡ chữ to thì xuống dòng, không tràn.
+                Flexible(
+                  child: Text(
+                    label,
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      color: AppColors.darkGreen,
+                      fontSize: 14,
+                    ),
                   ),
                 ),
               ],
