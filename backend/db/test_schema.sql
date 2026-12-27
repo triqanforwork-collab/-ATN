@@ -41,7 +41,10 @@ FROM path, jsonb_array_elements(doc->'ipa_groups') WITH ORDINALITY y(g, gn), jso
 
 DO $$ BEGIN
     ASSERT (SELECT count(*) FROM scenarios) = 15;
-    ASSERT (SELECT array_agg(c ORDER BY kind) FROM (SELECT kind, count(*) c FROM learning_items GROUP BY kind) t) = '{28,18,44}';
+    ASSERT (SELECT array_agg(c ORDER BY kind) FROM (SELECT kind, count(*) c FROM learning_items GROUP BY kind) t) = (SELECT ARRAY[jsonb_array_length(doc->'vocab_lessons'),
+            (SELECT sum(jsonb_array_length(g->'topics')) FROM jsonb_array_elements(doc->'grammar_levels') g),
+            (SELECT sum(jsonb_array_length(g->'sounds')) FROM jsonb_array_elements(doc->'ipa_groups') g)]::bigint[] FROM path),
+        'nạp đủ số bài từ vựng, chủ điểm ngữ pháp, âm IPA có trong tệp nội dung';
 END $$;
 
 -- ===== 2. Hai người học, một quản trị viên; người 1 có một phiên gồm 5 lượt lấy từ 5 mẫu JSON hợp lệ =====
