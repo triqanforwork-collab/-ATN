@@ -1,4 +1,4 @@
-"""PB-26, PB-27: kiểm tra một lượt nói, từ gửi tệp ghi âm tới lấy góp ý, kể cả lúc AI hỏng rồi thử lại. Chạy khi `docker compose up` đang bật:
+"""PB-26, PB-27, PB-28: kiểm tra một lượt nói, từ gửi tệp ghi âm tới lấy góp ý, kể cả lúc AI hỏng rồi thử lại. Chạy khi `docker compose up` đang bật:
 
     docker compose exec backend python tests/test_conversation.py
 
@@ -69,8 +69,8 @@ async def fake_ai(request: httpx2.Request) -> httpx2.Response:
 
 
 def heard(text: str, duration: float = 3, end: float = 3) -> dict:
-    """Thứ Whisper trả về. end là lúc đoạn cuối kết thúc."""
-    words = [{"word": w, "start": i / 10, "end": i / 10 + 0.1} for i, w in enumerate(text.split())]
+    """Thứ Whisper trả về. end là lúc đoạn cuối kết thúc. Mỗi từ nửa giây, tức 120 từ/phút."""
+    words = [{"word": w, "start": i / 2, "end": i / 2 + 0.5} for i, w in enumerate(text.split())]
     return {"text": " " + text, "duration": duration, "words": words, "segments": [{"start": 0, "end": end, "text": text}]}
 
 
@@ -206,7 +206,7 @@ async def main() -> None:
         "errors": [shown(tense), shown(article)],  # lỗi làm sai nghĩa đứng trước
         "relevance": {"label": "relevant", "reason_vi": "Lý do."},
         "vocab": {"used": ["reservation"], "unused": ["menu", "recommend", "order", "bill"]},  # "menu" là LLM bịa
-        "fluency": None,  # PB-28 mới tính
+        "fluency": {"words_per_minute": 120, "long_pauses": 0},
         "milestones_reached": ["m1"],
     }
     assert (r.status_code, r.json()) == (200, feedback1), r.text
@@ -260,6 +260,7 @@ async def main() -> None:
     r = await feedback((await speak(session, 2)).json()["turn_id"])
     assert r.json()["status"] == "yellow" and r.json()["errors"] == []  # không sai ngữ pháp nhưng lạc đề
     assert r.json()["vocab"] == {"used": [], "unused": ["menu", "recommend", "order", "bill"]}  # đã dùng ở lượt 1 thì thôi
+    assert r.json()["fluency"] is None  # ba từ, quá ngắn để đo
     sent = dict(calls)
     said = lambda text: ("user", f"<learner_turn>\n{text}\n</learner_turn>")
     opening = "Good evening! Welcome to The Riverside. Do you have a reservation?"
@@ -269,11 +270,12 @@ async def main() -> None:
 
     turn3 = "Can I see the menu and the bill?"
     answers |= {"whisper": heard(turn3), "roleplay": "Of course.", "analysis": graded(turn3, used=["menu"])}
+    for word in answers["whisper"]["words"][5:]:  # nói 5 từ, ngừng 2 giây rồi nói nốt 3 từ: 8 từ trong 6 giây
+        word["start"], word["end"] = word["start"] + 2, word["end"] + 2
     r = await feedback((await speak(session, 3)).json()["turn_id"])
     assert r.json()["status"] == "green" and r.json()["vocab"]["unused"] == ["recommend", "order"]
+    assert r.json()["fluency"] == {"words_per_minute": 80, "long_pauses": 1}  # chậm, ngừng dài mà vẫn chấm xanh
     assert (await feedback(turn_id)).json() == feedback1, "góp ý của lượt cũ không đổi theo lượt sau"
-    await sql("UPDATE turns SET words_per_minute = 96 WHERE id = %s", turn_id)
-    assert (await feedback(turn_id)).json()["fluency"] == {"words_per_minute": 96, "long_pauses": 0}
 
     # 9. Bản ghi không có lời nói: Whisper vẫn trả chữ, ba kiểu dưới đây đo được ngày 27/12/2026. Không gọi LLM, không lưu.
     async def turns() -> int:

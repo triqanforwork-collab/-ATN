@@ -18,6 +18,10 @@ from pydantic import BaseModel, Field
 
 SCHEMA_FILE = Path(__file__).with_name("analysis_schema.json")
 
+# Độ trôi chảy (FR-EVAL-05), sinh viên chốt ngày 27/12/2026.
+LONG_PAUSE = 1.0  # giây trống giữa hai từ thì tính là một lần ngừng dài
+MIN_WORDS = 5  # câu ngắn hơn thì không đo tốc độ: "Yes, please." cho ra con số vô nghĩa
+
 # Hai danh sách này cũng là kiểu enum trong backend/db/schema.sql.
 ErrorType = Literal[
     "tense", "article", "sva", "preposition", "word_order", "word_form", "plural", "other"
@@ -109,6 +113,22 @@ def used_vocab(turn: str, target_vocab: list[str]) -> list[str]:
         return bool(re.search(r"(?<!\w)" + r"[\s-]+".join(words) + r"(?!\w)", turn.lower()))
 
     return [item for item in dict.fromkeys(target_vocab) if used(item)]  # dict.fromkeys: bỏ từ nhập trùng
+
+
+def fluency(words: list[dict]) -> tuple[int | None, int]:
+    """Tốc độ nói (từ/phút, trống nếu không đo được) và số lần ngừng dài, tính từ mốc thời gian từng từ của Whisper.
+
+    Tính từ lúc bắt đầu từ đầu tới lúc hết từ cuối, gồm cả các khoảng ngừng ở giữa; im lặng trước và sau câu nói thì không.
+    """
+    # Làm tròn tới 0,01 giây vì máy tính trừ 2.3 - 1.3 ra 0.9999...
+    # ponytail: Whisper báo khoảng ngừng ngắn hơn thật 0,1–0,35 giây (đo bằng giọng máy). Kiểm lại với giọng thật ở PB-52.
+    pauses = sum(round(after["start"] - before["end"], 2) >= LONG_PAUSE for before, after in zip(words, words[1:]))
+    if len(words) < MIN_WORDS:
+        return None, pauses
+    seconds = words[-1]["end"] - words[0]["start"]
+    if seconds < 0.02 * len(words):  # Whisper chia thời gian thành nấc 0,02 giây, từ nào cũng phải dài ít nhất một nấc
+        return None, pauses  # mốc thời gian hỏng
+    return round(len(words) / seconds * 60), pauses
 
 
 if __name__ == "__main__":

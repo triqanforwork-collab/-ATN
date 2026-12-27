@@ -59,10 +59,11 @@ Bản ghi được gửi tới Groq, câu nói được gửi tới Google. Khó
 |---|---|
 | Kiểm tra khung API (khi máy chủ đang chạy) | `docker compose exec backend python tests/test_api.py` |
 | Kiểm tra đăng ký, đăng nhập, quên mật khẩu, không gửi thư thật | `docker compose exec backend python tests/test_account.py` |
+| Kiểm tra kết quả chấm, từ mục tiêu, độ trôi chảy (không cần Docker) | `python backend/tests/test_analysis.py` |
 | Kiểm tra lượt nói, dùng AI giả nên không tốn lượt gọi | `docker compose exec backend python tests/test_conversation.py` |
 | Gõ SQL thẳng vào CSDL (`\dt` xem các bảng, `\q` thoát) | `docker compose exec db psql -U weesay` |
 | Chạy lại sau khi đổi `requirements.txt` | `docker compose up --build` |
-| Xem các lượt đã lưu | `docker compose exec db psql -U weesay -c "SELECT id, transcript, ai_reply FROM turns"` |
+| Xem các lượt đã lưu | `docker compose exec db psql -U weesay -c "SELECT id, transcript, words_per_minute, long_pauses, ai_reply FROM turns"` |
 | Xem các lần gọi LLM: kết quả, độ trễ, token, chi phí | `docker compose exec db psql -U weesay -c "SELECT turn_id, kind, attempt, status, latency_ms, tokens_in, tokens_out, cost_usd FROM llm_calls ORDER BY id"` |
 | Xóa CSDL dev để tạo lại từ đầu | `docker compose down -v` |
 
@@ -85,7 +86,7 @@ Lấy `GET /health` làm ví dụ:
 1. `send_turn` trong `conversation.py` nhận bản ghi, kiểm tra đuôi và dung lượng, rồi giao cho `take_turn`. Ứng dụng gửi lại một lượt đang xử lý thì chờ chung kết quả, không tạo lượt thứ hai.
 2. `take_turn` đọc phiên và các lượt trước trong CSDL.
 3. `stt.py` gửi bản ghi cho Whisper, nhận về câu nói và mốc thời gian từng từ. Không nghe thấy lời nói thì báo `no_speech` và không lưu gì.
-4. Lượt được lưu vào bảng `turns`, bản ghi vào `/data/audio`. Từ đây AI có hỏng thì câu nói vẫn còn.
+4. `fluency` trong `analysis.py` tính tốc độ nói và số lần ngừng dài từ các mốc thời gian đó. Lượt được lưu vào bảng `turns`, bản ghi vào `/data/audio`. Từ đây AI có hỏng thì câu nói vẫn còn.
 5. `llm.py` gọi Gemini hai lần cùng lúc: nhập vai (`reply`) và phân tích (`analyze`). Lời gọi hỏng thì thử lại tối đa 2 lần, lần nào cũng ghi một dòng vào `llm_calls`. Có lời đáp là trả ngay cho ứng dụng.
 6. Phân tích xong thì `grade` lưu vào `feedback`, `errors`, `vocab_usage`. Ứng dụng hỏi `GET /turns/{turn_id}/feedback` mỗi giây để lấy.
 7. Thử lại vẫn hỏng thì báo 503. Ứng dụng gọi `POST /turns/{turn_id}/retry`: `take_missing` đọc lại lượt trong CSDL và chỉ gọi phần còn thiếu.
@@ -107,7 +108,7 @@ Lấy `GET /health` làm ví dụ:
 | `app/seed.py` | Nạp 15 tình huống và hai prompt vào CSDL lúc máy chủ bật |
 | `app/db.py` | Nhóm kết nối CSDL và `Db`, thứ mọi API dùng để truy vấn |
 | `app/errors.py` | `ApiError` và chỗ đổi mọi lỗi về cùng một dạng |
-| `app/analysis.py` | Kiểu dữ liệu kết quả chấm mà LLM phải trả về (PB-19) |
+| `app/analysis.py` | Kiểu dữ liệu kết quả chấm mà LLM phải trả về (PB-19); phần máy chủ tự tính: từ mục tiêu đã dùng, độ trôi chảy (PB-28) |
 | `db/schema.sql` | Nguồn duy nhất của 15 bảng (PB-18) |
 | `seed/` | 15 tình huống (`scenarios.json`, sinh từ `Docs/Tinh_huong_15.md`) và nội dung ôn tập (các tệp CSV) |
 | `import_learning.py` | Kiểm tra và nạp nội dung ôn tập (PB-68) |
@@ -158,6 +159,10 @@ Mục 9 của tài liệu vẽ nhiều thư mục con (`routers/`, `schemas/`, `
 **Vì sao không giữ kết nối CSDL trong lúc chờ AI?** Chỉ có tối đa 10 kết nối. Giữ suốt một lượt thì người thứ 11 nói cùng lúc phải đợi, dù CSDL đang rảnh.
 
 **Vì sao máy chủ tự tìm từ mục tiêu trong câu mà không hỏi LLM?** Lúc chạy thử prompt, 5 trên 57 câu bị LLM kể ra từ không hề có trong câu.
+
+**Tốc độ nói và ngừng dài tính thế nào?** Tốc độ là số từ chia cho thời gian từ lúc bắt đầu từ đầu tiên tới lúc hết từ cuối, gồm cả lúc ngừng ở giữa. Ví dụ 9 từ trong 4,7 giây là 115 từ/phút. Khoảng trống từ 1 giây trở lên giữa hai từ là một lần ngừng dài. Câu dưới 5 từ thì không đo tốc độ, nên góp ý để trống cả phần trôi chảy.
+
+**Sao không đặt ngưỡng ngừng dài thấp hơn 1 giây?** Whisper bỏ mất các khoảng lặng ngắn: thử bằng giọng máy thì khoảng 0,25 và 0,44 giây biến mất, khoảng 0,97 giây chỉ còn 0,84. Ngưỡng dưới 0,5 giây là đếm theo sai số của Whisper chứ không phải theo người nói.
 
 **Vì sao một lượt chỉ có 28 giây cho mọi lời gọi AI?** Ứng dụng chờ tối đa 30 giây. Mỗi lời gọi được 12 giây, nên gọi ba lần mà lần nào cũng treo là 36 giây: người học đã bỏ đi mà máy chủ vẫn gọi và vẫn tốn tiền. Vì vậy hết giờ của lượt thì thôi, dù chưa thử đủ ba lần; 2 giây còn lại để dành cho đường truyền.
 

@@ -14,7 +14,7 @@ from psycopg.types.json import Jsonb
 from pydantic import BaseModel
 
 from app import llm, stt
-from app.analysis import ErrorType, Relevance, used_vocab
+from app.analysis import ErrorType, Relevance, fluency, used_vocab
 from app.auth import CurrentUser
 from app.db import Db
 from app.errors import ApiError, log
@@ -111,8 +111,9 @@ async def take_turn(app: FastAPI, user_id: int, session_id: int, turn_no: int, r
     path = f"{user_id}/{session_id}-{turn_no}{suffix}"
     async with app.state.pool.connection() as db:
         result = await db.execute(
-            "INSERT INTO turns (session_id, turn_no, audio_path, transcript, words) VALUES (%s, %s, %s, %s, %s) "
-            "RETURNING id, turn_no, transcript, ai_reply", [session_id, turn_no, path, transcript, Jsonb(words)])
+            "INSERT INTO turns (session_id, turn_no, audio_path, transcript, words, words_per_minute, long_pauses) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING id, turn_no, transcript, ai_reply",
+            [session_id, turn_no, path, transcript, Jsonb(words), *fluency(words)])
         turn = await result.fetchone()
         # Ghi tệp trước khi lưu CSDL: ghi hỏng thì lượt cũng bị hủy, không có lượt nào trỏ tới tệp không tồn tại.
         await asyncio.to_thread(save_recording, AUDIO_DIR / path, recording)
@@ -278,7 +279,7 @@ async def get_feedback(turn_id: int, user: CurrentUser, db: Db):
         # Chưa dùng là chưa dùng lần nào từ đầu phiên tới lượt này.
         "vocab": {"used": [w for w in row["target_vocab"] if w in row["used_now"]],
                   "unused": [w for w in row["target_vocab"] if w not in row["used_so_far"]]},
-        # Trống khi chưa đo được. PB-28 tính hai số này từ mốc thời gian.
+        # Trống khi câu quá ngắn để đo tốc độ.
         "fluency": None if row["words_per_minute"] is None else row,
         "milestones_reached": row["milestones_reached"],
     }
