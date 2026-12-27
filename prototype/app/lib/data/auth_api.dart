@@ -155,33 +155,47 @@ class AuthApi {
 
 Future<void>? _googleReady;
 
+const _googleFailed = ApiException(
+  0,
+  'google_failed',
+  'Chưa đăng nhập bằng Google được. Bạn thử lại, hoặc dùng email hay số '
+      'điện thoại.',
+);
+
+/// Lỗi cần báo cho người học, null khi họ tự bấm hủy.
+@visibleForTesting
+ApiException? googleError(GoogleSignInException e) {
+  final reason = e.description ?? '';
+  // Thư viện gộp cả lỗi mạng và lỗi khai báo SHA-1 vào "canceled", nên phải đọc
+  // thêm câu mô tả: tự hủy thì có chữ "Cancelled".
+  if (e.code == GoogleSignInExceptionCode.canceled &&
+      (reason.isEmpty || reason.toLowerCase().contains('cancel'))) {
+    return null;
+  }
+  // Thư viện không có mã riêng cho trường hợp này, chỉ có câu mô tả.
+  if (reason.contains('No credential')) {
+    return const ApiException(
+      0,
+      'google_no_account',
+      'Máy chưa có tài khoản Google, hoặc dịch vụ Google trên máy quá cũ. '
+          'Bạn thêm tài khoản trong Cài đặt của máy rồi thử lại, hoặc dùng '
+          'email hay số điện thoại.',
+    );
+  }
+  return _googleFailed;
+}
+
 Future<String?> _googleIdToken() async {
-  const failed = ApiException(
-    0,
-    'google_failed',
-    'Chưa đăng nhập bằng Google được. Bạn thử lại, hoặc dùng email hay số '
-        'điện thoại.',
-  );
   try {
     await (_googleReady ??= GoogleSignIn.instance.initialize(
       serverClientId: _googleClientId,
     ));
     final account = await GoogleSignIn.instance.authenticate();
-    return account.authentication.idToken ?? (throw failed);
+    return account.authentication.idToken ?? (throw _googleFailed);
   } on GoogleSignInException catch (e) {
-    // Tên gói hoặc SHA-1 khai báo sai trên Google Cloud cũng có thể hiện thành "canceled".
     debugPrint('Google: ${e.code.name} ${e.description}');
-    if (e.code == GoogleSignInExceptionCode.canceled) return null;
-    // Thư viện không có mã riêng cho trường hợp này, chỉ có câu mô tả.
-    if (e.description?.contains('No credential') ?? false) {
-      throw const ApiException(
-        0,
-        'google_no_account',
-        'Máy chưa có tài khoản Google, hoặc dịch vụ Google trên máy quá cũ. '
-            'Bạn thêm tài khoản trong Cài đặt của máy rồi thử lại, hoặc dùng '
-            'email hay số điện thoại.',
-      );
-    }
-    throw failed;
+    final error = googleError(e);
+    if (error == null) return null;
+    throw error;
   }
 }

@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:speaking_practice_prototype/data/auth_api.dart';
 import 'package:speaking_practice_prototype/data/mock_repository.dart';
 import 'package:speaking_practice_prototype/features/authentication/screens/login_screen.dart';
 import 'package:speaking_practice_prototype/main.dart';
@@ -137,6 +139,31 @@ void main() {
     expect(find.byType(SurveyScreen), findsOneWidget);
   });
 
+  // Ba câu mô tả đầu lấy từ log thật trên Pixel 7 ngày 27/12/2026. Thư viện gộp
+  // cả lỗi mạng và lỗi khai báo SHA-1 vào "canceled".
+  test('Google: chỉ im lặng khi người học tự bấm hủy', () {
+    String? codeOf(GoogleSignInExceptionCode code, String? description) =>
+        googleError(
+          GoogleSignInException(code: code, description: description),
+        )?.code;
+    const canceled = GoogleSignInExceptionCode.canceled;
+    const unknown = GoogleSignInExceptionCode.unknownError;
+
+    expect(codeOf(canceled, '[16] Cancelled by user.'), isNull);
+    expect(
+      codeOf(canceled, '[16] error communicating with server'),
+      'google_failed',
+    );
+    expect(
+      codeOf(unknown, 'No credential available: No credentials available'),
+      'google_no_account',
+    );
+    expect(codeOf(canceled, '[16] Account reauth failed.'), 'google_failed');
+    expect(codeOf(canceled, 'activity is cancelled by the user.'), isNull);
+    expect(codeOf(canceled, null), isNull);
+    expect(codeOf(unknown, null), 'google_failed');
+  });
+
   testWidgets('iOS chưa có đăng nhập Google thì không hiện nút', (
     tester,
   ) async {
@@ -172,7 +199,7 @@ void main() {
       await tap(tester, early);
       expect(server.calls, hasLength(2));
       await tester.pump(const Duration(seconds: 60));
-    server.delay = const Duration(milliseconds: 50);
+      server.delay = const Duration(milliseconds: 50);
       await tap(tester, find.text('Gửi lại mã'));
       expect(server.calls, hasLength(3));
       await tester.pump(const Duration(milliseconds: 100));

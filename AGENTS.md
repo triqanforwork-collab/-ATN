@@ -186,6 +186,7 @@ Lịch sprint chi tiết (12 sprint, 01/12/2026 – 09/05/2027) nằm ở tab Sp
 
 ## Quy trình
 
+- Máy thử mặc định của ứng dụng là máy ảo Pixel 7 (sinh viên chốt 27/12/2026): `Pixel_7_Google` (Android 37, có Play Store). `Pixel_7-mayao` (Android 34) không đăng nhập Google được vì dịch vụ Google quá cũ, dùng để thử lại trên Android 34 khi cần.
 - Làm theo Scrum một người (sinh viên vừa là BA/PO vừa là dev, cô là bên liên quan chính): sprint 2 tuần, sprint 0 = 27–30/11/2026, sprint 1 bắt đầu 01/12/2026, sprint 12 kết thúc 09/05/2027. Ưu tiên MoSCoW, story point 1/2/3/5/8/13.
 - Sinh viên muốn theo hướng BA sau này: giai đoạn khảo sát và phân tích yêu cầu cần làm kỹ, sản phẩm BA (bên liên quan, BPMN, use case, user story + tiêu chí chấp nhận, ma trận truy vết) là trọng tâm.
 - Việc có mục tiêu "tự học" (ví dụ PB-10 học FastAPI) là việc của sinh viên: agent chỉ giải thích, gợi ý hoặc chấm bài, không làm thay.
