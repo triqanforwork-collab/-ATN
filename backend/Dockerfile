@@ -12,4 +12,5 @@ COPY . .
 # Chỉ /data (nơi lưu bản ghi âm) là ghi được.
 RUN install -d -o nobody /data
 USER nobody
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0"]
+# Ứng dụng giữ kết nối rảnh 15 giây để dùng lại, uvicorn mặc định đóng sau 5 giây: lời gọi rơi đúng lúc đóng thì hỏng.
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--timeout-keep-alive", "75"]

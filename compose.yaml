@@ -6,7 +6,8 @@ services:
   backend:
     build: backend
     # --reload: lưu tệp trong backend/app là máy chủ tự nạp lại.
-    command: uvicorn app.main:app --host 0.0.0.0 --reload --reload-dir app
+    # --timeout-keep-alive: lý do ghi ở backend/Dockerfile.
+    command: uvicorn app.main:app --host 0.0.0.0 --timeout-keep-alive 75 --reload --reload-dir app
     volumes:
       - ./backend:/app:ro
       - recordings:/data
