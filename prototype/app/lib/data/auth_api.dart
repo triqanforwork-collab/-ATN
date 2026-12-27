@@ -172,6 +172,16 @@ Future<String?> _googleIdToken() async {
     // Tên gói hoặc SHA-1 khai báo sai trên Google Cloud cũng có thể hiện thành "canceled".
     debugPrint('Google: ${e.code.name} ${e.description}');
     if (e.code == GoogleSignInExceptionCode.canceled) return null;
+    // Thư viện không có mã riêng cho trường hợp này, chỉ có câu mô tả.
+    if (e.description?.contains('No credential') ?? false) {
+      throw const ApiException(
+        0,
+        'google_no_account',
+        'Máy chưa có tài khoản Google, hoặc dịch vụ Google trên máy quá cũ. '
+            'Bạn thêm tài khoản trong Cài đặt của máy rồi thử lại, hoặc dùng '
+            'email hay số điện thoại.',
+      );
+    }
     throw failed;
   }
 }
