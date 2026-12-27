@@ -145,8 +145,9 @@ async def check_login(who: Credentials, db: Db, admin: bool = False) -> dict:
             raise ApiError(401, "login_failed", "Email hoặc mật khẩu không đúng. Sai 5 lần liên tiếp thì phải chờ 15 phút.")
         raise ApiError(401, "login_failed", "Email, số điện thoại hoặc mật khẩu chưa đúng. Nếu bạn đăng ký bằng Google, "
                                             "hãy bấm Tiếp tục với Google. Sai 5 lần liên tiếp thì phải chờ 15 phút.")
-    await db.execute("UPDATE users SET failed_logins = 0, login_locked_until = NULL, last_active_at = now() WHERE id = %s",
-                     [user["id"]])
+    # Quản trị viên đăng nhập ứng dụng người học thì không tính là đang dùng web quản trị (xem current_user ở auth.py).
+    await db.execute("UPDATE users SET failed_logins = 0, login_locked_until = NULL, last_active_at = "
+                     "CASE WHEN role = 'admin' AND NOT %s THEN last_active_at ELSE now() END WHERE id = %s", [admin, user["id"]])
     return user
 
 

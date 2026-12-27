@@ -42,6 +42,9 @@ with psycopg.connect(TEST_URL) as conn:
 conversation.AUDIO_DIR = AUDIO = Path(tempfile.mkdtemp())
 log = io.StringIO()
 logging.getLogger("uvicorn.error").addHandler(logging.StreamHandler(log))
+access_log = io.StringIO()
+logging.getLogger("uvicorn.access").addHandler(logging.StreamHandler(access_log))
+logging.getLogger("uvicorn.access").setLevel(logging.INFO)
 
 api = httpx2.AsyncClient(transport=httpx2.ASGITransport(app), base_url="http://thu/api/v1")
 
@@ -138,6 +141,11 @@ async def main() -> None:
     ok(await call("GET", "/admin/scenarios", QT))
     assert await sql("SELECT * FROM admin_audit_log") == []
 
+    #    Tìm người học bằng email thì email nằm trên đường dẫn: log truy cập của uvicorn không được ghi phần đó.
+    logging.getLogger("uvicorn.access").info('%s - "%s %s HTTP/%s" %d', "1.2.3.4:5", "GET",
+                                             "/api/v1/admin/users?q=mau01%40example.com&page=1", "1.1", 200)
+    assert access_log.getvalue() == '1.2.3.4:5 - "GET /api/v1/admin/users HTTP/1.1" 200\n', access_log.getvalue()
+
     # 3. TC-ADM-02: để yên 31 phút thì hết phiên, 29 phút thì còn. Phiên của ứng dụng người học không bị ảnh hưởng.
     async def idle(minutes: int) -> None:
         await sql("UPDATE users SET last_active_at = now() - make_interval(mins => %s)", minutes)
@@ -147,6 +155,10 @@ async def main() -> None:
     await idle(31)
     failed(await call("GET", "/me", QT), 401, "unauthorized")
     ok(await call("GET", "/me", HV))
+    #    Chính quản trị viên dùng ứng dụng người học trên điện thoại thì tab quản trị bỏ quên không được sống lại.
+    ok(await call("GET", "/me", QT_APP))
+    ok(await login("qt@example.com"))
+    failed(await call("GET", "/me", QT), 401, "unauthorized")
     #    Đăng nhập lại là có phiên mới. Đăng xuất thì token hết hiệu lực ngay.
     QT = ok(await admin_login("qt@example.com"))["token"]
     ok(await call("POST", "/auth/logout", QT), 204)

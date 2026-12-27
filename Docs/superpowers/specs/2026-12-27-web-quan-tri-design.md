@@ -34,7 +34,7 @@ Lý do bỏ temperature: tài liệu của Google và Anthropic đều khuyên k
 
 | Điểm | Chọn | Vì sao không chọn cách khác |
 |---|---|---|
-| Phiên quản trị | JWT loại `admin`, hạn tối đa 12 giờ. Mỗi lời gọi cập nhật `last_active_at`; để quá 30 phút thì JWT hết dùng được | Cấp JWT mới ở mỗi lời gọi thì ứng dụng phải thay liên tục; thêm bảng phiên thì phải đổi CSDL |
+| Phiên quản trị | JWT loại `admin`, hạn tối đa 12 giờ. Mỗi lời gọi của web quản trị cập nhật `last_active_at` (lời gọi từ ứng dụng người học bằng cùng tài khoản thì không); trang quản trị đang có người gõ phím, di chuột thì 5 phút gọi `GET /me` một lần; để quá 30 phút thì JWT hết dùng được | Cấp JWT mới ở mỗi lời gọi thì ứng dụng phải thay liên tục; thêm bảng phiên thì phải đổi CSDL |
 | Token của ứng dụng người học | Không dùng được cho `/admin`, kể cả khi tài khoản là quản trị viên | Token ứng dụng sống 30 ngày, lộ một lần là mất quyền quản trị 30 ngày |
 | Xóa tình huống | Luôn xóa mềm, kể cả khi chưa có phiên | Xóa hẳn 1 trong 15 tình huống nạp sẵn thì máy chủ khởi động lại sẽ tự thêm lại |
 | Prompt có biến lạ | Từ chối lưu, nêu tên biến | Lưu rồi mới biết thì mọi lượt nói của phiên mới đều hỏng |

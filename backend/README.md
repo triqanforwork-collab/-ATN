@@ -77,7 +77,7 @@ Tạo quản trị viên: đăng ký một tài khoản bằng email như mục 
 docker compose exec db psql -U weesay -c "UPDATE users SET role = 'admin' WHERE email = 'thu@example.com'"
 ```
 
-Đăng nhập ở `POST /api/v1/admin/login`, dùng `token` trả về như mục "Thử đăng nhập". Token của ứng dụng người học không gọi được API quản trị, kể cả khi tài khoản là quản trị viên. Để yên 30 phút hoặc quá 12 giờ thì phải đăng nhập lại.
+Đăng nhập ở `POST /api/v1/admin/login`, dùng `token` trả về như mục "Thử đăng nhập". Token của ứng dụng người học không gọi được API quản trị, kể cả khi tài khoản là quản trị viên. Để yên 30 phút hoặc quá 12 giờ thì phải đăng nhập lại; dùng ứng dụng người học bằng chính tài khoản đó không tính là đang thao tác trên web quản trị.
 
 Xem trên trình duyệt: ở `prototype/app/` chạy `flutter build web -t lib/main_admin.dart -o build/admin_web`, rồi mở bằng cấu hình `weesay-admin-web` (cổng 8766).
 

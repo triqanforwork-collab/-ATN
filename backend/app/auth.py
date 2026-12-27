@@ -48,11 +48,14 @@ async def current_user(request: Request, bearer: Annotated[HTTPAuthorizationCred
         # Trong tham số của API đặt user trước db, để không lời gọi nào giữ một kết nối mà lại chờ mượn thêm cái nữa.
         async with request.app.state.pool.connection() as db:
             # token_version khác là đã đăng xuất hoặc đổi mật khẩu sau khi JWT này được phát hành.
-            # Web quản trị để yên 30 phút thì hết phiên (FR-ADM-02), mỗi lời gọi tính lại từ đầu.
-            result = await db.execute("UPDATE users SET last_active_at = now() "
-                                      "WHERE id = %s AND token_version = %s AND NOT is_locked "
-                                      "AND (%s = 'app' OR last_active_at > now() - interval '30 minutes') "
-                                      "RETURNING id, consent_at, role, %s AS kind", [*claims, kind, kind])
+            # Web quản trị để yên 30 phút thì hết phiên (FR-ADM-02), mỗi lời gọi tính lại từ đầu. Quản trị viên dùng ứng dụng
+            # người học thì không tính, nếu không tab quản trị bỏ quên ở máy khác sẽ sống mãi.
+            result = await db.execute("UPDATE users SET last_active_at = "
+                                      "CASE WHEN role = 'admin' AND %(kind)s = 'app' THEN last_active_at ELSE now() END "
+                                      "WHERE id = %(id)s AND token_version = %(version)s AND NOT is_locked "
+                                      "AND (%(kind)s = 'app' OR last_active_at > now() - interval '30 minutes') "
+                                      "RETURNING id, consent_at, role, %(kind)s AS kind",
+                                      {"id": claims[0], "version": claims[1], "kind": kind})
             user = await result.fetchone()
     if user is None:
         raise ApiError(401, "unauthorized", "Bạn cần đăng nhập.")

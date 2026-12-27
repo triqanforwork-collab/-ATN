@@ -11,6 +11,16 @@ from starlette.exceptions import HTTPException as FrameworkError
 log = logging.getLogger("uvicorn.error")  # log chung của máy chủ, xem bằng docker compose logs backend
 
 
+def hide_query(record: logging.LogRecord) -> bool:
+    """Uvicorn ghi mỗi lời gọi một dòng kèm cả đường dẫn. Phần sau dấu hỏi có thể là email, số điện thoại đang tìm nên bỏ đi."""
+    client, method, path, *rest = record.args
+    record.args = (client, method, path.partition("?")[0], *rest)
+    return True
+
+
+logging.getLogger("uvicorn.access").addFilter(hide_query)
+
+
 class ApiError(HTTPException):
     """Lỗi do mình chủ động báo: raise ApiError(404, "not_found", "Không tìm thấy tình huống này.")
 
