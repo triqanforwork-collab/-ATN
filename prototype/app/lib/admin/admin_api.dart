@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
@@ -131,14 +130,22 @@ class AdminApi extends ChangeNotifier {
 
   bool get signedIn => _token != null;
 
+  /// Lần gọi máy chủ gần nhất, để [keepAlive] không gọi quá dày.
+  DateTime lastCall = DateTime.now();
+
+  /// Trang đang mở có chữ chưa lưu: menu hỏi trước khi sang trang khác.
+  bool unsaved = false;
+
   /// Đọc phiên đã lưu lúc mở trang. Phiên đã hết hạn thì lời gọi đầu tiên sẽ
   /// nhận 401 và về màn đăng nhập.
   Future<void> restore() async {
     try {
       final raw = await _storage.read(key: _storageKey);
       if (raw != null) _use(jsonDecode(raw) as Map<String, dynamic>);
-    } on Exception {
-      await _forget(); // dữ liệu hỏng, hoặc trình duyệt đổi khóa
+    } on Object {
+      // Dữ liệu hỏng, hoặc trình duyệt đổi khóa. Bộ nhớ trình duyệt hỏng thì
+      // báo lỗi không phải Exception, nên ở lớp này đều bắt Object.
+      await _forget();
     }
   }
 
@@ -158,7 +165,7 @@ class AdminApi extends ChangeNotifier {
     notifyListeners();
     try {
       await _storage.write(key: _storageKey, value: jsonEncode(session));
-    } on PlatformException {
+    } on Object {
       // Không lưu được thì vẫn dùng tiếp, chỉ là tải lại trang phải đăng nhập.
     }
   }
@@ -190,7 +197,7 @@ class AdminApi extends ChangeNotifier {
   Future<void> _forget() async {
     try {
       await _storage.delete(key: _storageKey);
-    } on PlatformException {
+    } on Object {
       // Bộ nhớ không dùng được thì cũng không có gì để xóa.
     }
   }
@@ -198,12 +205,27 @@ class AdminApi extends ChangeNotifier {
   /// Mọi lời gọi đã đăng nhập đi qua đây: nhận 401 là hết phiên.
   Future<T> _signedIn<T>(Future<T> Function(String? token) send) async {
     final token = _token;
+    lastCall = DateTime.now();
     try {
       return await send(token);
     } on ApiException catch (e) {
       // Lời gọi cũ trả lời muộn thì không được đá phiên vừa đăng nhập lại.
       if (e.status == 401 && token == _token) await _end(expired: true);
       rethrow;
+    }
+  }
+
+  /// Gõ chữ, bấm chuột cũng là đang thao tác (FR-ADM-02), nhưng máy chủ chỉ tính
+  /// 30 phút theo lời gọi. Vì vậy ai đang soạn thì 5 phút báo cho máy chủ một lần.
+  Future<void> keepAlive() async {
+    if (!signedIn ||
+        DateTime.now().difference(lastCall) < const Duration(minutes: 5)) {
+      return;
+    }
+    try {
+      await _signedIn((token) => _client.call('GET', '/me', null, token));
+    } on ApiException {
+      // Mất mạng thì lần sau báo lại; hết phiên thì đã về màn đăng nhập.
     }
   }
 

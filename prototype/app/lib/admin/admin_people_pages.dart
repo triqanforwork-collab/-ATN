@@ -451,41 +451,51 @@ class _TurnCard extends StatelessWidget {
 
   Future<void> _flag(BuildContext context) async {
     var note = '';
+    var busy = false;
     final done = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Đánh dấu góp ý sai'),
-        content: SizedBox(
-          width: 440,
-          child: TextField(
-            autofocus: true,
-            maxLines: 3,
-            maxLength: 500,
-            decoration: const InputDecoration(
-              hintText: 'AI sai ở đâu? Ví dụ: bắt lỗi câu đúng, sửa sai nghĩa',
+      barrierDismissible: false, // bấm trượt ra ngoài không mất ghi chú
+      builder: (_) => StatefulBuilder(
+        builder: (ctx, setState) => AlertDialog(
+          title: const Text('Đánh dấu góp ý sai'),
+          content: SizedBox(
+            width: 440,
+            child: TextField(
+              autofocus: true,
+              maxLines: 3,
+              maxLength: 500,
+              decoration: const InputDecoration(
+                hintText:
+                    'AI sai ở đâu? Ví dụ: bắt lỗi câu đúng, sửa sai nghĩa',
+              ),
+              onChanged: (v) => note = v,
             ),
-            onChanged: (v) => note = v,
           ),
+          actions: [
+            TextButton(
+              onPressed: busy ? null : () => Navigator.pop(ctx),
+              child: const Text('Hủy'),
+            ),
+            FilledButton(
+              style: dialogButtonStyle,
+              onPressed: busy
+                  ? null
+                  : () async {
+                      setState(() => busy = true);
+                      final ok = await runAction(
+                        context,
+                        () => api.flagTurn(data.turn.id, note),
+                        'Đã đánh dấu lượt ${data.no}',
+                      );
+                      if (!ctx.mounted) return;
+                      // Hỏng thì giữ hộp thoại để không mất ghi chú vừa gõ.
+                      if (ok) return closeSaved(ctx);
+                      setState(() => busy = false);
+                    },
+              child: Text(busy ? 'Đang lưu…' : 'Đánh dấu'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Hủy'),
-          ),
-          FilledButton(
-            style: dialogButtonStyle,
-            onPressed: () async {
-              final ok = await runAction(
-                context,
-                () => api.flagTurn(data.turn.id, note),
-                'Đã đánh dấu lượt ${data.no}',
-              );
-              // Hỏng thì giữ hộp thoại để không mất ghi chú vừa gõ.
-              if (ok && ctx.mounted) Navigator.pop(ctx, true);
-            },
-            child: const Text('Đánh dấu'),
-          ),
-        ],
       ),
     );
     if (done ?? false) onChanged();

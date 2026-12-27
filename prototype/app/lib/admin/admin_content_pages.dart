@@ -299,7 +299,7 @@ class _ScenarioEditorDialogState extends State<ScenarioEditorDialog> {
     );
     try {
       await widget.onSave(scenario);
-      if (mounted) Navigator.pop(context, true);
+      if (mounted) closeSaved(context);
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(() {
@@ -357,7 +357,7 @@ class _ScenarioEditorDialogState extends State<ScenarioEditorDialog> {
                     ),
                     IconButton(
                       tooltip: 'Đóng',
-                      onPressed: () => Navigator.pop(context),
+                      onPressed: _busy ? null : () => Navigator.pop(context),
                       icon: const Icon(Icons.close),
                     ),
                   ],
@@ -490,7 +490,7 @@ class _ScenarioEditorDialogState extends State<ScenarioEditorDialog> {
                       ),
                     ),
                     OutlinedButton(
-                      onPressed: () => Navigator.pop(context),
+                      onPressed: _busy ? null : () => Navigator.pop(context),
                       child: const Text('Hủy'),
                     ),
                     const SizedBox(width: 10),
@@ -529,8 +529,18 @@ class _PromptsPageState extends State<PromptsPage> {
   String? _problem;
   bool _busy = false;
 
+  bool get _edited =>
+      _open != null && _editor.text.trim() != _open!.content.trim();
+
+  @override
+  void initState() {
+    super.initState();
+    _editor.addListener(() => widget.api.unsaved = _edited);
+  }
+
   @override
   void dispose() {
+    widget.api.unsaved = false;
     _editor.dispose();
     _note.dispose();
     super.dispose();
@@ -552,17 +562,7 @@ class _PromptsPageState extends State<PromptsPage> {
   }
 
   Future<void> _switchTo(PromptVersion p) async {
-    final edited = _editor.text.trim() != _open!.content.trim();
-    if (edited &&
-        !await confirmAction(
-          context,
-          title: 'Bỏ phần đang sửa?',
-          message: 'Nội dung bạn vừa sửa chưa được lưu và sẽ mất.',
-          confirmLabel: 'Bỏ phần đang sửa',
-          danger: true,
-        )) {
-      return;
-    }
+    if (_edited && !await confirmDiscard(context)) return;
     if (mounted) setState(() => _show(p));
   }
 

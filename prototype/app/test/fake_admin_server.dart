@@ -39,6 +39,9 @@ class FakeAdminServer {
   /// (mã HTTP, code, message_vi) cho lời gọi kế tiếp; mã 0 là mất mạng.
   (int, String, String)? error;
 
+  /// Thời gian máy chủ xử lý mỗi lời gọi.
+  Duration delay = Duration.zero;
+
   final scenarios = [
     for (final s
         in (jsonDecode(File('assets/mock/scenarios.json').readAsStringSync())
@@ -247,6 +250,7 @@ class FakeAdminServer {
           ? {...r.url.queryParameters}
           : jsonDecode(r.body) as Map<String, dynamic>,
     ));
+    if (delay > Duration.zero) await Future<void>.delayed(delay);
     if (error case (final status, final code, final message)) {
       error = null;
       if (status == 0) throw http.ClientException('mất mạng');

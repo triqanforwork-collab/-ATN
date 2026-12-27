@@ -1,4 +1,6 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'admin/admin_api.dart';
 import 'admin/admin_shell.dart';
@@ -30,12 +32,23 @@ class _AdminAppState extends State<AdminApp> {
   void initState() {
     super.initState();
     widget.api.addListener(_closeDialogs);
+    GestureBinding.instance.pointerRouter.addGlobalRoute(_onPointer);
+    HardwareKeyboard.instance.addHandler(_onKey);
   }
 
   @override
   void dispose() {
     widget.api.removeListener(_closeDialogs);
+    GestureBinding.instance.pointerRouter.removeGlobalRoute(_onPointer);
+    HardwareKeyboard.instance.removeHandler(_onKey);
     super.dispose();
+  }
+
+  void _onPointer(PointerEvent _) => widget.api.keepAlive();
+
+  bool _onKey(KeyEvent _) {
+    widget.api.keepAlive();
+    return false; // chỉ nghe, phím vẫn tới ô đang gõ
   }
 
   /// Hết phiên giữa lúc đang mở hộp thoại: đóng lại để thấy màn đăng nhập.

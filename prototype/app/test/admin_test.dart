@@ -1,8 +1,10 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:speaking_practice_prototype/admin/admin_people_pages.dart';
 import 'package:speaking_practice_prototype/admin/admin_shell.dart';
 import 'package:speaking_practice_prototype/admin/admin_widgets.dart';
 import 'package:speaking_practice_prototype/admin/save_file.dart';
@@ -106,6 +108,45 @@ void main() {
     },
   );
 
+  testWidgets('Gõ chữ, bấm chuột lâu mà không lưu thì phiên vẫn còn', (
+    tester,
+  ) async {
+    await open(tester);
+    await openEditor(tester, 'Gọi món ở nhà hàng');
+    await tester.enterText(field('Tên tiếng Việt'), 'Tên mới');
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
+    expect(server.sent('GET /me'), isEmpty); // vừa gọi máy chủ xong
+
+    void idle() => server.api.lastCall = DateTime.now().subtract(
+      const Duration(minutes: 6),
+    );
+    idle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
+    expect(server.sent('GET /me'), hasLength(1));
+    idle();
+    await tester.tap(field('Tên tiếng Anh'));
+    expect(server.sent('GET /me'), hasLength(2));
+    // Mất mạng lúc này thì không làm phiền người đang gõ.
+    idle();
+    server.error = (0, '', '');
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
+    await settle(tester);
+    expect(find.widgetWithText(Dialog, 'Tên mới'), findsOneWidget);
+  });
+
+  // Bộ nhớ trình duyệt hỏng thì báo Error, không phải Exception.
+  testWidgets('Bộ nhớ trình duyệt hỏng vẫn mở được trang và đăng nhập được', (
+    tester,
+  ) async {
+    FlutterSecureStorage.setMockInitialValues(const {'admin_session': '[]'});
+    await server.api.restore();
+    await openAdmin(tester, server);
+    await signIn(tester);
+    expect(find.byType(AdminShell), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Danh sách lỗi thì báo và thử lại được', (tester) async {
     await openAdmin(tester, server);
     server.answers.remove('GET /admin/scenarios'); // trả 204: dữ liệu lạ
@@ -207,6 +248,24 @@ void main() {
     final body = server.sent('PUT /admin/scenarios/restaurant_order').last;
     expect(body['title_vi'], 'Tên mới');
     expect(body['ai_facts'], facts);
+  });
+
+  // Hộp thoại đã đóng còn mờ dần thêm một lúc; đóng lần nữa là mất cả trang.
+  testWidgets('Máy chủ chậm, bấm Lưu rồi bấm Hủy: vẫn lưu, vẫn còn trang', (
+    tester,
+  ) async {
+    await open(tester);
+    await openEditor(tester, 'Gọi món ở nhà hàng');
+    final reads = server.sent('GET /admin/scenarios').length;
+    server.delay = const Duration(milliseconds: 200);
+    await tester.tap(find.text('Lưu'));
+    await tester.pump(const Duration(milliseconds: 120));
+    await tester.tap(find.text('Hủy'));
+    await settle(tester);
+    expect(find.byType(AdminShell), findsOneWidget);
+    expect(find.byType(Dialog), findsNothing);
+    expect(find.text('Đã lưu thay đổi'), findsOneWidget);
+    expect(server.sent('GET /admin/scenarios'), hasLength(reads + 1));
   });
 
   testWidgets('Ẩn thì gửi ngay; xóa phải xác nhận', (tester) async {
@@ -534,6 +593,26 @@ void main() {
       );
     });
 
+    testWidgets('Bấm đúp nút Đánh dấu: chỉ gửi một lần, vẫn còn trang', (
+      tester,
+    ) async {
+      await openSessions(tester);
+      await tapText(tester, 'Người học 30');
+      await tapText(tester, 'Đánh dấu góp ý sai');
+      server.delay = const Duration(milliseconds: 200);
+      final button = find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(FilledButton),
+      );
+      await tester.tap(button);
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(button);
+      await settle(tester);
+      expect(server.sent('PUT /admin/turns/71/flag'), hasLength(1));
+      expect(find.byType(AdminShell), findsOneWidget);
+      expect(find.byType(AlertDialog), findsNothing);
+    });
+
     testWidgets('Bỏ đánh dấu; người đánh dấu đã bị xóa vẫn hiện được', (
       tester,
     ) async {
@@ -706,6 +785,20 @@ void main() {
       await tapText(tester, 'v1');
       await tapText(tester, 'Bỏ phần đang sửa');
       expect(editor('Nội dung roleplay 1'), findsOneWidget);
+    });
+
+    testWidgets('Đang sửa dở mà mở trang khác thì hỏi trước', (tester) async {
+      await openPrompts(tester);
+      await tester.enterText(editor('Nội dung roleplay 2'), 'Đang sửa dở');
+      await openPage(tester, Icons.group_outlined);
+      await tapText(tester, 'Hủy');
+      expect(editor('Đang sửa dở'), findsOneWidget);
+      await openPage(tester, Icons.group_outlined);
+      await tapText(tester, 'Bỏ phần đang sửa');
+      expect(find.byType(UsersPage), findsOneWidget);
+      // Đã bỏ rồi thì sang trang khác không hỏi nữa.
+      await openPage(tester, Icons.forum_outlined);
+      expect(find.byType(AlertDialog), findsNothing);
     });
   });
 }

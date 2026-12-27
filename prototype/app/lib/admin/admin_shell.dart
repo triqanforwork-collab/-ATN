@@ -199,6 +199,13 @@ class AdminShell extends StatefulWidget {
 class _AdminShellState extends State<AdminShell> {
   int _index = 0;
 
+  Future<void> _openPage(int i) async {
+    if (widget.api.unsaved && i != _index && !await confirmDiscard(context)) {
+      return;
+    }
+    if (mounted) setState(() => _index = i);
+  }
+
   Future<void> _logout() async {
     final ok = await confirmAction(
       context,
@@ -220,7 +227,7 @@ class _AdminShellState extends State<AdminShell> {
           _Sidebar(
             wide: wide,
             index: _index,
-            onSelect: (i) => setState(() => _index = i),
+            onSelect: _openPage,
             onLogout: _logout,
             name: widget.api.name,
             email: widget.api.email,

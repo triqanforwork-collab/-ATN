@@ -772,6 +772,23 @@ Future<bool> confirmAction(
   return ok ?? false;
 }
 
+/// Hỏi trước khi bỏ chữ chưa lưu.
+Future<bool> confirmDiscard(BuildContext context) => confirmAction(
+  context,
+  title: 'Bỏ phần đang sửa?',
+  message: 'Nội dung bạn vừa sửa chưa được lưu và sẽ mất.',
+  confirmLabel: 'Bỏ phần đang sửa',
+  danger: true,
+);
+
+/// Đóng hộp thoại sau khi lưu xong. Hộp thoại đã đóng rồi (còn đang mờ dần) thì
+/// thôi, vì đóng lần nữa là đóng luôn trang bên dưới.
+void closeSaved(BuildContext context) {
+  if (context.mounted && (ModalRoute.of(context)?.isCurrent ?? false)) {
+    Navigator.pop(context, true);
+  }
+}
+
 void showToast(BuildContext context, String message) {
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
