@@ -80,14 +80,15 @@ def check_password(password_hash: str, password: str) -> bool:
         return False
 
 
-# Một thông báo cho mọi trường hợp, để không ai dò được email nào có tài khoản (SRS mục 6.3).
-def login_failed() -> ApiError:
-    return ApiError(401, "login_failed", "Email, số điện thoại hoặc mật khẩu chưa đúng. "
-                                         "Sai 5 lần liên tiếp thì phải chờ 15 phút mới đăng nhập lại được.")
-
-
-class Registration(BaseModel):
+class NewAccount(BaseModel):
+    """Phần chung của hai cách đăng ký: bằng mật khẩu và bằng Google."""
     full_name: FullName
+    # Dưới 16 tuổi thì cha mẹ hoặc người giám hộ phải đồng ý. Đây là lời tự khai, máy chủ chỉ ghi nhận chứ không kiểm
+    # chứng được, và không hỏi ngày sinh vì không dùng vào việc gì.
+    age_confirmed: Literal[True]
+
+
+class Registration(NewAccount):
     identifier: Identifier
     password: NewPassword
 
@@ -98,8 +99,8 @@ async def register(new: Registration, db: Db):
     password_hash = await asyncio.to_thread(hasher.hash, new.password)
     email, phone = (None, new.identifier) if new.identifier.startswith("+") else (new.identifier, None)
     # CSDL tự chặn trùng (UNIQUE), nên hai người gửi cùng lúc cũng chỉ một người tạo được.
-    result = await db.execute(f"INSERT INTO users (full_name, email, phone, password_hash) VALUES (%s, %s, %s, %s) "
-                              f"ON CONFLICT DO NOTHING RETURNING {ME}, token_version",
+    result = await db.execute(f"INSERT INTO users (full_name, email, phone, password_hash, age_confirmed_at) "
+                              f"VALUES (%s, %s, %s, %s, now()) ON CONFLICT DO NOTHING RETURNING {ME}, token_version",
                               [new.full_name, email, phone, password_hash])
     user = await result.fetchone()
     if user is None:
@@ -128,7 +129,10 @@ async def login(who: Credentials, db: Db):
     # Không có tài khoản cũng băm một lần, để thời gian trả lời không lộ ra điều đó.
     correct = await asyncio.to_thread(check_password, user["password_hash"] if user else DUMMY_HASH, who.password)
     if not (user and correct):
-        raise login_failed()
+        # Sai mật khẩu, không có tài khoản, bị khóa, chưa đặt mật khẩu: cùng một câu, để không ai dò được email nào
+        # có tài khoản.
+        raise ApiError(401, "login_failed", "Email, số điện thoại hoặc mật khẩu chưa đúng. Nếu bạn đăng ký bằng Google, "
+                                            "hãy bấm Tiếp tục với Google. Sai 5 lần liên tiếp thì phải chờ 15 phút.")
     await db.execute("UPDATE users SET failed_logins = 0, login_locked_until = NULL WHERE id = %s", [user["id"]])
     return logged_in(user)
 
@@ -146,42 +150,76 @@ def read_google_token(token: str, client_id: str) -> dict:
                       options={"require": ["exp", "iss", "aud", "sub"]})
 
 
-class GoogleLogin(BaseModel):
-    id_token: Annotated[str, Field(max_length=8192)]
+class GoogleUser(BaseModel):
+    """Phần WeeSay dùng trong ID token."""
+    sub: str  # mã cố định của tài khoản Google; email thì chủ tài khoản đổi được
+    email: str | None
+    name: str
 
 
-@router.post("/auth/google", response_model=LoggedIn)
-async def google_login(body: GoogleLogin, db: Db):
-    """Đăng nhập bằng Google, lần đầu thì tạo tài khoản."""
+async def google_user(id_token: str) -> GoogleUser:
     unavailable = ApiError(503, "google_unavailable", "Chưa đăng nhập bằng Google được. Bạn thử lại sau, "
                                                       "hoặc dùng email hay số điện thoại.")
     client_id = os.environ.get("GOOGLE_CLIENT_ID")
     if not client_id:
         raise unavailable
     try:
-        claims = await asyncio.to_thread(read_google_token, body.id_token, client_id)
+        claims = await asyncio.to_thread(read_google_token, id_token, client_id)
     except jwt.PyJWKClientConnectionError as e:
         log.error("Không tải được khóa công khai của Google: %s", type(e).__name__)
         raise unavailable
     except jwt.PyJWTError as e:
         log.warning("ID token của Google không hợp lệ: %s", type(e).__name__)
         raise ApiError(401, "google_failed", "Google chưa xác nhận được tài khoản. Bạn thử lại nhé.")
-
     email = claims["email"].lower() if claims.get("email_verified") is True and claims.get("email") else None
-    name = (claims.get("name") or "").strip()[:100]
-    await db.execute("INSERT INTO users (full_name, email, google_sub) VALUES (%s, %s, %s) ON CONFLICT DO NOTHING",
-                     [name if len(name) >= 2 else "Người học", email, claims["sub"]])
-    # Tìm theo sub chứ không theo email: email của một tài khoản Google đổi được, sub thì không.
-    result = await db.execute(f"SELECT {ME}, token_version, is_locked FROM users WHERE google_sub = %s", [claims["sub"]])
+    return GoogleUser(sub=claims["sub"], email=email, name=(claims.get("name") or "").strip()[:100])
+
+
+async def find_google_account(who: GoogleUser, db: Db) -> dict | None:
+    """Tài khoản WeeSay của người dùng Google này, None là chưa có."""
+    result = await db.execute(f"SELECT {ME}, token_version, is_locked FROM users WHERE google_sub = %s", [who.sub])
     user = await result.fetchone()
     if user is None:
-        # Email đã có tài khoản mật khẩu. Không tự gộp: đăng ký không bắt xác minh email, nên người tạo tài khoản đó
-        # có thể không phải chủ email, gộp là họ vào được tài khoản của chủ thật.
-        raise ApiError(409, "account_exists", "Email này đã có tài khoản WeeSay dùng mật khẩu. Bạn hãy đăng nhập bằng "
-                                              "mật khẩu, hoặc bấm Quên mật khẩu để đặt lại.")
-    if user["is_locked"]:
-        raise login_failed()
-    return logged_in(user)
+        result = await db.execute("SELECT id FROM users WHERE email = %s", [who.email])
+        if await result.fetchone():
+            # Email đã có tài khoản mật khẩu. Không tự gộp: đăng ký không bắt xác minh email, nên người tạo tài khoản đó
+            # có thể không phải chủ email, gộp là họ vào được tài khoản của chủ thật.
+            raise ApiError(409, "account_exists", "Email này đã có tài khoản WeeSay dùng mật khẩu. Bạn hãy đăng nhập "
+                                                  "bằng mật khẩu, hoặc bấm Quên mật khẩu để đặt lại.")
+    elif user["is_locked"]:
+        # Khác với đăng nhập bằng mật khẩu: Google đã xác nhận đây là chủ tài khoản nên nói thẳng được.
+        raise ApiError(403, "account_locked", "Tài khoản này đang bị khóa nên chưa đăng nhập được.")
+    return user
+
+
+class GoogleLogin(BaseModel):
+    id_token: Annotated[str, Field(max_length=8192)]
+
+
+class NewToWeeSay(BaseModel):
+    """Chưa có tài khoản: ứng dụng hỏi tên và xác nhận tuổi rồi gọi /auth/google/register."""
+    suggested_name: str
+
+
+@router.post("/auth/google", response_model=LoggedIn | NewToWeeSay)
+async def google_login(body: GoogleLogin, db: Db):
+    """Đăng nhập bằng Google. Người mới thì chưa lưu gì cả, để họ còn đổi ý được."""
+    who = await google_user(body.id_token)
+    user = await find_google_account(who, db)
+    return logged_in(user) if user else {"suggested_name": who.name}
+
+
+class GoogleRegistration(GoogleLogin, NewAccount):
+    pass
+
+
+@router.post("/auth/google/register", status_code=201, response_model=LoggedIn)
+async def google_register(new: GoogleRegistration, db: Db):
+    """Tạo tài khoản cho người dùng Google. Gửi lại lần nữa thì vào tài khoản đã tạo."""
+    who = await google_user(new.id_token)
+    await db.execute("INSERT INTO users (full_name, email, google_sub, age_confirmed_at) VALUES (%s, %s, %s, now()) "
+                     "ON CONFLICT DO NOTHING", [new.full_name, who.email, who.sub])
+    return logged_in(await find_google_account(who, db))
 
 
 # ===== Quên mật khẩu =====

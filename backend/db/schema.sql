@@ -33,6 +33,7 @@ CREATE TABLE users (
     otp_hash           text, -- mã OTP đã băm; mỗi tài khoản chỉ có một mã, gửi lại thì ghi đè
     otp_expires_at     timestamptz, -- hạn dùng của mã OTP
     otp_attempts       smallint     NOT NULL DEFAULT 0, -- số lần nhập sai mã OTP hiện tại, để chặn dò mã
+    age_confirmed_at   timestamptz  NOT NULL, -- thời điểm tự xác nhận từ đủ 16 tuổi, hoặc cha mẹ, người giám hộ đã đồng ý
     consent_at         timestamptz, -- thời điểm đồng ý xử lý dữ liệu; trống là chưa đồng ý
     survey_done_at     timestamptz, -- thời điểm hoàn thành khảo sát đầu vào gần nhất; trống là chưa làm
     level              cefr_level   CHECK (level BETWEEN 'A2' AND 'B2'), -- trình độ: A2, B1 hoặc B2

@@ -117,23 +117,26 @@ def ok(r: httpx2.Response, status: int = 200) -> dict:
 async def main() -> None:
     global smtp_error
     # 1. Đăng ký bằng email: đưa về chữ thường, vào được ngay, mật khẩu không nằm trong CSDL.
-    created = ok(await post("/auth/register", full_name="  Minh Thu ", identifier=" Thu@Example.com ", password="thu12345"), 201)
+    created = ok(await post("/auth/register", full_name="  Minh Thu ", identifier=" Thu@Example.com ", password="thu12345",
+                            age_confirmed=True), 201)
     token, user = created["token"], created["user"]
     expected = {"full_name": "Minh Thu", "email": "thu@example.com", "phone": None, "level": None, "goal": None,
                 "settings": {}, "consent_at": None, "survey_done": False}
     assert {k: v for k, v in user.items() if k != "id"} == expected, user
     assert ok(await me(token)) == user
     row = (await sql("SELECT * FROM users"))[0]
-    assert row["password_hash"].startswith("$argon2id$") and "thu12345" not in str(row)
+    assert row["password_hash"].startswith("$argon2id$") and "thu12345" not in str(row) and row["age_confirmed_at"]
     #    Số điện thoại cũng vậy.
-    phone = ok(await post("/auth/register", full_name="Nam", identifier="+84987654321", password="nam12345"), 201)
+    phone = ok(await post("/auth/register", full_name="Nam", identifier="+84987654321", password="nam12345",
+                          age_confirmed=True), 201)
     assert phone["user"]["phone"] == "+84987654321" and phone["user"]["email"] is None
 
     # 2. Dữ liệu sai thì không tạo tài khoản. Trùng thì 409, kể cả khi khác chữ hoa hoặc hai người gửi cùng lúc.
-    good = {"full_name": "Minh", "identifier": "minh@example.com", "password": "minh1234"}
+    good = {"full_name": "Minh", "identifier": "minh@example.com", "password": "minh1234", "age_confirmed": True}
     for bad in ({"full_name": " M "}, {"password": "12345"}, {"password": "x" * 129}, {"identifier": "minh@example"},
                 {"identifier": "a@b.com,c@d.com"}, {"identifier": "a@b.com\nBcc: c@d.com"}, {"identifier": "+840987654321"},
-                {"identifier": "+8498765432"}, {"identifier": "0987654321"}, {"identifier": ""}):
+                {"identifier": "+8498765432"}, {"identifier": "0987654321"}, {"identifier": ""},
+                {"age_confirmed": False}, {"age_confirmed": None}):
         r = await post("/auth/register", **good | bad)
         failed(r, 422, "invalid_input")
         assert good["password"] not in r.text
@@ -150,6 +153,7 @@ async def main() -> None:
     answers = [await login("thu@example.com", "sai-mat-khau"), await login("la@example.com", "thu12345"),
                await login("minh@example.com", "minh1234")]
     assert all(failed(r, 401, "login_failed") for r in answers) and len({r.text for r in answers}) == 1
+    assert "Tiếp tục với Google" in answers[0].json()["message_vi"]  # người đăng ký bằng Google chưa có mật khẩu
     minh = next(r for r in both if r.status_code == 201).json()["token"]
     failed(await me(minh), 401, "unauthorized")  # bị khóa thì phiên đang mở cũng hết hiệu lực
 
@@ -263,30 +267,61 @@ async def main() -> None:
     assert "SMTPAuthenticationError" in text and "thu@example.com" not in text and not re.search(r"\b\d{6}\b", text)
     smtp_error = None
 
-    # 9. Google: lần đầu tạo tài khoản, lần sau vào đúng tài khoản đó dù đã đổi email.
-    lan = ok(await post("/auth/google", id_token=id_token()))
-    assert lan["user"]["full_name"] == "Lan Trần" and lan["user"]["email"] == "lan@gmail.com" and not lan["user"]["survey_done"]
+    # 9. Google: chưa có tài khoản thì chỉ trả tên gợi ý, chưa lưu gì, nên bấm hủy không để lại dữ liệu.
+    async def google(**changes) -> httpx2.Response:
+        return await post("/auth/google", id_token=id_token(**changes))
+
+    async def google_register(name="Lan", **changes) -> httpx2.Response:
+        return await post("/auth/google/register", id_token=id_token(**changes), full_name=name, age_confirmed=True)
+
+    before = len(await sql("SELECT id FROM users"))
+    assert ok(await google()) == {"suggested_name": "Lan Trần"}
+    #    Thiếu tên hoặc chưa xác nhận tuổi thì chưa tạo.
+    for bad in ({"full_name": " L "}, {"age_confirmed": False}, {"age_confirmed": None}):
+        failed(await post("/auth/google/register", **{"id_token": id_token(), "full_name": "Lan", "age_confirmed": True} | bad),
+               422, "invalid_input")
+    assert len(await sql("SELECT id FROM users")) == before
+    #    Điền xong thì có tài khoản, dùng tên người học chọn chứ không phải tên trên Google.
+    lan = ok(await google_register("  Lan Lan "), 201)
+    assert lan["user"]["full_name"] == "Lan Lan" and lan["user"]["email"] == "lan@gmail.com" and not lan["user"]["survey_done"]
     assert ok(await me(lan["token"])) == lan["user"]
-    assert ok(await post("/auth/google", id_token=id_token(email="moi@gmail.com")))["user"] == lan["user"]
-    #    Chưa có mật khẩu thì không đăng nhập bằng mật khẩu được, nhưng đặt được qua Quên mật khẩu.
+    assert (await sql("SELECT age_confirmed_at FROM users WHERE google_sub = 'g-1'"))[0]["age_confirmed_at"]
+    #    Lần sau vào đúng tài khoản đó dù đã đổi email. Gửi đăng ký hai lần cùng lúc cũng chỉ có một tài khoản, giữ tên cũ.
+    assert ok(await google(email="moi@gmail.com"))["user"] == lan["user"]
+    twice = await asyncio.gather(*(google_register("Bấm đúp", sub="g-4", email="dup@gmail.com") for _ in range(2)))
+    assert ok(twice[0], 201)["user"] == ok(twice[1], 201)["user"]
+    assert ok(await google_register("Tên khác"), 201)["user"] == lan["user"]
+    #    Chưa có mật khẩu thì không đăng nhập bằng mật khẩu được. Đặt qua Quên mật khẩu xong thì dùng được cả hai cách.
     failed(await login("lan@gmail.com", "gi-cung-duoc"), 401, "login_failed")
-    #    Email đã đăng ký bằng mật khẩu: không tự gộp, vì người đăng ký trước chưa chắc là chủ email.
-    failed(await post("/auth/google", id_token=id_token(sub="g-2", email="thu@example.com")), 409, "account_exists")
+    ok(await post("/auth/otp", identifier="lan@gmail.com"), 202)
+    reset = ok(await verify(re.search(r"\b\d{6}\b", mails[-1].get_content())[0], "lan@gmail.com"))["reset_token"]
+    assert (await post("/auth/password", reset_token=reset, password="lan12345")).status_code == 204
+    lan = ok(await login("lan@gmail.com", "lan12345"))
+    assert ok(await google())["user"] == lan["user"]
+    #    Email đã đăng ký bằng mật khẩu: không tự gộp, vì người đăng ký trước chưa chắc là chủ email. Báo ngay, không
+    #    để điền tên xong mới biết.
+    for r in (await google(sub="g-2", email="thu@example.com"), await google_register(sub="g-2", email="thu@example.com")):
+        failed(r, 409, "account_exists")
     assert (await sql("SELECT google_sub FROM users WHERE email = 'thu@example.com'"))[0]["google_sub"] is None
-    #    Google chưa xác minh email thì không lưu email đó; tên trống hoặc quá ngắn thì có tên thay.
-    odd = ok(await post("/auth/google", id_token=id_token(sub="g-3", email="x@y.com", email_verified=False, name="L")))
-    assert odd["user"]["email"] is None and odd["user"]["full_name"] == "Người học"
+    #    Google chưa xác minh email thì không lưu email đó, và cũng không vì nó mà báo trùng. Không có tên thì để trống cho
+    #    người học tự điền; tên quá dài thì cắt cho vừa.
+    assert ok(await google(sub="g-3", email="thu@example.com", email_verified=False, name=None)) == {"suggested_name": ""}
+    assert ok(await google(sub="g-3", email="dai@gmail.com", name=" " + "x" * 200)) == {"suggested_name": "x" * 100}
+    odd = ok(await google_register(sub="g-3", email="x@y.com", email_verified=False), 201)
+    assert odd["user"]["email"] is None
     #    Mã giả, của ứng dụng khác, hết hạn, không phải của Google.
     for bad in ("abc", id_token(other_key), id_token(aud="app-khac"), id_token(exp=time.time() - 60),
                 id_token(iss="https://evil.com"), jwt.encode({"sub": "g-1", "aud": CLIENT_ID}, "x" * 32, headers={"kid": "k1"})):
         failed(await post("/auth/google", id_token=bad), 401, "google_failed")
+        failed(await post("/auth/google/register", id_token=bad, full_name="Lan", age_confirmed=True), 401, "google_failed")
     await sql("UPDATE users SET is_locked = true WHERE google_sub = 'g-3'")
-    failed(await post("/auth/google", id_token=id_token(sub="g-3", email_verified=False)), 401, "login_failed")
+    for r in (await google(sub="g-3", email_verified=False), await google_register(sub="g-3", email_verified=False)):
+        failed(r, 403, "account_locked")  # Google đã xác nhận đúng chủ tài khoản nên nói thẳng lý do được
     #    Không tải được khóa của Google, hoặc quên cấu hình: lỗi của dịch vụ, không đổ cho người học.
     account.google_keys = jwt.PyJWKClient("http://127.0.0.1:1/certs", timeout=1)
-    failed(await post("/auth/google", id_token=id_token()), 503, "google_unavailable")
+    failed(await google(), 503, "google_unavailable")
     os.environ["GOOGLE_CLIENT_ID"] = ""
-    failed(await post("/auth/google", id_token=id_token()), 503, "google_unavailable")
+    failed(await google(), 503, "google_unavailable")
 
     # 10. Đồng ý xử lý dữ liệu: chưa đồng ý thì chưa luyện nói được. Gửi lại không đổi ngày đồng ý.
     headers = {"Authorization": f"Bearer {token}"}

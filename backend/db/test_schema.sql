@@ -48,10 +48,10 @@ DO $$ BEGIN
 END $$;
 
 -- ===== 2. Hai người học, một quản trị viên; người 1 có một phiên gồm 5 lượt lấy từ 5 mẫu JSON hợp lệ =====
-INSERT INTO users (role, full_name, email, phone, google_sub, password_hash) VALUES
-    ('learner', 'Người học một', 'mot@example.com', NULL, NULL, 'x'),
-    ('learner', 'Người học hai', NULL, '+84901234567', NULL, 'x'),
-    ('admin', 'Quản trị viên', 'admin@example.com', NULL, NULL, 'x');
+INSERT INTO users (role, full_name, email, phone, google_sub, password_hash, age_confirmed_at) VALUES
+    ('learner', 'Người học một', 'mot@example.com', NULL, NULL, 'x', now()),
+    ('learner', 'Người học hai', NULL, '+84901234567', NULL, 'x', now()),
+    ('admin', 'Quản trị viên', 'admin@example.com', NULL, NULL, 'x', now());
 INSERT INTO prompt_versions (kind, version, content, is_active) VALUES
     ('roleplay', 1, 'r1', true), ('analysis', 1, 'a1', true), ('analysis', 2, 'a2', false);
 INSERT INTO sessions (user_id, scenario_id, scenario_snapshot, mode, roleplay_prompt_id, analysis_prompt_id)
@@ -120,11 +120,12 @@ SELECT pg_temp.must_fail(q, want) FROM (VALUES
     ($q$INSERT INTO errors VALUES (3, 4, 'tense', 'a', 'b', 'c', false, false)$q$, '23514'), -- lỗi thứ tư
     ($q$INSERT INTO errors VALUES (1, 1, 'spelling', 'a', 'b', 'c', false, false)$q$, '22P02'), -- loại lỗi lạ
     ($q$INSERT INTO turns (session_id, turn_no, audio_path, transcript, words) VALUES (1, 1, 'a', 'b', '[]')$q$, '23505'), -- gửi trùng lượt
-    ($q$INSERT INTO users (full_name, password_hash) VALUES ('Không định danh', 'x')$q$, '23514'),
-    ($q$INSERT INTO users (full_name, email) VALUES ('Không mật khẩu', 'a@example.com')$q$, '23514'),
-    ($q$INSERT INTO users (full_name, email, password_hash) VALUES ('Chữ hoa', 'A@example.com', 'x')$q$, '23514'),
-    ($q$INSERT INTO users (full_name, email, password_hash) VALUES ('Trùng', 'mot@example.com', 'x')$q$, '23505'),
-    ($q$INSERT INTO users (full_name, phone, password_hash) VALUES ('Sai số', '0901234567', 'x')$q$, '23514'),
+    ($q$INSERT INTO users (full_name, password_hash, age_confirmed_at) VALUES ('Không định danh', 'x', now())$q$, '23514'),
+    ($q$INSERT INTO users (full_name, email, age_confirmed_at) VALUES ('Không mật khẩu', 'a@example.com', now())$q$, '23514'),
+    ($q$INSERT INTO users (full_name, email, password_hash, age_confirmed_at) VALUES ('Chữ hoa', 'A@example.com', 'x', now())$q$, '23514'),
+    ($q$INSERT INTO users (full_name, email, password_hash, age_confirmed_at) VALUES ('Trùng', 'mot@example.com', 'x', now())$q$, '23505'),
+    ($q$INSERT INTO users (full_name, phone, password_hash, age_confirmed_at) VALUES ('Sai số', '0901234567', 'x', now())$q$, '23514'),
+    ($q$INSERT INTO users (full_name, email, password_hash) VALUES ('Chưa xác nhận tuổi', 'b@example.com', 'x')$q$, '23502'),
     ($q$UPDATE users SET survey_done_at = now() WHERE id = 1$q$, '23514'), -- khảo sát xong mà thiếu trình độ
     ($q$UPDATE users SET level = 'C1' WHERE id = 1$q$, '23514'),
     ($q$UPDATE sessions SET ended_at = now() WHERE id = 1$q$, '23514'), -- kết thúc mà không có tổng kết

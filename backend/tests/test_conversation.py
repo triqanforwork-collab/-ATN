@@ -119,8 +119,8 @@ def failed(r: httpx2.Response, status: int, code: str) -> bool:
 
 async def main() -> None:
     global me, answers, gates
-    learner, other = [(await sql("INSERT INTO users (full_name, email, password_hash, consent_at) VALUES "
-                                 "('Người học', %s, 'x', now()) RETURNING id, consent_at", email))[0]
+    learner, other = [(await sql("INSERT INTO users (full_name, email, password_hash, age_confirmed_at, consent_at) "
+                                 "VALUES ('Người học', %s, 'x', now(), now()) RETURNING id, consent_at", email))[0]
                       for email in ("mot@example.com", "hai@example.com")]
 
     # 1. Chưa đăng nhập thì không ai vào được.

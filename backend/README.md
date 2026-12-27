@@ -25,7 +25,7 @@ Muốn luyện nói thì cần khóa của Groq và Gemini trong tệp `.env` �
 
 Mở http://127.0.0.1:8000/docs:
 
-1. `POST /api/v1/auth/register`, bấm **Try it out**, gửi `{"full_name": "Người thử", "identifier": "thu@example.com", "password": "123456"}`. `identifier` là email hoặc số điện thoại dạng `+84987654321`.
+1. `POST /api/v1/auth/register`, bấm **Try it out**, gửi `{"full_name": "Người thử", "identifier": "thu@example.com", "password": "123456", "age_confirmed": true}`. `age_confirmed` là lời tự xác nhận từ đủ 16 tuổi, hoặc cha mẹ, người giám hộ đã đồng ý; thiếu thì không tạo tài khoản. `identifier` là email hoặc số điện thoại dạng `+84987654321`.
 2. Chép chuỗi `token` trong phần trả về, bấm **Authorize** ở đầu trang, dán vào rồi bấm **Authorize**. Từ đây mọi lời gọi trong trang này là của tài khoản đó.
 3. `PUT /api/v1/me/consent` để đồng ý xử lý dữ liệu. Chưa đồng ý thì chưa luyện nói được.
 
