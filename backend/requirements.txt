@@ -10,3 +10,6 @@ psycopg-pool==3.3.4
 httpx2==2.18.2
 # FastAPI cần gói này để nhận tệp ghi âm (multipart/form-data).
 python-multipart==0.0.37
+# JWT đăng nhập và chữ ký của Google (phần crypto); băm mật khẩu.
+pyjwt[crypto]==2.15.1
+argon2-cffi==25.1.0

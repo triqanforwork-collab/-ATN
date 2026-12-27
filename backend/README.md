@@ -21,7 +21,19 @@ Dùng `127.0.0.1`, đừng dùng `localhost`: trên Windows, `localhost` thử �
 
 Muốn luyện nói thì cần khóa của Groq và Gemini trong tệp `.env` ở thư mục gốc (chép từ `.env.example`). Chưa có khóa thì máy chủ vẫn bật, chỉ nhắc trong log. Sửa `.env` xong phải chạy lại `docker compose up`.
 
+## Thử đăng nhập
+
+Mở http://127.0.0.1:8000/docs:
+
+1. `POST /api/v1/auth/register`, bấm **Try it out**, gửi `{"full_name": "Người thử", "identifier": "thu@example.com", "password": "123456"}`. `identifier` là email hoặc số điện thoại dạng `+84987654321`.
+2. Chép chuỗi `token` trong phần trả về, bấm **Authorize** ở đầu trang, dán vào rồi bấm **Authorize**. Từ đây mọi lời gọi trong trang này là của tài khoản đó.
+3. `PUT /api/v1/me/consent` để đồng ý xử lý dữ liệu. Chưa đồng ý thì chưa luyện nói được.
+
+Quên mật khẩu bằng số điện thoại thì mã hiện trong log (`SMS giả lập tới số có đuôi …`), vì SMS thật chưa nối. Bằng email thì thư được gửi thật từ Gmail của WeeSay, cần `SMTP_USER` và `SMTP_PASSWORD` trong `.env`.
+
 ## Thử một lượt nói
+
+Đăng nhập và đồng ý xử lý dữ liệu như mục trên trước.
 
 1. Chuẩn bị một bản ghi tiếng Anh dưới 60 giây, đuôi `m4a`, `wav` hoặc `webm`: ghi bằng điện thoại rồi chép sang máy, hoặc tạo bằng giọng máy. Đoạn PowerShell sau tạo `thu.wav` trong thư mục Downloads:
 
@@ -45,6 +57,7 @@ Bản ghi được gửi tới Groq, câu nói được gửi tới Google. Khó
 | Việc | Lệnh |
 |---|---|
 | Kiểm tra khung API (khi máy chủ đang chạy) | `docker compose exec backend python tests/test_api.py` |
+| Kiểm tra đăng ký, đăng nhập, quên mật khẩu, không gửi thư thật | `docker compose exec backend python tests/test_account.py` |
 | Kiểm tra lượt nói, dùng AI giả nên không tốn lượt gọi | `docker compose exec backend python tests/test_conversation.py` |
 | Gõ SQL thẳng vào CSDL (`\dt` xem các bảng, `\q` thoát) | `docker compose exec db psql -U weesay` |
 | Chạy lại sau khi đổi `requirements.txt` | `docker compose up --build` |
@@ -86,7 +99,8 @@ Lấy `GET /health` làm ví dụ:
 | `app/stt.py` | Nhận dạng giọng nói bằng Whisper qua Groq |
 | `app/llm.py` | Lớp trung gian LLM: `reply()` nhập vai, `analyze()` phân tích |
 | `app/prompts.py` | Nội dung hai prompt (PB-21) |
-| `app/auth.py` | Ai đang gọi API. Tạm thời là một người học thử, PB-25 thay bằng đăng nhập |
+| `app/auth.py` | Ai đang gọi API: phát hành và kiểm tra JWT |
+| `app/account.py` | Đăng ký, đăng nhập, Google, quên mật khẩu, đăng xuất, đồng ý xử lý dữ liệu (PB-25) |
 | `app/seed.py` | Nạp 15 tình huống và hai prompt vào CSDL lúc máy chủ bật |
 | `app/db.py` | Nhóm kết nối CSDL và `Db`, thứ mọi API dùng để truy vấn |
 | `app/errors.py` | `ApiError` và chỗ đổi mọi lỗi về cùng một dạng |
@@ -148,6 +162,14 @@ Mục 9 của tài liệu vẽ nhiều thư mục con (`routers/`, `schemas/`, `
 
 **Mật khẩu CSDL nằm ngay trong `compose.yaml` có sao không?** Đây là mật khẩu của máy dev: cổng CSDL không mở ra ngoài và chưa có dữ liệu thật. Máy chủ thật (PB-35) sẽ đọc mật khẩu từ `.env`.
 
+**JWT là gì?** Một chuỗi ghi mã tài khoản và hạn dùng, kèm chữ ký tạo từ `JWT_SECRET`. Ai cũng đọc được nội dung nhưng sửa một chữ là chữ ký sai, nên máy chủ tin được mà không phải lưu danh sách phiên.
+
+**JWT còn hạn thì làm sao đăng xuất được?** Trong JWT có số `ver`, bằng `token_version` của tài khoản lúc đăng nhập. Đăng xuất hoặc đổi mật khẩu tăng số này trong CSDL, mọi JWT cũ lệch số nên bị từ chối.
+
+**Vì sao băm mật khẩu bằng argon2 mà không phải SHA-256?** SHA-256 quá nhanh: có CSDL trong tay thì thử được hàng tỉ mật khẩu mỗi giây. Argon2 cố ý chậm và tốn bộ nhớ.
+
+**Vì sao sai mật khẩu và không có tài khoản báo giống nhau?** Báo khác nhau thì ai cũng dò được email nào đang dùng WeeSay.
+
 ## Khi gặp lỗi
 
 | Trên màn hình | Nguyên nhân | Cách xử lý |
@@ -161,5 +183,7 @@ Mục 9 của tài liệu vẽ nhiều thư mục con (`routers/`, `schemas/`, `
 | `ModuleNotFoundError` hoặc `Form data requires "python-multipart"` | `requirements.txt` có thư viện mới, image còn bản cũ | `docker compose up --build` |
 | `Thiếu GROQ_API_KEY trong tệp .env` | Chưa có tệp `.env` hoặc chưa điền khóa | Chép `.env.example` thành `.env`, điền khóa, chạy lại `docker compose up` |
 | API báo `stt_unavailable` (Whisper) hoặc `llm_unavailable` (Gemini) | Xem dòng `ERROR` trong log: `HTTP 401` hoặc `API key not valid` là khóa sai; `LocalProtocolError` là khóa trống hoặc thừa dấu cách; `HTTP 429` là hết lượt miễn phí; `ConnectError`, `ReadTimeout` là mạng | Sửa khóa trong `.env` rồi chạy lại `docker compose up`, hoặc chờ một phút rồi gửi lại |
+| API báo `unauthorized` | Chưa bấm **Authorize**, đã đăng xuất, vừa đổi mật khẩu, hoặc `JWT_SECRET` đã đổi | Đăng nhập lại |
+| Không thấy thư chứa mã OTP | Địa chỉ đó chưa có tài khoản, thư nằm trong mục Spam, hoặc log có dòng `Không gửi được email OTP`: `SMTPAuthenticationError` là sai mật khẩu ứng dụng | Tạo lại mật khẩu ứng dụng, sửa `.env` rồi chạy lại `docker compose up` |
 | API báo `no_speech` | Bản ghi im lặng, chỉ có tiếng ồn hoặc ngắn dưới nửa giây | Ghi lại, nói gần micro hơn |
 | Sửa prompt hoặc tình huống mà AI vẫn theo bản cũ | CSDL đang giữ bản đã nạp | Trên máy dev: `docker compose down -v`, rồi `docker compose up` |

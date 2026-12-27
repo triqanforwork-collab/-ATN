@@ -22,7 +22,6 @@ URL = os.environ["DATABASE_URL"]
 TEST_URL = URL.rsplit("/", 1)[0] + "/weesay_test"
 os.environ |= {"DATABASE_URL": TEST_URL, "GROQ_API_KEY": "khoa-groq", "GEMINI_API_KEY": "khoa-gemini",
                "GEMINI_MODEL": "gemini-thu"}
-os.environ.pop("DEV_USER_EMAIL", None)
 
 from app import conversation
 from app.auth import current_user
@@ -124,12 +123,9 @@ async def main() -> None:
                                  "('Người học', %s, 'x', now()) RETURNING id, consent_at", email))[0]
                       for email in ("mot@example.com", "hai@example.com")]
 
-    # 1. Chưa có đăng nhập và không đặt DEV_USER_EMAIL thì không ai vào được. Đặt rồi thì chỉ có một người học thử.
+    # 1. Chưa đăng nhập thì không ai vào được.
     for r in (await start(), await speak(1, 1), await api.get("/turns/1/feedback")):
         failed(r, 401, "unauthorized")
-    os.environ["DEV_USER_EMAIL"] = "dev@example.com"
-    assert [(await start()).status_code for _ in range(2)] == [201, 201]
-    assert len(await sql("SELECT id FROM users WHERE email = 'dev@example.com'")) == 1
     app.dependency_overrides[current_user] = lambda: me  # từ đây bài kiểm tra tự chọn người gọi
     me = learner
 

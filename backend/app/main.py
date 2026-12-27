@@ -5,8 +5,9 @@ from contextlib import asynccontextmanager
 import httpx2
 import psycopg
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
-from app import conversation
+from app import account, conversation
 from app.db import TABLES, Db, create_pool
 from app.errors import HANDLERS, ApiError, log
 from app.seed import seed
@@ -20,6 +21,12 @@ async def lifespan(app: FastAPI):
     for name in ("GROQ_API_KEY", "GEMINI_API_KEY", "GEMINI_MODEL"):
         if not os.environ.get(name):
             log.warning("Thiếu %s trong tệp .env nên chưa luyện nói được. Xem backend/README.md.", name)
+    for name, effect in (("JWT_SECRET", "máy chủ khởi động lại là mọi người phải đăng nhập lại"),
+                         ("SMTP_USER", "chưa gửi được mã OTP qua email"),
+                         ("SMTP_PASSWORD", "chưa gửi được mã OTP qua email"),
+                         ("GOOGLE_CLIENT_ID", "chưa đăng nhập bằng Google được")):
+        if not os.environ.get(name):
+            log.warning("Thiếu %s trong tệp .env nên %s.", name, effect)
     async with create_pool() as app.state.pool, httpx2.AsyncClient(timeout=AI_TIMEOUT) as app.state.http:
         try:
             async with app.state.pool.connection() as db:
@@ -30,7 +37,11 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="WeeSay API", lifespan=lifespan, exception_handlers=HANDLERS)
+app.include_router(account.router)
 app.include_router(conversation.router)
+# Trình duyệt chặn trang web gọi sang máy chủ khác địa chỉ, trừ những trang được cho phép ở đây. Ứng dụng điện thoại không cần.
+app.add_middleware(CORSMiddleware, allow_origins=os.environ.get("WEB_ORIGINS", "").split(","),
+                   allow_methods=["*"], allow_headers=["*"])
 
 
 @app.get("/health")
