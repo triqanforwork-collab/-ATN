@@ -113,7 +113,7 @@ await idle(0)                                                    # các bài sau
 - `PATCH /admin/scenarios/{id}/status` nhận `{"status": "visible" | "hidden" | "deleted"}`, trả 204
 - Nhật ký: `scenario.create`, `scenario.update`, `scenario.status`
 
-- [ ] **Step 1: Viết test**
+- [x] **Step 1: Viết test**
 
 ```python
 moi = {"title_vi": " Mua SIM ", "title_en": "Buying a SIM card", "level": "A2", "goal": "travel",
@@ -148,10 +148,10 @@ assert failed(await call("PATCH", "/admin/scenarios/restaurant_order/status", QT
 assert (await sql("SELECT count(*) AS n FROM admin_audit_log WHERE target_id = 'restaurant_order'"))[0]["n"] == 4
 ```
 
-- [ ] **Step 2: Chạy, thấy hỏng** (404)
-- [ ] **Step 3: Viết API.** `ScenarioContent`: chuỗi cắt khoảng trắng, tối thiểu 1 ký tự, tên tối đa 100, còn lại 2.000; `target_vocab` 1–30, bỏ từ trùng không phân biệt hoa thường, giữ bản đầu; `milestones` 2–10; `ai_facts` được để trống. Mã: tên tiếng Anh bỏ dấu bằng `unicodedata`, chữ thường, ký tự khác `a-z0-9` thành `_`, tối đa 50; rỗng thì dùng `scenario`; trùng thì thêm `_2`, `_3` bằng `INSERT ... ON CONFLICT DO NOTHING`.
-- [ ] **Step 4: Chạy lại, đạt.** `GET /scenarios` của PB-30 đã có thì thêm một dòng kiểm tra tình huống ẩn không nằm trong đó.
-- [ ] **Step 5: Commit** `PB-42: API quản lý tình huống`
+- [x] **Step 2: Chạy, thấy hỏng** (404)
+- [x] **Step 3: Viết API.** `ScenarioContent`: chuỗi cắt khoảng trắng, tối thiểu 1 ký tự, tên tối đa 100, còn lại 2.000; `target_vocab` 1–30, bỏ từ trùng không phân biệt hoa thường, giữ bản đầu; `milestones` 2–10; `ai_facts` được để trống. Mã: tên tiếng Anh bỏ dấu bằng `unicodedata`, chữ thường, ký tự khác `a-z0-9` thành `_`, tối đa 50; rỗng thì dùng `scenario`; trùng thì thêm `_2`, `_3` bằng `INSERT ... ON CONFLICT DO NOTHING`.
+- [x] **Step 4: Chạy lại, đạt.** `GET /scenarios` của PB-30 đã có thì thêm một dòng kiểm tra tình huống ẩn không nằm trong đó.
+- [x] **Step 5: Commit** `PB-42: API quản lý tình huống`
 
 ### Task 3: Web: đăng nhập, khung và trang Tình huống (PB-42)
 
