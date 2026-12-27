@@ -60,7 +60,7 @@ def transcribe(file_path: Path, key: str) -> tuple[dict, float]:
         file_path,
     )
     req = urllib.request.Request(
-        URL, data=body, headers={"Authorization": f"Bearer {key}", "Content-Type": ctype, "User-Agent": "weesay-pb09"}
+        URL, data=body, headers={"Authorization": f"Bearer {key}", "Content-Type": ctype, "User-Agent": "python-client/1.0"}
     )
     t0 = time.perf_counter()
     try:

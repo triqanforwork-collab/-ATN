@@ -1,0 +1,161 @@
+{
+  "task": "transcribe",
+  "language": "English",
+  "duration": 8.503311872,
+  "text": " Yes, I have reservation for two people at 7. My phone is very old, I need buy new one.",
+  "words": [
+    {
+      "word": "Yes,",
+      "start": 0.14,
+      "end": 0.76
+    },
+    {
+      "word": "I",
+      "start": 0.76,
+      "end": 1.12
+    },
+    {
+      "word": "have",
+      "start": 1.12,
+      "end": 1.32
+    },
+    {
+      "word": "reservation",
+      "start": 1.32,
+      "end": 1.74
+    },
+    {
+      "word": "for",
+      "start": 1.74,
+      "end": 2.26
+    },
+    {
+      "word": "two",
+      "start": 2.26,
+      "end": 2.5
+    },
+    {
+      "word": "people",
+      "start": 2.5,
+      "end": 2.88
+    },
+    {
+      "word": "at",
+      "start": 2.88,
+      "end": 3.18
+    },
+    {
+      "word": "7.",
+      "start": 3.18,
+      "end": 3.68
+    },
+    {
+      "word": "My",
+      "start": 4.58,
+      "end": 4.8
+    },
+    {
+      "word": "phone",
+      "start": 4.8,
+      "end": 5.06
+    },
+    {
+      "word": "is",
+      "start": 5.06,
+      "end": 5.26
+    },
+    {
+      "word": "very",
+      "start": 5.26,
+      "end": 5.54
+    },
+    {
+      "word": "old,",
+      "start": 5.54,
+      "end": 6.26
+    },
+    {
+      "word": "I",
+      "start": 6.26,
+      "end": 6.58
+    },
+    {
+      "word": "need",
+      "start": 6.58,
+      "end": 6.84
+    },
+    {
+      "word": "buy",
+      "start": 6.84,
+      "end": 7.06
+    },
+    {
+      "word": "new",
+      "start": 7.06,
+      "end": 7.22
+    },
+    {
+      "word": "one.",
+      "start": 7.22,
+      "end": 7.76
+    }
+  ],
+  "segments": [
+    {
+      "id": 0,
+      "seek": 0,
+      "start": 0,
+      "end": 3.5,
+      "text": " Yes, I have reservation for two people at 7.",
+      "tokens": [
+        50365,
+        1079,
+        11,
+        286,
+        362,
+        28922,
+        337,
+        732,
+        561,
+        412,
+        1614,
+        13,
+        50540
+      ],
+      "temperature": 0,
+      "avg_logprob": -0.19458301,
+      "compression_ratio": 1.0357143,
+      "no_speech_prob": 0
+    },
+    {
+      "id": 1,
+      "seek": 0,
+      "start": 4.54,
+      "end": 7.58,
+      "text": " My phone is very old, I need buy new one.",
+      "tokens": [
+        50592,
+        1222,
+        2593,
+        307,
+        588,
+        1331,
+        11,
+        286,
+        643,
+        2256,
+        777,
+        472,
+        13,
+        50744
+      ],
+      "temperature": 0,
+      "avg_logprob": -0.19458301,
+      "compression_ratio": 1.0357143,
+      "no_speech_prob": 0
+    }
+  ],
+  "x_groq": {
+    "id": "req_01mav3vcc5e9ms3cy2c7c7qd37"
+  }
+}
