@@ -1,0 +1,4 @@
+# Những thứ không được chép vào image. .env chứa khóa API: lọt vào image là lộ khóa.
+.env*
+.venv/
+**/__pycache__/

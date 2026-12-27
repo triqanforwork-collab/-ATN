@@ -1,0 +1,10 @@
+# Thư viện của backend, ghim đúng phiên bản để máy nào cũng chạy như nhau.
+# Đổi file này thì chạy: docker compose up --build
+fastapi==0.168.5
+uvicorn==0.58.0
+# Cùng bản với máy đang chạy test_analysis.py, để JSON Schema sinh ra giống nhau.
+pydantic==2.14.4
+psycopg[binary]==3.3.11
+psycopg-pool==3.3.4
+# TestClient cần gói này để kiểm tra API.
+httpx2==2.18.2

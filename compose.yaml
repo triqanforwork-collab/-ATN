@@ -1,0 +1,37 @@
+# PB-24: môi trường dev, chạy ở thư mục gốc bằng một lệnh: docker compose up
+# Giải thích từng phần và cách xử lý khi gặp lỗi: backend/README.md
+name: weesay
+
+services:
+  backend:
+    build: backend
+    # --reload: lưu tệp trong backend/app là máy chủ tự nạp lại.
+    command: uvicorn app.main:app --host 0.0.0.0 --reload --reload-dir app
+    volumes:
+      - ./backend:/app:ro
+    environment:
+      DATABASE_URL: postgresql://weesay:weesay@db/weesay
+    ports:
+      - "127.0.0.1:8000:8000" # 127.0.0.1: chỉ máy này gọi được
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: weesay
+      POSTGRES_PASSWORD: weesay # chỉ cho máy dev; cổng CSDL không mở ra ngoài mạng của compose
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      # ponytail: chỉ chạy khi CSDL còn trống. Đổi schema.sql thì tạo lại bằng `docker compose down -v`;
+      # khi có dữ liệu thật phải giữ (PB-35) thì thêm tệp migration.
+      - ./backend/db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      # -h 127.0.0.1: trong lúc đang tạo bảng, PostgreSQL chưa nghe ở địa chỉ này nên chưa bị tính là sẵn sàng.
+      test: pg_isready -h 127.0.0.1 -U weesay
+      interval: 2s
+      retries: 30
+
+volumes:
+  db_data:
