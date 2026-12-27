@@ -9,8 +9,14 @@ services:
     command: uvicorn app.main:app --host 0.0.0.0 --reload --reload-dir app
     volumes:
       - ./backend:/app:ro
+      - recordings:/data
+    # Khóa API lấy từ tệp .env (chép từ .env.example). Chưa có tệp này máy chủ vẫn bật, chỉ chưa luyện nói được.
+    env_file:
+      - path: .env
+        required: false
     environment:
       DATABASE_URL: postgresql://weesay:weesay@db/weesay
+      DEV_USER_EMAIL: dev@weesay.test # chưa có đăng nhập (PB-25) nên mọi lời gọi đều tính là của người học thử này
     ports:
       - "127.0.0.1:8000:8000" # 127.0.0.1: chỉ máy này gọi được
     depends_on:
@@ -35,3 +41,4 @@ services:
 
 volumes:
   db_data:
+  recordings:

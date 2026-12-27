@@ -9,5 +9,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
 
 # Không chạy bằng quyền root: lỡ có lỗ hổng thì kẻ tấn công cũng không sửa được mã trong container.
+# Chỉ /data (nơi lưu bản ghi âm) là ghi được.
+RUN install -d -o nobody /data
 USER nobody
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0"]

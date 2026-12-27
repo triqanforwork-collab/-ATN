@@ -6,5 +6,7 @@ uvicorn==0.58.0
 pydantic==2.14.4
 psycopg[binary]==3.3.11
 psycopg-pool==3.3.4
-# TestClient cần gói này để kiểm tra API.
+# Gọi Groq và Gemini; TestClient cũng cần gói này để kiểm tra API.
 httpx2==2.18.2
+# FastAPI cần gói này để nhận tệp ghi âm (multipart/form-data).
+python-multipart==0.0.37

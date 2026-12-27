@@ -10,7 +10,7 @@ Mở Docker Desktop trước, rồi ở thư mục gốc của repo:
 docker compose up
 ```
 
-Lần đầu mất vài phút, tùy mạng: tải Python và PostgreSQL, cài thư viện, tạo 15 bảng. Các lần sau chỉ vài giây. Thấy dòng `Application startup complete.` là xong:
+Lần đầu mất vài phút, tùy mạng: tải Python và PostgreSQL, cài thư viện, tạo 15 bảng, nạp 15 tình huống và hai prompt. Các lần sau chỉ vài giây. Thấy dòng `Application startup complete.` là xong:
 
 - http://127.0.0.1:8000/docs: trang liệt kê API và cho bấm thử.
 - http://127.0.0.1:8000/health: hiện `{"status":"ok","tables":15}` là máy chủ và CSDL đều sẵn sàng.
@@ -19,18 +19,41 @@ Lưu một tệp trong `backend/app/` thì máy chủ tự nạp lại sau kho�
 
 Dùng `127.0.0.1`, đừng dùng `localhost`: trên Windows, `localhost` thử địa chỉ IPv6 trước nên mỗi lời gọi chậm thêm khoảng 0,2 giây.
 
+Muốn luyện nói thì cần khóa của Groq và Gemini trong tệp `.env` ở thư mục gốc (chép từ `.env.example`). Chưa có khóa thì máy chủ vẫn bật, chỉ nhắc trong log. Sửa `.env` xong phải chạy lại `docker compose up`.
+
+## Thử một lượt nói
+
+1. Chuẩn bị một bản ghi tiếng Anh dưới 60 giây, đuôi `m4a`, `wav` hoặc `webm`: ghi bằng điện thoại rồi chép sang máy, hoặc tạo bằng giọng máy. Đoạn PowerShell sau tạo `thu.wav` trong thư mục Downloads:
+
+   ```powershell
+   Add-Type -AssemblyName System.Speech
+   $giong = New-Object System.Speech.Synthesis.SpeechSynthesizer
+   $giong.SelectVoiceByHints("NotSet", "NotSet", 0, "en-US")
+   $giong.SetOutputToWaveFile("$HOME\Downloads\thu.wav")
+   $giong.Speak("Yes, I have reservation for two people at seven.")
+   $giong.Dispose()
+   ```
+
+2. Mở http://127.0.0.1:8000/docs, bấm vào `POST /api/v1/sessions`, bấm **Try it out**, thay nội dung bằng `{"scenario_id": "restaurant_order", "mode": "practice"}` rồi bấm **Execute**. Nhớ số `session_id` trong phần trả về.
+3. Bấm vào `POST /api/v1/sessions/{session_id}/turns`, bấm **Try it out**, điền `session_id`, chọn tệp ở ô `audio`, để `turn_no` là 1 rồi bấm **Execute**. Khoảng 2 giây sau có câu đã nhận dạng và lời đáp của AI. Nói câu tiếp theo thì tăng `turn_no` thêm 1.
+4. Bấm vào `GET /api/v1/turns/{turn_id}/feedback`, điền `turn_id` vừa nhận. Mã 202 là đang chấm, chờ một giây rồi bấm lại; mã 200 kèm góp ý.
+
+Bản ghi được gửi tới Groq, câu nói được gửi tới Google. Khóa miễn phí thì chỉ nói nội dung thử, đừng nói thông tin riêng của mình hay của người khác.
+
 ## Lệnh hay dùng
 
 | Việc | Lệnh |
 |---|---|
-| Kiểm tra API (khi máy chủ đang chạy) | `docker compose exec backend python tests/test_api.py` |
+| Kiểm tra khung API (khi máy chủ đang chạy) | `docker compose exec backend python tests/test_api.py` |
+| Kiểm tra lượt nói, dùng AI giả nên không tốn lượt gọi | `docker compose exec backend python tests/test_conversation.py` |
 | Gõ SQL thẳng vào CSDL (`\dt` xem các bảng, `\q` thoát) | `docker compose exec db psql -U weesay` |
 | Chạy lại sau khi đổi `requirements.txt` | `docker compose up --build` |
-| Xóa CSDL dev để tạo lại từ `schema.sql` | `docker compose down -v` |
+| Xem các lượt đã lưu | `docker compose exec db psql -U weesay -c "SELECT id, transcript, ai_reply FROM turns"` |
+| Xóa CSDL dev để tạo lại từ đầu | `docker compose down -v` |
 
-Đổi `schema.sql` thì luôn phải tạo lại CSDL dev: PostgreSQL chỉ chạy tệp này khi CSDL còn trống.
+Phải tạo lại CSDL dev khi đổi `schema.sql`, `app/prompts.py` hoặc `seed/scenarios.json`. PostgreSQL chỉ chạy `schema.sql` khi CSDL còn trống; tình huống và prompt đã nạp thì máy chủ không nạp đè, vì đó có thể là bản quản trị viên đã sửa.
 
-`docker compose down -v` xóa sạch dữ liệu. Chỉ dùng trên máy dev, không bao giờ chạy trên máy chủ thật.
+`docker compose down -v` xóa sạch dữ liệu và bản ghi âm. Chỉ dùng trên máy dev, không bao giờ chạy trên máy chủ thật.
 
 ## Một lời gọi đi qua những đâu
 
@@ -42,6 +65,15 @@ Lấy `GET /health` làm ví dụ:
 4. Hàm chạy xong thì thay đổi được lưu (commit), kết nối trả lại cho lời gọi khác, rồi FastAPI mới gửi JSON về.
 5. Có lỗi ở bất kỳ bước nào thì mọi thay đổi bị hủy, `errors.py` đổi lỗi thành `{"code": "...", "message_vi": "..."}` như SRS quy ước.
 
+## Một lượt nói đi qua những đâu
+
+1. `send_turn` trong `conversation.py` nhận bản ghi, kiểm tra đuôi và dung lượng, rồi giao cho `take_turn`. Ứng dụng gửi lại một lượt đang xử lý thì chờ chung kết quả, không tạo lượt thứ hai.
+2. `take_turn` đọc phiên và các lượt trước trong CSDL.
+3. `stt.py` gửi bản ghi cho Whisper, nhận về câu nói và mốc thời gian từng từ. Không nghe thấy lời nói thì báo `no_speech` và không lưu gì.
+4. Lượt được lưu vào bảng `turns`, bản ghi vào `/data/audio`. Từ đây AI có hỏng thì câu nói vẫn còn.
+5. `llm.py` gọi Gemini hai lần cùng lúc: nhập vai (`reply`) và phân tích (`analyze`). Có lời đáp là trả ngay cho ứng dụng.
+6. Phân tích xong thì `grade` lưu vào `feedback`, `errors`, `vocab_usage`. Ứng dụng hỏi `GET /turns/{turn_id}/feedback` mỗi giây để lấy.
+
 ## Từng tệp làm gì
 
 | Tệp | Việc |
@@ -49,20 +81,28 @@ Lấy `GET /health` làm ví dụ:
 | `compose.yaml` (thư mục gốc) | Khai báo hai container `backend` và `db`, chờ `db` sẵn sàng mới bật `backend` |
 | `Dockerfile` | Cách tạo image của backend: Python, thư viện, mã nguồn |
 | `.dockerignore` | Những thứ không được vào image, quan trọng nhất là `.env` chứa khóa API |
-| `app/main.py` | Tạo ứng dụng, mở và đóng kết nối CSDL, API `/health` |
+| `app/main.py` | Tạo ứng dụng, mở và đóng kết nối, API `/health` |
+| `app/conversation.py` | Bắt đầu phiên, gửi lượt nói, lấy góp ý (PB-26) |
+| `app/stt.py` | Nhận dạng giọng nói bằng Whisper qua Groq |
+| `app/llm.py` | Lớp trung gian LLM: `reply()` nhập vai, `analyze()` phân tích |
+| `app/prompts.py` | Nội dung hai prompt (PB-21) |
+| `app/auth.py` | Ai đang gọi API. Tạm thời là một người học thử, PB-25 thay bằng đăng nhập |
+| `app/seed.py` | Nạp 15 tình huống và hai prompt vào CSDL lúc máy chủ bật |
 | `app/db.py` | Nhóm kết nối CSDL và `Db`, thứ mọi API dùng để truy vấn |
 | `app/errors.py` | `ApiError` và chỗ đổi mọi lỗi về cùng một dạng |
 | `app/analysis.py` | Kiểu dữ liệu kết quả chấm mà LLM phải trả về (PB-19) |
 | `db/schema.sql` | Nguồn duy nhất của 15 bảng (PB-18) |
-| `import_learning.py`, `seed/` | Kiểm tra và nạp nội dung ôn tập (PB-68) |
+| `seed/` | 15 tình huống (`scenarios.json`, sinh từ `Docs/Tinh_huong_15.md`) và nội dung ôn tập (các tệp CSV) |
+| `import_learning.py` | Kiểm tra và nạp nội dung ôn tập (PB-68) |
 
 ## Thêm một API
 
-Mỗi nhóm nghiệp vụ trong sơ đồ thành phần (tài khoản, hội thoại, tổng kết và gợi ý, ôn tập, quản trị) là một tệp trong `app/`, tạo khi làm tới. Mẫu:
+Mỗi nhóm nghiệp vụ trong sơ đồ thành phần (tài khoản, hội thoại, tổng kết và gợi ý, ôn tập, quản trị) là một tệp trong `app/`, tạo khi làm tới; `conversation.py` là ví dụ đầy đủ. Mẫu ngắn:
 
 ```python
 from fastapi import APIRouter
 
+from app.auth import CurrentUser
 from app.db import Db
 from app.errors import ApiError
 
@@ -70,7 +110,7 @@ router = APIRouter(prefix="/api/v1")
 
 
 @router.get("/scenarios/{scenario_id}")
-async def get_scenario(scenario_id: str, db: Db):
+async def get_scenario(scenario_id: str, user: CurrentUser, db: Db):
     result = await db.execute("SELECT id, title_vi, level FROM scenarios WHERE id = %s", [scenario_id])
     scenario = await result.fetchone()
     if scenario is None:
@@ -78,7 +118,7 @@ async def get_scenario(scenario_id: str, db: Db):
     return scenario
 ```
 
-rồi gắn vào `main.py` bằng `app.include_router(router)`.
+rồi gắn vào `main.py` bằng `app.include_router(router)`. Thiếu `user: CurrentUser` thì người chưa đăng nhập cũng gọi được. Truy vấn dữ liệu của người học thì luôn lọc theo `user["id"]`.
 
 ## Học cùng tài liệu PB-10
 
@@ -96,9 +136,15 @@ Mục 9 của tài liệu vẽ nhiều thư mục con (`routers/`, `schemas/`, `
 
 **Vì sao các hàm là `async`?** Một lượt nói phải chờ Whisper rồi chờ hai lời gọi LLM. Trong lúc chờ, máy chủ vẫn phục vụ được người khác (mục 6 của tài liệu tự học).
 
+**Vì sao trả lời đáp trước, góp ý sau?** Người học cần lời đáp để nói tiếp, còn góp ý tới chậm một, hai giây cũng được. Hai lời gọi chạy song song nên không cái nào phải chờ cái kia.
+
+**Vì sao không giữ kết nối CSDL trong lúc chờ AI?** Chỉ có tối đa 10 kết nối. Giữ suốt một lượt thì người thứ 11 nói cùng lúc phải đợi, dù CSDL đang rảnh.
+
+**Vì sao máy chủ tự tìm từ mục tiêu trong câu mà không hỏi LLM?** Lúc chạy thử prompt, 5 trên 57 câu bị LLM kể ra từ không hề có trong câu.
+
 **Vì sao phải lưu xong mới trả lời?** Trả lời trước rồi mới lưu thì lúc lưu hỏng, ứng dụng vẫn tưởng là thành công. `scope="function"` trong `db.py` bắt FastAPI làm đúng thứ tự, và `tests/test_api.py` có kiểm tra điều này.
 
-**Vì sao ứng dụng chỉ nhận thông báo lỗi chung chung?** Chi tiết lỗi có thể lộ cấu trúc hệ thống hoặc dữ liệu của người khác, nên chỉ ghi trong log của máy chủ, tức cửa sổ đang chạy `docker compose up`.
+**Vì sao ứng dụng chỉ nhận thông báo lỗi chung chung?** Chi tiết lỗi có thể lộ cấu trúc hệ thống hoặc dữ liệu của người khác, nên chỉ ghi trong log của máy chủ, tức cửa sổ đang chạy `docker compose up`. Log cũng không được có câu nói của người học và khóa API, nên lỗi của thư viện HTTP và PostgreSQL chỉ ghi tên lỗi.
 
 **Mật khẩu CSDL nằm ngay trong `compose.yaml` có sao không?** Đây là mật khẩu của máy dev: cổng CSDL không mở ra ngoài và chưa có dữ liệu thật. Máy chủ thật (PB-35) sẽ đọc mật khẩu từ `.env`.
 
@@ -112,4 +158,8 @@ Mục 9 của tài liệu vẽ nhiều thư mục con (`routers/`, `schemas/`, `
 | `/health` báo `db_outdated` | Số bảng trong CSDL khác `schema.sql` | Trên máy dev: `docker compose down -v`, rồi `docker compose up` |
 | API báo `db_unavailable` | Thường là container `db` đang tắt; nguyên nhân nằm ở dòng `Lỗi CSDL` trong log | Chạy lại `docker compose up` |
 | API báo `internal_error` | Lỗi trong mã của mình | Đọc dòng cuối của đoạn `Traceback` trong log |
-| `ModuleNotFoundError` | `requirements.txt` có thư viện mới, image còn bản cũ | `docker compose up --build` |
+| `ModuleNotFoundError` hoặc `Form data requires "python-multipart"` | `requirements.txt` có thư viện mới, image còn bản cũ | `docker compose up --build` |
+| `Thiếu GROQ_API_KEY trong tệp .env` | Chưa có tệp `.env` hoặc chưa điền khóa | Chép `.env.example` thành `.env`, điền khóa, chạy lại `docker compose up` |
+| API báo `stt_unavailable` (Whisper) hoặc `llm_unavailable` (Gemini) | Xem dòng `ERROR` trong log: `HTTP 401` hoặc `API key not valid` là khóa sai; `LocalProtocolError` là khóa trống hoặc thừa dấu cách; `HTTP 429` là hết lượt miễn phí; `ConnectError`, `ReadTimeout` là mạng | Sửa khóa trong `.env` rồi chạy lại `docker compose up`, hoặc chờ một phút rồi gửi lại |
+| API báo `no_speech` | Bản ghi im lặng, chỉ có tiếng ồn hoặc ngắn dưới nửa giây | Ghi lại, nói gần micro hơn |
+| Sửa prompt hoặc tình huống mà AI vẫn theo bản cũ | CSDL đang giữ bản đã nạp | Trên máy dev: `docker compose down -v`, rồi `docker compose up` |

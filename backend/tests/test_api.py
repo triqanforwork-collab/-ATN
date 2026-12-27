@@ -90,11 +90,13 @@ with TestClient(app) as client:
     got = client.get("/health").status_code
     assert killed >= 1 and got == 200, (killed, got, time.perf_counter() - start)
 
-# 5. Không kết nối được CSDL: báo lỗi sau vài giây, không để ứng dụng chờ mãi.
+# 5. Không kết nối được CSDL: máy chủ vẫn bật, và báo lỗi sau vài giây chứ không để ứng dụng chờ mãi.
 logging.getLogger("psycopg.pool").disabled = True  # cố ý kết nối hỏng, không cần in từng lần thử lại
-start = time.perf_counter()
-got, body = goi("/health", "postgresql://weesay:weesay@127.0.0.1:1/weesay")
-assert got == 503 and body["code"] == "db_unavailable", (got, body)
-assert time.perf_counter() - start < 10
+os.environ["DATABASE_URL"] = "postgresql://weesay:weesay@127.0.0.1:1/weesay"
+with TestClient(app) as client:
+    start = time.perf_counter()
+    r = client.get("/health")
+    assert r.status_code == 503 and r.json()["code"] == "db_unavailable", (r.status_code, r.text)
+    assert time.perf_counter() - start < 10
 
 print("test_api OK")

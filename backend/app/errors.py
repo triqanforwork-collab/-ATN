@@ -12,10 +12,13 @@ log = logging.getLogger("uvicorn.error")  # log chung của máy chủ, xem bằ
 
 
 class ApiError(HTTPException):
-    """Lỗi do mình chủ động báo: raise ApiError(404, "not_found", "Không tìm thấy tình huống này.")"""
+    """Lỗi do mình chủ động báo: raise ApiError(404, "not_found", "Không tìm thấy tình huống này.")
 
-    def __init__(self, status: int, code: str, message_vi: str):
-        super().__init__(status, {"code": code, "message_vi": message_vi})
+    Ứng dụng cần thêm dữ liệu để xử lý lỗi thì truyền tiếp, ví dụ turn_id=412.
+    """
+
+    def __init__(self, status: int, code: str, message_vi: str, **extra):
+        super().__init__(status, {"code": code, "message_vi": message_vi} | extra)
 
 
 def error_json(status: int, code: str, message_vi: str, headers=None) -> JSONResponse:
