@@ -163,7 +163,7 @@ assert (await sql("SELECT count(*) AS n FROM admin_audit_log WHERE target_id = '
 - `AdminLoader<T>({required Future<T> Function() load, required Widget Function(BuildContext, T, VoidCallback reload) builder})` trong `admin_widgets.dart`: vòng chờ, câu lỗi kèm nút Thử lại
 - `Scenario`: thêm `aiFacts` (mặc định `''`), `toJson()`
 
-- [ ] **Step 1: Viết `admin_test.dart`** (`MockClient` trả đúng dạng của Task 1, 2; cửa sổ 1440×900; màn đăng nhập có linh vật động nên dùng `pump`, không dùng `pumpAndSettle`). Các bài:
+- [x] **Step 1: Viết `admin_test.dart`** (`MockClient` trả đúng dạng của Task 1, 2; cửa sổ 1440×900; màn đăng nhập có linh vật động nên dùng `pump`, không dùng `pumpAndSettle`). Các bài:
   - `sai mật khẩu`: hiện câu của máy chủ, vẫn ở màn đăng nhập
   - `đăng nhập xong`: menu chỉ có trang đã nối, chân menu hiện tên thật; không còn chữ "Bản mẫu"
   - `mở lại trang`: có token đã lưu thì vào thẳng khung quản trị
@@ -172,13 +172,13 @@ assert (await sql("SELECT count(*) AS n FROM admin_audit_log WHERE target_id = '
   - `lưu bị lỗi`: máy chủ trả 503 → hộp thoại còn mở, chữ đã nhập còn nguyên, có câu lỗi
   - `sửa giữ thông tin AI`: mở tình huống có `ai_facts`, đổi tên, lưu → nội dung PUT vẫn có `ai_facts` cũ
   - `xóa`: Hủy thì không gọi, xác nhận thì PATCH `{"status": "deleted"}`
-- [ ] **Step 2: Chạy, thấy hỏng** `flutter test test/admin_test.dart`
-- [ ] **Step 3: Tách `ApiClient`**, chạy `flutter test` để chắc chắn ứng dụng người học không đổi.
-- [ ] **Step 4: Viết `AdminApi`.** Token, tên, email lưu ở khóa `admin_session` của secure storage. Mọi lời gọi nhận 401 (trừ lúc đăng nhập) thì xóa token, `expired = true`, `notifyListeners()`. `AdminApp` nghe `AdminApi`: đổi giữa màn đăng nhập và khung quản trị, trước khi đổi thì `popUntil((r) => r.isFirst)` để đóng hộp thoại. Đăng xuất gọi `/auth/logout`, mất mạng vẫn xóa token trên máy.
-- [ ] **Step 5: Nối trang Tình huống,** thêm ô "Thông tin AI được dùng" (chú thích "AI chỉ được nói những điều ghi ở đây"), bộ đếm mốc bỏ dòng trống, tìm theo tên hai thứ tiếng ở máy khách. `_destinations` chỉ còn trang này; xóa phần tình huống giả khỏi `AdminStore`.
-- [ ] **Step 6:** `flutter analyze` sạch, `flutter test` đạt
-- [ ] **Step 7: Bấm thử:** `flutter build web -t lib/main_admin.dart -o build/admin_web`, chạy cấu hình `weesay-admin-web`, đi hết TC-ADM-01, 02, 04, 05, 07, 08 trên trình duyệt; thử cả cửa sổ 1024 điểm ảnh
-- [ ] **Step 8: Commit** `PB-42: web quản trị đăng nhập thật và quản lý tình huống`
+- [x] **Step 2: Chạy, thấy hỏng** `flutter test test/admin_test.dart`
+- [x] **Step 3: Tách `ApiClient`**, chạy `flutter test` để chắc chắn ứng dụng người học không đổi.
+- [x] **Step 4: Viết `AdminApi`.** Token, tên, email lưu ở khóa `admin_session` của secure storage. Mọi lời gọi nhận 401 (trừ lúc đăng nhập) thì xóa token, `expired = true`, `notifyListeners()`. `AdminApp` nghe `AdminApi`: đổi giữa màn đăng nhập và khung quản trị, trước khi đổi thì `popUntil((r) => r.isFirst)` để đóng hộp thoại. Đăng xuất gọi `/auth/logout`, mất mạng vẫn xóa token trên máy.
+- [x] **Step 5: Nối trang Tình huống,** thêm ô "Thông tin AI được dùng" (chú thích "AI chỉ được nói những điều ghi ở đây"), bộ đếm mốc bỏ dòng trống, tìm theo tên hai thứ tiếng ở máy khách. `_destinations` chỉ còn trang này; xóa phần tình huống giả khỏi `AdminStore`.
+- [x] **Step 6:** `flutter analyze` sạch, `flutter test` đạt
+- [x] **Step 7: Bấm thử:** `flutter build web -t lib/main_admin.dart -o build/admin_web`, chạy cấu hình `weesay-admin-web`, đi hết TC-ADM-01, 02, 04, 05, 07, 08 trên trình duyệt; thử cả cửa sổ 1024 điểm ảnh
+- [x] **Step 8: Commit** `PB-42: web quản trị đăng nhập thật và quản lý tình huống`
 
 ### Task 4: Người dùng (PB-43)
 

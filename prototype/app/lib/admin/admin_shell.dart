@@ -1,23 +1,19 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
+import '../data/api_client.dart';
 import '../features/authentication/animations/mascot_animation.dart';
 import '../features/authentication/widgets/auth_scaffold.dart';
-import 'admin_ai_pages.dart';
+import 'admin_api.dart';
 import 'admin_content_pages.dart';
-import 'admin_data.dart';
-import 'admin_overview_page.dart';
-import 'admin_people_pages.dart';
 import 'admin_widgets.dart';
 
 /// ADM-01 Đăng nhập quản trị: dùng lại khung linh vật ló đầu của cụm xác thực
-/// (bảng tham khảo WS "Welcome back!").
-///
-/// ponytail: chỉ kiểm tra định dạng. Backend kiểm tra mật khẩu và vai trò
-/// admin ở mọi API quản trị (NFR-07), không chỉ ở màn này.
+/// (bảng tham khảo WS "Welcome back!"). Máy chủ kiểm tra vai trò admin ở mọi
+/// API quản trị (NFR-07), không chỉ ở màn này.
 class AdminLoginScreen extends StatefulWidget {
-  final AdminStore store;
-  const AdminLoginScreen({super.key, required this.store});
+  final AdminApi api;
+  const AdminLoginScreen({super.key, required this.api});
 
   @override
   State<AdminLoginScreen> createState() => _AdminLoginScreenState();
@@ -25,10 +21,14 @@ class AdminLoginScreen extends StatefulWidget {
 
 class _AdminLoginScreenState extends State<AdminLoginScreen> {
   final _form = GlobalKey<FormState>();
-  final _email = TextEditingController(text: 'admin@weesay.vn');
+  final _email = TextEditingController();
   final _password = TextEditingController();
   final _passwordFocus = FocusNode();
   bool _obscure = true;
+  bool _busy = false;
+  late String? _message = widget.api.expired
+      ? 'Phiên quản trị đã hết hạn, bạn đăng nhập lại nhé.'
+      : null;
 
   @override
   void initState() {
@@ -44,11 +44,18 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
     super.dispose();
   }
 
-  void _submit() {
-    if (!_form.currentState!.validate()) return;
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => AdminShell(store: widget.store)),
-    );
+  Future<void> _submit() async {
+    if (_busy || !_form.currentState!.validate()) return;
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+    try {
+      await widget.api.login(_email.text.trim(), _password.text);
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _message = e.message);
+    }
+    if (mounted) setState(() => _busy = false);
   }
 
   @override
@@ -75,6 +82,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
               TextFormField(
                 controller: _email,
                 keyboardType: TextInputType.emailAddress,
+                onFieldSubmitted: (_) => _submit(),
                 decoration: const InputDecoration(
                   labelText: 'Email',
                   prefixIcon: Icon(Icons.mail_outline),
@@ -105,17 +113,26 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                 ),
                 validator: (v) => (v ?? '').isEmpty ? 'Nhập mật khẩu' : null,
               ),
+              if (_message != null) ...[
+                const SizedBox(height: 14),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    _message!,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: AppColors.errorRed),
+                  ),
+                ),
+              ],
               const SizedBox(height: 20),
               SizedBox(
                 width: double.infinity,
                 height: 52,
                 child: FilledButton(
-                  onPressed: _submit,
-                  child: const Text('Đăng nhập'),
+                  onPressed: _busy ? null : _submit,
+                  child: Text(_busy ? 'Đang đăng nhập…' : 'Đăng nhập'),
                 ),
               ),
-              const SizedBox(height: 12),
-              Text('Bản mẫu: nhập mật khẩu bất kỳ để vào.', style: t.bodySmall),
             ],
           ),
         ),
@@ -125,63 +142,27 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
 }
 
 class _Destination {
-  final String code;
   final String label;
   final IconData icon;
-  final Widget Function(AdminStore) page;
-  const _Destination(this.code, this.label, this.icon, this.page);
+  final Widget Function(AdminApi) page;
+  const _Destination(this.label, this.icon, this.page);
 }
 
+/// Chỉ gồm các trang đã chạy với máy chủ. Trang cấu hình mô hình (ADM-07) thêm
+/// vào khi làm PB-46.
 final _destinations = [
   _Destination(
-    'ADM-02',
-    'Tổng quan',
-    Icons.space_dashboard_outlined,
-    (s) => OverviewPage(store: s),
-  ),
-  _Destination(
-    'ADM-03',
     'Tình huống',
     Icons.forum_outlined,
-    (s) => ScenariosPage(store: s),
-  ),
-  _Destination(
-    'ADM-04',
-    'Người dùng',
-    Icons.group_outlined,
-    (s) => UsersPage(store: s),
-  ),
-  _Destination(
-    'ADM-05',
-    'Phiên luyện',
-    Icons.history_edu_outlined,
-    (s) => SessionsPage(store: s),
-  ),
-  _Destination(
-    'ADM-06',
-    'Theo dõi AI',
-    Icons.monitor_heart_outlined,
-    (s) => AiMonitorPage(store: s),
-  ),
-  _Destination(
-    'ADM-07',
-    'Cấu hình mô hình',
-    Icons.tune,
-    (s) => ModelConfigPage(store: s),
-  ),
-  _Destination(
-    'ADM-08',
-    'Prompt',
-    Icons.description_outlined,
-    (s) => PromptsPage(store: s),
+    (api) => ScenariosPage(api: api),
   ),
 ];
 
 /// Khung web quản trị: thanh menu trái (thu thành cột biểu tượng khi cửa sổ
 /// hẹp hơn 1100px) và vùng nội dung nền mint nhạt.
 class AdminShell extends StatefulWidget {
-  final AdminStore store;
-  const AdminShell({super.key, required this.store});
+  final AdminApi api;
+  const AdminShell({super.key, required this.api});
 
   @override
   State<AdminShell> createState() => _AdminShellState();
@@ -190,12 +171,6 @@ class AdminShell extends StatefulWidget {
 class _AdminShellState extends State<AdminShell> {
   int _index = 0;
 
-  @override
-  void initState() {
-    super.initState();
-    widget.store.loadScenarios();
-  }
-
   Future<void> _logout() async {
     final ok = await confirmAction(
       context,
@@ -203,10 +178,7 @@ class _AdminShellState extends State<AdminShell> {
       message: 'Bạn sẽ quay lại màn đăng nhập quản trị.',
       confirmLabel: 'Đăng xuất',
     );
-    if (!ok || !mounted) return;
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => AdminLoginScreen(store: widget.store)),
-    );
+    if (ok) await widget.api.logout();
   }
 
   @override
@@ -222,14 +194,13 @@ class _AdminShellState extends State<AdminShell> {
             index: _index,
             onSelect: (i) => setState(() => _index = i),
             onLogout: _logout,
+            name: widget.api.name,
+            email: widget.api.email,
           ),
           Expanded(
-            child: ListenableBuilder(
-              listenable: widget.store,
-              builder: (context, _) => KeyedSubtree(
-                key: ValueKey(_index),
-                child: _destinations[_index].page(widget.store),
-              ),
+            child: KeyedSubtree(
+              key: ValueKey(_index),
+              child: _destinations[_index].page(widget.api),
             ),
           ),
         ],
@@ -243,12 +214,16 @@ class _Sidebar extends StatelessWidget {
   final int index;
   final ValueChanged<int> onSelect;
   final VoidCallback onLogout;
+  final String name;
+  final String email;
 
   const _Sidebar({
     required this.wide,
     required this.index,
     required this.onSelect,
     required this.onLogout,
+    required this.name,
+    required this.email,
   });
 
   @override
@@ -316,9 +291,13 @@ class _Sidebar extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Quản trị viên', style: t.titleMedium),
                       Text(
-                        'admin@weesay.vn',
+                        name,
+                        style: t.titleMedium,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        email,
                         style: t.bodySmall,
                         overflow: TextOverflow.ellipsis,
                       ),

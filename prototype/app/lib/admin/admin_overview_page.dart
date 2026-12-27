@@ -48,7 +48,7 @@ class OverviewPage extends StatelessWidget {
             StatTile(
               icon: Icons.forum_outlined,
               label: 'Tình huống đang mở',
-              value: '${(s.scenarios?.length ?? 0) - s.hiddenScenarios.length}',
+              value: '–',
               note: 'Mục tiêu V1: 15 tình huống',
             ),
             StatTile(

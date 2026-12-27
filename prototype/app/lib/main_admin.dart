@@ -1,21 +1,49 @@
 import 'package:flutter/material.dart';
 
-import 'admin/admin_data.dart';
+import 'admin/admin_api.dart';
 import 'admin/admin_shell.dart';
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
-import 'data/mock_repository.dart';
 
 /// Điểm vào của web quản trị WeeSay: cùng mã nguồn với app người học
-/// (dùng chung theme, model, MockRepository), build riêng:
+/// (dùng chung theme, model, lớp gọi máy chủ), build riêng:
 ///   flutter build web -t lib/main_admin.dart -o build/admin_web
-void main() {
-  runApp(AdminApp(store: AdminStore(MockRepository())));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final api = AdminApi();
+  await api.restore();
+  runApp(AdminApp(api: api));
 }
 
-class AdminApp extends StatelessWidget {
-  final AdminStore store;
-  const AdminApp({super.key, required this.store});
+class AdminApp extends StatefulWidget {
+  final AdminApi api;
+  const AdminApp({super.key, required this.api});
+
+  @override
+  State<AdminApp> createState() => _AdminAppState();
+}
+
+class _AdminAppState extends State<AdminApp> {
+  final _navigator = GlobalKey<NavigatorState>();
+
+  @override
+  void initState() {
+    super.initState();
+    widget.api.addListener(_closeDialogs);
+  }
+
+  @override
+  void dispose() {
+    widget.api.removeListener(_closeDialogs);
+    super.dispose();
+  }
+
+  /// Hết phiên giữa lúc đang mở hộp thoại: đóng lại để thấy màn đăng nhập.
+  void _closeDialogs() {
+    if (!widget.api.signedIn) {
+      _navigator.currentState?.popUntil((r) => r.isFirst);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +54,7 @@ class AdminApp extends StatelessWidget {
     );
     return MaterialApp(
       title: 'WeeSay – Quản trị',
+      navigatorKey: _navigator,
       debugShowCheckedModeBanner: false,
       theme: base.copyWith(
         filledButtonTheme: FilledButtonThemeData(
@@ -53,7 +82,12 @@ class AdminApp extends StatelessWidget {
           ),
         ),
       ),
-      home: AdminLoginScreen(store: store),
+      home: ListenableBuilder(
+        listenable: widget.api,
+        builder: (context, _) => widget.api.signedIn
+            ? AdminShell(api: widget.api)
+            : AdminLoginScreen(api: widget.api),
+      ),
     );
   }
 }

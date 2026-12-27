@@ -243,20 +243,4 @@ class MockRepository {
   Future<List<SessionItem>> getSessions() => api.sessions(_session!.token);
 
   Future<SessionSummary> getSession(int id) => api.session(_session!.token, id);
-
-  List<Scenario>? _scenariosCache;
-
-  /// Đọc danh sách tình huống từ assets/mock/scenarios.json, cho web quản trị
-  /// (vẫn là dữ liệu mẫu).
-  Future<List<Scenario>> getScenarios() async {
-    if (_scenariosCache != null) {
-      return _scenariosCache!;
-    }
-    final raw = await rootBundle.loadString('assets/mock/scenarios.json');
-    final decoded = jsonDecode(raw) as List<dynamic>;
-    _scenariosCache = decoded
-        .map((item) => Scenario.fromJson(item as Map<String, dynamic>))
-        .toList();
-    return _scenariosCache!;
-  }
 }

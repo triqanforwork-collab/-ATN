@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
+import '../data/api_client.dart';
 import '../screens/common_widgets.dart';
 
 /// Widget dùng chung cho các trang web quản trị. Cùng ngôn ngữ thiết kế với
@@ -45,6 +46,73 @@ class AdminPage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Tải dữ liệu rồi dựng giao diện: vòng chờ lần đầu, câu lỗi kèm nút Thử lại.
+/// Tải lại thì giữ nội dung cũ trên màn tới khi có nội dung mới.
+class AdminLoader<T> extends StatefulWidget {
+  final Future<T> Function() load;
+  final Widget Function(BuildContext context, T data, VoidCallback reload)
+  builder;
+
+  const AdminLoader({super.key, required this.load, required this.builder});
+
+  @override
+  State<AdminLoader<T>> createState() => _AdminLoaderState<T>();
+}
+
+class _AdminLoaderState<T> extends State<AdminLoader<T>> {
+  late Future<T> _data = widget.load();
+
+  void _reload() {
+    if (!mounted) return;
+    setState(() {
+      _data = widget.load();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder(
+    future: _data,
+    builder: (context, snapshot) {
+      if (snapshot.hasError) {
+        return Center(
+          child: EmptyState(
+            title: 'Chưa tải được dữ liệu',
+            message: errorText(snapshot.error!),
+            actionLabel: 'Thử lại',
+            onAction: _reload,
+          ),
+        );
+      }
+      if (!snapshot.hasData) {
+        return const Center(child: CircularProgressIndicator());
+      }
+      return widget.builder(context, snapshot.data as T, _reload);
+    },
+  );
+}
+
+/// Câu báo lỗi hiện cho quản trị viên.
+String errorText(Object error) => error is ApiException
+    ? error.message
+    : 'Máy chủ trả về dữ liệu không đọc được. Bạn thử lại sau.';
+
+/// Chạy một thao tác ghi rồi báo [done]; hỏng thì báo lỗi và trả về false.
+Future<bool> runAction(
+  BuildContext context,
+  Future<void> Function() action,
+  String done,
+) async {
+  try {
+    await action();
+  } on ApiException catch (e) {
+    // Hết phiên thì màn đăng nhập đã nêu lý do.
+    if (e.status != 401 && context.mounted) showToast(context, e.message);
+    return false;
+  }
+  if (context.mounted) showToast(context, done);
+  return true;
 }
 
 /// Đầu trang: tiêu đề, mô tả ngắn, các nút hành động bên phải.
@@ -296,8 +364,53 @@ class LevelBadge extends StatelessWidget {
   }
 }
 
-/// Bảng dữ liệu trong thẻ: tiêu đề cột nhỏ, dòng cao vừa, cuộn ngang khi hẹp.
-class AdminTable extends StatelessWidget {
+/// Chữ trong ô bảng, dài quá [width] thì xuống dòng thứ hai rồi cắt bớt.
+class CellText extends StatelessWidget {
+  final String text;
+  final double width;
+  const CellText(this.text, {super.key, this.width = 160});
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: BoxConstraints(maxWidth: width),
+    child: Text(text, maxLines: 2, overflow: TextOverflow.ellipsis),
+  );
+}
+
+/// Hai dòng trong ô bảng: dòng chính đậm, dòng phụ nhỏ hơn.
+class TwoLineCell extends StatelessWidget {
+  final String main;
+  final String sub;
+  final double width;
+  const TwoLineCell(this.main, this.sub, {super.key, this.width = 210});
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: BoxConstraints(maxWidth: width),
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          main,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        Text(
+          sub,
+          style: Theme.of(context).textTheme.bodySmall,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ],
+    ),
+  );
+}
+
+/// Bảng dữ liệu trong thẻ: tiêu đề cột nhỏ, dòng cao vừa. Cửa sổ hẹp thì cuộn
+/// ngang, thanh cuộn luôn hiện vì chuột không kéo ngang được.
+class AdminTable extends StatefulWidget {
   final List<String> columns;
   final List<DataRow> rows;
   final Set<int> numericColumns;
@@ -310,33 +423,52 @@ class AdminTable extends StatelessWidget {
   });
 
   @override
+  State<AdminTable> createState() => _AdminTableState();
+}
+
+class _AdminTableState extends State<AdminTable> {
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final AdminTable(:columns, :rows, :numericColumns) = widget;
     return LayoutBuilder(
-      builder: (context, c) => SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minWidth: c.maxWidth),
-          child: DataTable(
-            headingRowHeight: 44,
-            dataRowMinHeight: 52,
-            dataRowMaxHeight: 64,
-            horizontalMargin: 12,
-            columnSpacing: 24,
-            showCheckboxColumn: false,
-            headingTextStyle: Theme.of(context).textTheme.labelMedium,
-            dataTextStyle: const TextStyle(
-              fontSize: 14,
-              color: AppColors.darkGreen,
+      builder: (context, c) => Scrollbar(
+        controller: _scroll,
+        thumbVisibility: true,
+        child: SingleChildScrollView(
+          controller: _scroll,
+          scrollDirection: Axis.horizontal,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minWidth: c.maxWidth),
+            child: DataTable(
+              headingRowHeight: 44,
+              dataRowMinHeight: 52,
+              dataRowMaxHeight: 64,
+              horizontalMargin: 12,
+              columnSpacing: 24,
+              showCheckboxColumn: false,
+              headingTextStyle: Theme.of(context).textTheme.labelMedium,
+              dataTextStyle: const TextStyle(
+                fontSize: 14,
+                color: AppColors.darkGreen,
+              ),
+              dividerThickness: 0.6,
+              columns: [
+                for (var i = 0; i < columns.length; i++)
+                  DataColumn(
+                    label: Text(columns[i]),
+                    numeric: numericColumns.contains(i),
+                  ),
+              ],
+              rows: rows,
             ),
-            dividerThickness: 0.6,
-            columns: [
-              for (var i = 0; i < columns.length; i++)
-                DataColumn(
-                  label: Text(columns[i]),
-                  numeric: numericColumns.contains(i),
-                ),
-            ],
-            rows: rows,
           ),
         ),
       ),

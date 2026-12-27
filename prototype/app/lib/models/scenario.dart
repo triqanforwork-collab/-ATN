@@ -61,6 +61,10 @@ class Scenario {
   /// Chỉ web quản trị có; máy chủ không gửi phần này cho người học.
   final List<String> commonErrorTypes;
 
+  /// Những điều AI được phép nói ngoài mô tả, để không bịa. Cũng chỉ web quản
+  /// trị có.
+  final String aiFacts;
+
   const Scenario({
     required this.id,
     required this.titleVi,
@@ -74,6 +78,7 @@ class Scenario {
     required this.targetVocab,
     required this.milestones,
     this.commonErrorTypes = const [],
+    this.aiFacts = '',
   });
 
   factory Scenario.fromJson(Map<String, dynamic> json) {
@@ -94,6 +99,24 @@ class Scenario {
       commonErrorTypes: List<String>.from(
         json['common_error_types'] as List? ?? [],
       ),
+      aiFacts: json['ai_facts'] as String? ?? '',
     );
   }
+
+  /// Nội dung gửi lên khi thêm, sửa ở web quản trị. Mốc chỉ gửi mô tả, máy chủ
+  /// tự đánh mã.
+  Map<String, dynamic> toJson() => {
+    'title_vi': titleVi,
+    'title_en': titleEn,
+    'level': level,
+    'goal': goal,
+    'description_vi': descriptionVi,
+    'ai_role': aiRole,
+    'user_role': userRole,
+    'opening_line': openingLine,
+    'target_vocab': targetVocab,
+    'milestones': [for (final m in milestones) m.descriptionVi],
+    'common_error_types': commonErrorTypes,
+    'ai_facts': aiFacts,
+  };
 }

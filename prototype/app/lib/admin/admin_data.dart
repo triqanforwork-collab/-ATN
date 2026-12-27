@@ -1,8 +1,5 @@
 import 'package:flutter/foundation.dart';
 
-import '../data/mock_repository.dart';
-import '../models/scenario.dart';
-
 /// Dữ liệu mock và trạng thái của web quản trị (UR-20..UR-26).
 ///
 /// Mọi con số ở đây là giả lập để dựng giao diện. Khi có backend, các hàm
@@ -151,43 +148,10 @@ class PromptVersion {
 /// thấy ngay). ponytail: giữ trong bộ nhớ, tải lại trang là mất; backend lưu
 /// thật ở sprint 8.
 class AdminStore extends ChangeNotifier {
-  AdminStore(this.repository);
-
-  final MockRepository repository;
-
   /// Hôm nay cố định để số liệu mock không đổi theo ngày chạy demo.
   static final today = DateTime(2026, 12, 11);
 
-  // --- Tình huống (UR-20) ---
-  List<Scenario>? scenarios;
-  final hiddenScenarios = <String>{};
-
-  Future<void> loadScenarios() async {
-    scenarios ??= List.of(await repository.getScenarios());
-    notifyListeners();
-  }
-
-  void saveScenario(Scenario s) {
-    final i = scenarios!.indexWhere((e) => e.id == s.id);
-    i < 0 ? scenarios!.add(s) : scenarios![i] = s;
-    notifyListeners();
-  }
-
-  void toggleHidden(String id) {
-    hiddenScenarios.contains(id)
-        ? hiddenScenarios.remove(id)
-        : hiddenScenarios.add(id);
-    notifyListeners();
-  }
-
-  void deleteScenario(String id) {
-    scenarios!.removeWhere((e) => e.id == id);
-    hiddenScenarios.remove(id);
-    notifyListeners();
-  }
-
-  String scenarioTitle(String id) =>
-      scenarios?.where((s) => s.id == id).firstOrNull?.titleVi ?? id;
+  String scenarioTitle(String id) => id;
 
   // --- Người dùng (UR-21) ---
   final users = _mockUsers();

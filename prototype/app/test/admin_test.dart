@@ -1,0 +1,227 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:speaking_practice_prototype/admin/admin_shell.dart';
+
+import 'fake_admin_server.dart';
+
+// PB-42: đăng nhập quản trị và quản lý tình huống.
+void main() {
+  late FakeAdminServer server;
+
+  setUpAll(loadAppFont);
+
+  setUp(() {
+    FlutterSecureStorage.setMockInitialValues({});
+    server = FakeAdminServer();
+  });
+
+  Future<void> open(
+    WidgetTester tester, {
+    Size size = const Size(1440, 900),
+  }) async {
+    await openAdmin(tester, server, size: size);
+    await signIn(tester);
+  }
+
+  /// Bấm vào dòng của một tình huống để mở biểu mẫu sửa.
+  Future<void> openEditor(WidgetTester tester, String title) =>
+      tapText(tester, title);
+
+  Future<void> menu(WidgetTester tester, String action) async {
+    await tester.tap(find.byTooltip('Thao tác').first);
+    await settle(tester);
+    await tapText(tester, action);
+  }
+
+  testWidgets('Sai mật khẩu thì hiện câu của máy chủ, vẫn ở màn đăng nhập', (
+    tester,
+  ) async {
+    await openAdmin(tester, server);
+    expect(find.textContaining('Bản mẫu'), findsNothing);
+    server.error = (401, 'login_failed', 'Email hoặc mật khẩu không đúng.');
+    await signIn(tester);
+    expect(find.text('Email hoặc mật khẩu không đúng.'), findsOneWidget);
+    expect(find.byType(AdminShell), findsNothing);
+    expect(find.textContaining('hết hạn'), findsNothing);
+  });
+
+  testWidgets(
+    'Đăng nhập xong thì chân menu hiện tên thật, chỉ có trang đã nối',
+    (tester) async {
+      await open(tester);
+      expect(server.sent('POST /admin/login').single, {
+        'identifier': 'qt@example.com',
+        'password': 'mat-khau',
+      });
+      expect(find.text('Quản Trị'), findsOneWidget);
+      expect(find.text('qt@example.com'), findsOneWidget);
+      expect(find.text('Tình huống'), findsWidgets);
+      expect(find.text('Cấu hình mô hình'), findsNothing);
+    },
+  );
+
+  testWidgets('Mở lại trang thì vào thẳng; đăng xuất rồi thì không', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.pumpWidget(const SizedBox());
+    server = FakeAdminServer();
+    await server.api.restore();
+    await openAdmin(tester, server);
+    expect(find.text('Quản Trị'), findsOneWidget);
+
+    // Mất mạng vẫn đăng xuất được trên máy này.
+    await tester.tap(find.byTooltip('Đăng xuất'));
+    await settle(tester);
+    server.error = (0, '', '');
+    await tapText(tester, 'Đăng xuất');
+    expect(find.byType(AdminLoginScreen), findsOneWidget);
+    expect(server.sent('POST /auth/logout'), hasLength(1));
+    final again = FakeAdminServer().api;
+    await again.restore();
+    expect(again.signedIn, isFalse);
+  });
+
+  testWidgets(
+    'Hết phiên giữa hộp thoại: đóng hộp thoại, về đăng nhập kèm lý do',
+    (tester) async {
+      await open(tester);
+      await openEditor(tester, 'Gọi món ở nhà hàng');
+      expect(find.byType(Dialog), findsOneWidget);
+      server.error = (401, 'unauthorized', 'Bạn cần đăng nhập.');
+      await tapText(tester, 'Lưu');
+      expect(find.byType(Dialog), findsNothing);
+      expect(
+        find.text('Phiên quản trị đã hết hạn, bạn đăng nhập lại nhé.'),
+        findsOneWidget,
+      );
+      await signIn(tester);
+      expect(find.byType(AdminShell), findsOneWidget);
+    },
+  );
+
+  testWidgets('Danh sách lỗi thì báo và thử lại được', (tester) async {
+    await openAdmin(tester, server);
+    server.answers.remove('GET /admin/scenarios'); // trả 204: dữ liệu lạ
+    await signIn(tester);
+    expect(find.text('Thử lại'), findsOneWidget);
+    server.answers['GET /admin/scenarios'] = {
+      'items': server.scenarios,
+      'total': 15,
+    };
+    await tapText(tester, 'Thử lại');
+    expect(find.text('Gọi món ở nhà hàng'), findsOneWidget);
+  });
+
+  testWidgets('Danh sách: đếm, tìm theo tên hai thứ tiếng', (tester) async {
+    server.scenarios[2]['status'] = 'hidden';
+    await open(tester);
+    expect(find.text('15 tình huống, 1 đang ẩn'), findsOneWidget);
+    expect(find.text('Đang ẩn'), findsOneWidget);
+    for (final query in ['nhà hàng', 'restaurant']) {
+      await tester.enterText(find.byType(TextField).first, query);
+      await settle(tester);
+      expect(find.text('Gọi món ở nhà hàng'), findsOneWidget);
+      expect(find.byTooltip('Thao tác').evaluate().length, lessThan(5));
+    }
+    await tester.enterText(find.byType(TextField).first, 'không có gì');
+    await settle(tester);
+    expect(find.text('Không có tình huống phù hợp'), findsOneWidget);
+  });
+
+  testWidgets('Thiếu trường, dưới 2 mốc thì không gửi', (tester) async {
+    await open(tester);
+    await tapText(tester, 'Thêm tình huống');
+    await tester.enterText(field('Các mốc hội thoại'), 'Chào hỏi\n  \n');
+    await tester.enterText(field('Từ vựng mục tiêu'), ' , ');
+    await tapText(tester, 'Lưu');
+    // Tên hai thứ tiếng, mô tả, hai vai, câu mở đầu, từ vựng.
+    expect(find.text('Không được để trống'), findsNWidgets(7));
+    expect(find.text('Cần ít nhất 2 mốc'), findsOneWidget);
+    expect(server.sent('POST /admin/scenarios'), isEmpty);
+  });
+
+  testWidgets('Thêm: gửi đủ trường, danh sách tải lại', (tester) async {
+    await open(tester);
+    await tapText(tester, 'Thêm tình huống');
+    const typed = {
+      'Tên tiếng Việt': 'Mua SIM',
+      'Tên tiếng Anh': 'Buying a SIM card',
+      'Mô tả cho người học': 'Mua SIM ở sân bay',
+      'Vai AI': 'Shop assistant',
+      'Vai người học': 'Traveller',
+      'Câu mở đầu của AI (tiếng Anh)': 'Hi! Need a SIM?',
+      'Các mốc hội thoại': 'Chào hỏi\n\nHỏi giá\n',
+      'Từ vựng mục tiêu': 'plan, data,',
+      'Thông tin AI được dùng': 'A SIM costs 10 dollars.',
+    };
+    for (final MapEntry(:key, :value) in typed.entries) {
+      await tester.enterText(field(key), value);
+    }
+    await tapText(tester, 'Mạo từ');
+    final reads = server.sent('GET /admin/scenarios').length;
+    await tapText(tester, 'Lưu');
+    expect(server.sent('POST /admin/scenarios').single, {
+      'title_vi': 'Mua SIM',
+      'title_en': 'Buying a SIM card',
+      'level': 'A2',
+      'goal': 'travel',
+      'description_vi': 'Mua SIM ở sân bay',
+      'ai_role': 'Shop assistant',
+      'user_role': 'Traveller',
+      'opening_line': 'Hi! Need a SIM?',
+      'target_vocab': ['plan', 'data'],
+      'milestones': ['Chào hỏi', 'Hỏi giá'],
+      'common_error_types': ['article'],
+      'ai_facts': 'A SIM costs 10 dollars.',
+    });
+    expect(find.byType(Dialog), findsNothing);
+    expect(find.text('Đã thêm tình huống'), findsOneWidget);
+    expect(server.sent('GET /admin/scenarios'), hasLength(reads + 1));
+  });
+
+  testWidgets('Sửa: giữ thông tin AI; lưu bị lỗi thì không mất chữ đã nhập', (
+    tester,
+  ) async {
+    final facts = server.scenarios.firstWhere(
+      (s) => s['id'] == 'restaurant_order',
+    )['ai_facts'];
+    expect(facts, isNotEmpty);
+    await open(tester);
+    await openEditor(tester, 'Gọi món ở nhà hàng');
+    await tester.enterText(field('Tên tiếng Việt'), 'Tên mới');
+    server.error = (503, 'db_unavailable', 'Máy chủ chưa kết nối được.');
+    await tapText(tester, 'Lưu');
+    expect(find.text('Máy chủ chưa kết nối được.'), findsOneWidget);
+    expect(find.widgetWithText(Dialog, 'Tên mới'), findsOneWidget);
+
+    await tapText(tester, 'Lưu');
+    expect(find.byType(Dialog), findsNothing);
+    final body = server.sent('PUT /admin/scenarios/restaurant_order').last;
+    expect(body['title_vi'], 'Tên mới');
+    expect(body['ai_facts'], facts);
+  });
+
+  testWidgets('Ẩn thì gửi ngay; xóa phải xác nhận', (tester) async {
+    await open(tester);
+    final first = server.scenarios.first['id'];
+    final path = 'PATCH /admin/scenarios/$first/status';
+    await menu(tester, 'Ẩn khỏi ứng dụng');
+    expect(server.sent(path), [
+      {'status': 'hidden'},
+    ]);
+    await menu(tester, 'Xóa');
+    await tapText(tester, 'Hủy');
+    expect(server.sent(path), hasLength(1));
+    await menu(tester, 'Xóa');
+    await tapText(tester, 'Xóa');
+    expect(server.sent(path).last, {'status': 'deleted'});
+  });
+
+  testWidgets('Cửa sổ 1024 điểm ảnh không tràn khung', (tester) async {
+    await open(tester, size: const Size(1024, 720));
+    await openEditor(tester, 'Gọi món ở nhà hàng');
+    expect(tester.takeException(), isNull);
+  });
+}

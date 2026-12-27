@@ -1,0 +1,111 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:speaking_practice_prototype/admin/admin_api.dart';
+import 'package:speaking_practice_prototype/main_admin.dart';
+
+/// Máy chủ giả của web quản trị: ghi lại các lời gọi, trả lời theo [answers].
+class FakeAdminServer {
+  /// Các lời gọi đã nhận: ('GET /admin/scenarios', nội dung gửi lên).
+  final calls = <(String, Map<String, dynamic>)>[];
+
+  /// Câu trả lời theo 'PHƯƠNG THỨC đường dẫn' (không kèm tham số). Không có
+  /// trong bảng thì trả 204.
+  late final answers = <String, Object?>{
+    'POST /admin/login': {
+      'token': 'jwt-quan-tri',
+      'admin': {'id': 1, 'full_name': 'Quản Trị', 'email': 'qt@example.com'},
+    },
+    'GET /admin/scenarios': {'items': scenarios, 'total': scenarios.length},
+  };
+
+  /// (mã HTTP, code, message_vi) cho lời gọi kế tiếp; mã 0 là mất mạng.
+  (int, String, String)? error;
+
+  final scenarios = [
+    for (final s
+        in (jsonDecode(File('assets/mock/scenarios.json').readAsStringSync())
+                as List)
+            .cast<Map<String, dynamic>>())
+      {...s, 'status': 'visible', 'sessions': 3},
+  ];
+
+  late final api = AdminApi(MockClient(_answer));
+
+  /// Các lời gọi khớp 'PHƯƠNG THỨC đường dẫn'.
+  List<Map<String, dynamic>> sent(String call) => [
+    for (final (name, body) in calls)
+      if (name == call) body,
+  ];
+
+  Future<http.Response> _answer(http.Request r) async {
+    final name = '${r.method} ${r.url.path.replaceFirst('/api/v1', '')}';
+    calls.add((
+      name,
+      r.body.isEmpty
+          ? {...r.url.queryParameters}
+          : jsonDecode(r.body) as Map<String, dynamic>,
+    ));
+    if (error case (final status, final code, final message)) {
+      error = null;
+      if (status == 0) throw http.ClientException('mất mạng');
+      return _json(status, {'code': code, 'message_vi': message});
+    }
+    final answer = answers[name];
+    return answer == null ? http.Response('', 204) : _json(200, answer);
+  }
+
+  http.Response _json(int status, Object body) =>
+      http.Response.bytes(utf8.encode(jsonEncode(body)), status);
+}
+
+/// Màn đăng nhập có linh vật cử động mãi nên không dùng pumpAndSettle được.
+Future<void> settle(WidgetTester tester) async {
+  for (var i = 0; i < 8; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+Future<void> tapText(WidgetTester tester, String text) async {
+  await tester.ensureVisible(find.text(text).last);
+  await tester.tap(find.text(text).last);
+  await settle(tester);
+}
+
+/// Phông mặc định của bài kiểm tra vẽ mỗi chữ thành một ô vuông nên bảng rộng gấp
+/// đôi thực tế. Nạp phông thật để biết cửa sổ có chứa vừa không.
+Future<void> loadAppFont() async {
+  final font = FontLoader('Nunito');
+  for (final f in Directory('assets/fonts').listSync().whereType<File>()) {
+    if (f.path.endsWith('.ttf')) {
+      font.addFont(Future.value(ByteData.sublistView(f.readAsBytesSync())));
+    }
+  }
+  await font.load();
+}
+
+/// Mở web quản trị ở cửa sổ máy tính.
+Future<void> openAdmin(
+  WidgetTester tester,
+  FakeAdminServer server, {
+  Size size = const Size(1440, 900),
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(AdminApp(api: server.api));
+  await settle(tester);
+}
+
+Future<void> signIn(WidgetTester tester) async {
+  await tester.enterText(field('Email'), 'qt@example.com');
+  await tester.enterText(field('Mật khẩu'), 'mat-khau');
+  await tapText(tester, 'Đăng nhập');
+}
+
+Finder field(String label) => find.widgetWithText(TextFormField, label);

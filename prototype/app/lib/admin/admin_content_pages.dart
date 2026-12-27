@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
+import '../data/api_client.dart';
 import '../models/labels.dart';
 import '../models/scenario.dart';
 import '../screens/common_widgets.dart';
+import 'admin_api.dart';
 import 'admin_data.dart';
 import 'admin_widgets.dart';
 
 /// ADM-03 Quản lý tình huống (UR-20): danh sách, thêm, sửa, ẩn, xóa.
 class ScenariosPage extends StatefulWidget {
-  final AdminStore store;
-  const ScenariosPage({super.key, required this.store});
+  final AdminApi api;
+  const ScenariosPage({super.key, required this.api});
 
   @override
   State<ScenariosPage> createState() => _ScenariosPageState();
@@ -19,43 +21,63 @@ class ScenariosPage extends StatefulWidget {
 class _ScenariosPageState extends State<ScenariosPage> {
   String _query = '';
 
-  Future<void> _edit([Scenario? s]) async {
-    final result = await showDialog<Scenario>(
+  Future<void> _edit(VoidCallback reload, [Scenario? s]) async {
+    final saved = await showDialog<bool>(
       context: context,
-      builder: (_) => ScenarioEditorDialog(initial: s),
+      // Lỡ bấm ra ngoài thì không mất những gì đã nhập.
+      barrierDismissible: false,
+      builder: (_) =>
+          ScenarioEditorDialog(initial: s, onSave: widget.api.saveScenario),
     );
-    if (result == null) return;
-    widget.store.saveScenario(result);
-    if (mounted) {
-      showToast(context, s == null ? 'Đã thêm tình huống' : 'Đã lưu thay đổi');
-    }
+    if (saved != true || !mounted) return;
+    showToast(context, s == null ? 'Đã thêm tình huống' : 'Đã lưu thay đổi');
+    reload();
   }
 
-  Future<void> _delete(Scenario s) async {
+  Future<void> _setStatus(
+    VoidCallback reload,
+    Scenario s,
+    String status,
+    String done,
+  ) async {
+    final ok = await runAction(
+      context,
+      () => widget.api.setScenarioStatus(s.id, status),
+      done,
+    );
+    if (ok) reload();
+  }
+
+  Future<void> _delete(VoidCallback reload, Scenario s, int sessions) async {
     final ok = await confirmAction(
       context,
       title: 'Xóa tình huống?',
       message:
-          'Xóa "${s.titleVi}" khỏi kho. Phiên luyện cũ vẫn giữ nhưng người học '
-          'không chọn được tình huống này nữa. Muốn tạm ngưng thì dùng "Ẩn".',
+          'Xóa "${s.titleVi}" khỏi kho. ${fmtInt(sessions)} phiên luyện cũ '
+          'vẫn giữ nhưng người học không chọn được tình huống này nữa, và bạn '
+          'không khôi phục được. '
+          'Muốn tạm ngưng thì dùng "Ẩn khỏi ứng dụng".',
       confirmLabel: 'Xóa',
       danger: true,
     );
-    if (ok) widget.store.deleteScenario(s.id);
+    if (ok) await _setStatus(reload, s, 'deleted', 'Đã xóa tình huống');
   }
 
   @override
-  Widget build(BuildContext context) {
-    final store = widget.store;
-    final all = store.scenarios;
-    if (all == null) return const Center(child: CircularProgressIndicator());
-    final q = _query.toLowerCase();
+  Widget build(BuildContext context) =>
+      AdminLoader(load: widget.api.scenarios, builder: _page);
+
+  Widget _page(
+    BuildContext context,
+    List<AdminScenario> all,
+    VoidCallback reload,
+  ) {
+    final q = _query.trim().toLowerCase();
     final list = all
         .where(
           (s) =>
-              q.isEmpty ||
-              s.titleVi.toLowerCase().contains(q) ||
-              s.titleEn.toLowerCase().contains(q),
+              s.content.titleVi.toLowerCase().contains(q) ||
+              s.content.titleEn.toLowerCase().contains(q),
         )
         .toList();
 
@@ -64,10 +86,10 @@ class _ScenariosPageState extends State<ScenariosPage> {
         AdminPageHeader(
           'Tình huống',
           subtitle:
-              '${all.length} tình huống, ${store.hiddenScenarios.length} đang ẩn',
+              '${all.length} tình huống, ${all.where((s) => s.hidden).length} đang ẩn',
           actions: [
             FilledButton.icon(
-              onPressed: () => _edit(),
+              onPressed: () => _edit(reload),
               icon: const Icon(Icons.add),
               label: const Text('Thêm tình huống'),
             ),
@@ -107,41 +129,26 @@ class _ScenariosPageState extends State<ScenariosPage> {
                   ],
                   numericColumns: const {4},
                   rows: [
-                    for (final s in list)
+                    for (final (content: s, :hidden, :sessions) in list)
                       DataRow(
-                        onSelectChanged: (_) => _edit(s),
+                        onSelectChanged: (_) => _edit(reload, s),
                         cells: [
-                          DataCell(
-                            Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  s.titleVi,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                Text(
-                                  s.titleEn,
-                                  style: Theme.of(context).textTheme.bodySmall,
-                                ),
-                              ],
-                            ),
-                          ),
+                          DataCell(TwoLineCell(s.titleVi, s.titleEn)),
                           DataCell(LevelBadge(s.level)),
                           DataCell(Text(Labels.goal(s.goal))),
-                          DataCell(Text('${s.aiRole} / ${s.userRole}')),
+                          DataCell(
+                            CellText('${s.aiRole} / ${s.userRole}', width: 150),
+                          ),
                           DataCell(Text('${s.milestones.length}')),
                           DataCell(
-                            Text(
+                            CellText(
                               s.commonErrorTypes
                                   .map(Labels.errorType)
                                   .join(', '),
                             ),
                           ),
                           DataCell(
-                            store.hiddenScenarios.contains(s.id)
+                            hidden
                                 ? const StatusBadge.warn(
                                     'Đang ẩn',
                                     icon: Icons.visibility_off_outlined,
@@ -155,9 +162,16 @@ class _ScenariosPageState extends State<ScenariosPage> {
                             PopupMenuButton<String>(
                               tooltip: 'Thao tác',
                               onSelected: (v) => switch (v) {
-                                'edit' => _edit(s),
-                                'hide' => store.toggleHidden(s.id),
-                                _ => _delete(s),
+                                'edit' => _edit(reload, s),
+                                'hide' => _setStatus(
+                                  reload,
+                                  s,
+                                  hidden ? 'visible' : 'hidden',
+                                  hidden
+                                      ? 'Người học lại thấy tình huống này'
+                                      : 'Đã ẩn khỏi ứng dụng',
+                                ),
+                                _ => _delete(reload, s, sessions),
                               },
                               itemBuilder: (_) => [
                                 const PopupMenuItem(
@@ -167,9 +181,7 @@ class _ScenariosPageState extends State<ScenariosPage> {
                                 PopupMenuItem(
                                   value: 'hide',
                                   child: Text(
-                                    store.hiddenScenarios.contains(s.id)
-                                        ? 'Hiện lại'
-                                        : 'Ẩn khỏi app',
+                                    hidden ? 'Hiện lại' : 'Ẩn khỏi ứng dụng',
                                   ),
                                 ),
                                 const PopupMenuItem(
@@ -197,7 +209,11 @@ class _ScenariosPageState extends State<ScenariosPage> {
 /// ADM-03a Thêm / sửa tình huống: đủ các trường UR-20 yêu cầu.
 class ScenarioEditorDialog extends StatefulWidget {
   final Scenario? initial;
-  const ScenarioEditorDialog({super.key, this.initial});
+
+  /// Lưu lên máy chủ. Báo lỗi thì hộp thoại giữ nguyên để sửa rồi lưu lại.
+  final Future<void> Function(Scenario) onSave;
+
+  const ScenarioEditorDialog({super.key, this.initial, required this.onSave});
 
   @override
   State<ScenarioEditorDialog> createState() => _ScenarioEditorDialogState();
@@ -209,6 +225,8 @@ class _ScenarioEditorDialogState extends State<ScenarioEditorDialog> {
   late String _level;
   late String _goal;
   late Set<String> _errors;
+  bool _busy = false;
+  String? _failure;
 
   @override
   void initState() {
@@ -225,6 +243,7 @@ class _ScenarioEditorDialogState extends State<ScenarioEditorDialog> {
       'milestones': TextEditingController(
         text: s?.milestones.map((m) => m.descriptionVi).join('\n'),
       ),
+      'facts': TextEditingController(text: s?.aiFacts),
     };
     _level = s?.level ?? 'A2';
     _goal = s?.goal ?? 'travel';
@@ -239,43 +258,53 @@ class _ScenarioEditorDialogState extends State<ScenarioEditorDialog> {
     super.dispose();
   }
 
-  String? _required(String? v) =>
-      (v ?? '').trim().isEmpty ? 'Không được để trống' : null;
+  /// Các mục đã nhập, bỏ mục trống.
+  List<String> _split(String key, String separator) => [
+    for (final e in _c[key]!.text.split(separator))
+      if (e.trim().isNotEmpty) e.trim(),
+  ];
 
-  void _save() {
-    if (!_form.currentState!.validate()) return;
-    final milestones = _c['milestones']!.text
-        .split('\n')
-        .map((e) => e.trim())
-        .where((e) => e.isNotEmpty)
-        .toList();
-    Navigator.pop(
-      context,
-      Scenario(
-        // ponytail: mã sinh từ thời điểm tạo; backend sẽ cấp mã thật.
-        id:
-            widget.initial?.id ??
-            'scn_${DateTime.now().millisecondsSinceEpoch}',
-        titleVi: _c['titleVi']!.text.trim(),
-        titleEn: _c['titleEn']!.text.trim(),
-        level: _level,
-        goal: _goal,
-        descriptionVi: _c['description']!.text.trim(),
-        aiRole: _c['aiRole']!.text.trim(),
-        userRole: _c['userRole']!.text.trim(),
-        openingLine: _c['opening']!.text.trim(),
-        targetVocab: _c['vocab']!.text
-            .split(',')
-            .map((e) => e.trim())
-            .where((e) => e.isNotEmpty)
-            .toList(),
-        milestones: [
-          for (var i = 0; i < milestones.length; i++)
-            Milestone(id: 'm${i + 1}', descriptionVi: milestones[i]),
-        ],
-        commonErrorTypes: _errors.toList(),
-      ),
+  /// Cùng giới hạn với máy chủ (ScenarioContent ở backend/app/admin.py).
+  String? _check(String? v, {required int max}) {
+    final length = (v ?? '').trim().length;
+    if (length == 0) return 'Không được để trống';
+    return length > max ? 'Tối đa $max ký tự' : null;
+  }
+
+  Future<void> _save() async {
+    if (_busy || !_form.currentState!.validate()) return;
+    setState(() {
+      _busy = true;
+      _failure = null;
+    });
+    final milestones = _split('milestones', '\n');
+    final scenario = Scenario(
+      id: widget.initial?.id ?? '',
+      titleVi: _c['titleVi']!.text.trim(),
+      titleEn: _c['titleEn']!.text.trim(),
+      level: _level,
+      goal: _goal,
+      descriptionVi: _c['description']!.text.trim(),
+      aiRole: _c['aiRole']!.text.trim(),
+      userRole: _c['userRole']!.text.trim(),
+      openingLine: _c['opening']!.text.trim(),
+      targetVocab: _split('vocab', ','),
+      milestones: [
+        for (final m in milestones) Milestone(id: '', descriptionVi: m),
+      ],
+      commonErrorTypes: _errors.toList(),
+      aiFacts: _c['facts']!.text.trim(),
     );
+    try {
+      await widget.onSave(scenario);
+      if (mounted) Navigator.pop(context, true);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _failure = e.message;
+      });
+    }
   }
 
   Widget _field(
@@ -283,14 +312,14 @@ class _ScenarioEditorDialogState extends State<ScenarioEditorDialog> {
     String label, {
     int lines = 1,
     String? hint,
-    bool required = true,
+    int max = 2000,
     String? Function(String?)? validator,
   }) => TextFormField(
     controller: _c[key],
     minLines: lines,
     maxLines: lines == 1 ? 1 : lines + 2,
     decoration: InputDecoration(labelText: label, helperText: hint),
-    validator: validator ?? (required ? _required : null),
+    validator: validator ?? (v) => _check(v, max: max),
   );
 
   @override
@@ -339,12 +368,13 @@ class _ScenarioEditorDialogState extends State<ScenarioEditorDialog> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       pair(
-                        _field('titleVi', 'Tên tiếng Việt'),
-                        _field('titleEn', 'Tên tiếng Anh'),
+                        _field('titleVi', 'Tên tiếng Việt', max: 100),
+                        _field('titleEn', 'Tên tiếng Anh', max: 100),
                       ),
                       gap,
                       pair(
                         DropdownButtonFormField<String>(
+                          isExpanded: true,
                           initialValue: _level,
                           decoration: const InputDecoration(
                             labelText: 'Trình độ',
@@ -356,6 +386,7 @@ class _ScenarioEditorDialogState extends State<ScenarioEditorDialog> {
                           onChanged: (v) => setState(() => _level = v!),
                         ),
                         DropdownButtonFormField<String>(
+                          isExpanded: true,
                           initialValue: _goal,
                           decoration: const InputDecoration(
                             labelText: 'Mục tiêu',
@@ -389,16 +420,35 @@ class _ScenarioEditorDialogState extends State<ScenarioEditorDialog> {
                         'Các mốc hội thoại',
                         lines: 4,
                         hint: 'Mỗi dòng một mốc, theo thứ tự',
-                        validator: (v) =>
-                            (v ?? '').trim().split('\n').length < 2
-                            ? 'Cần ít nhất 2 mốc'
-                            : null,
+                        validator: (_) =>
+                            switch (_split('milestones', '\n').length) {
+                              < 2 => 'Cần ít nhất 2 mốc',
+                              > 10 => 'Tối đa 10 mốc',
+                              _ => null,
+                            },
                       ),
                       gap,
                       _field(
                         'vocab',
                         'Từ vựng mục tiêu',
                         hint: 'Cách nhau bằng dấu phẩy',
+                        validator: (_) => switch (_split('vocab', ',').length) {
+                          0 => 'Không được để trống',
+                          > 30 => 'Tối đa 30 từ',
+                          _ => null,
+                        },
+                      ),
+                      gap,
+                      _field(
+                        'facts',
+                        'Thông tin AI được dùng',
+                        lines: 3,
+                        hint:
+                            'AI chỉ được nói những điều ghi ở đây, ví dụ giá '
+                            'tiền, giờ mở cửa',
+                        validator: (v) => (v ?? '').trim().length > 2000
+                            ? 'Tối đa 2000 ký tự'
+                            : null,
                       ),
                       gap,
                       Text(
@@ -430,14 +480,22 @@ class _ScenarioEditorDialogState extends State<ScenarioEditorDialog> {
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
                   children: [
+                    Expanded(
+                      child: Text(
+                        _failure ?? '',
+                        style: const TextStyle(color: AppColors.errorRed),
+                      ),
+                    ),
                     OutlinedButton(
                       onPressed: () => Navigator.pop(context),
                       child: const Text('Hủy'),
                     ),
                     const SizedBox(width: 10),
-                    FilledButton(onPressed: _save, child: const Text('Lưu')),
+                    FilledButton(
+                      onPressed: _busy ? null : _save,
+                      child: Text(_busy ? 'Đang lưu…' : 'Lưu'),
+                    ),
                   ],
                 ),
               ),
