@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../core/theme/app_colors.dart';
 import '../models/labels.dart';
 import '../screens/common_widgets.dart';
+import 'admin_api.dart';
 import 'admin_data.dart';
 import 'admin_widgets.dart';
 
@@ -17,8 +18,8 @@ const _providerLabels = {
 
 /// ADM-04 Quản lý người dùng (UR-21): tìm, lọc, khóa/mở khóa, xóa.
 class UsersPage extends StatefulWidget {
-  final AdminStore store;
-  const UsersPage({super.key, required this.store});
+  final AdminApi api;
+  const UsersPage({super.key, required this.api});
 
   @override
   State<UsersPage> createState() => _UsersPageState();
@@ -27,23 +28,36 @@ class UsersPage extends StatefulWidget {
 class _UsersPageState extends State<UsersPage> {
   String _query = '';
   String? _level;
-  AccountStatus? _status;
+  String? _status;
+  int _page = 1;
 
-  Future<void> _toggleLock(AdminUser u) async {
-    final locking = u.status == AccountStatus.active;
+  /// Đổi bộ lọc thì xem lại từ trang đầu.
+  void _filter(VoidCallback change) => setState(() {
+    change();
+    _page = 1;
+  });
+
+  Future<void> _toggleLock(AdminUser u, VoidCallback reload) async {
     final ok = await confirmAction(
       context,
-      title: locking ? 'Khóa tài khoản?' : 'Mở khóa tài khoản?',
-      message: locking
-          ? '${u.name} sẽ không đăng nhập được cho đến khi mở khóa. Dữ liệu vẫn giữ nguyên.'
-          : '${u.name} sẽ đăng nhập lại được.',
-      confirmLabel: locking ? 'Khóa' : 'Mở khóa',
-      danger: locking,
+      title: u.locked ? 'Mở khóa tài khoản?' : 'Khóa tài khoản?',
+      message: u.locked
+          ? '${u.name} sẽ đăng nhập lại được.'
+          : '${u.name} bị đăng xuất ngay và không đăng nhập được cho đến khi mở '
+                'khóa. Dữ liệu vẫn giữ nguyên.',
+      confirmLabel: u.locked ? 'Mở khóa' : 'Khóa',
+      danger: !u.locked,
     );
-    if (ok) widget.store.toggleLock(u);
+    if (!ok || !mounted) return;
+    await runAction(
+      context,
+      () => widget.api.setUserLocked(u.id, !u.locked),
+      u.locked ? 'Đã mở khóa ${u.name}' : 'Đã khóa ${u.name}',
+    );
+    reload();
   }
 
-  Future<void> _delete(AdminUser u) async {
+  Future<void> _delete(AdminUser u, VoidCallback reload) async {
     final ok = await confirmAction(
       context,
       title: 'Xóa tài khoản vĩnh viễn?',
@@ -53,174 +67,167 @@ class _UsersPageState extends State<UsersPage> {
       confirmLabel: 'Xóa vĩnh viễn',
       danger: true,
     );
-    if (!ok) return;
-    widget.store.deleteUser(u);
-    if (mounted) showToast(context, 'Đã xóa tài khoản ${u.name}');
+    if (!ok || !mounted) return;
+    await runAction(
+      context,
+      () => widget.api.deleteUser(u.id),
+      'Đã xóa tài khoản ${u.name}',
+    );
+    reload();
   }
 
   @override
-  Widget build(BuildContext context) {
-    final q = _query.toLowerCase();
-    final list = widget.store.users
-        .where(
-          (u) =>
-              (q.isEmpty ||
-                  u.name.toLowerCase().contains(q) ||
-                  u.contact.toLowerCase().contains(q)) &&
-              (_level == null || u.level == _level) &&
-              (_status == null || u.status == _status),
-        )
-        .toList();
-    final small = Theme.of(context).textTheme.bodySmall;
-
-    return AdminPage(
-      children: [
-        AdminPageHeader(
-          'Người dùng',
-          subtitle: '${widget.store.users.length} tài khoản người học',
+  Widget build(BuildContext context) => AdminPage(
+    children: [
+      const AdminPageHeader('Người dùng', subtitle: 'Tài khoản người học'),
+      AdminCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                SizedBox(
+                  width: 340,
+                  child: SearchBox(
+                    hint: 'Tìm theo tên, email hoặc số điện thoại',
+                    onSearch: (v) => _filter(() => _query = v),
+                  ),
+                ),
+                SizedBox(
+                  width: 170,
+                  child: DropdownButtonFormField<String?>(
+                    initialValue: _level,
+                    decoration: const InputDecoration(labelText: 'Trình độ'),
+                    items: [
+                      const DropdownMenuItem(child: Text('Tất cả')),
+                      for (final l in const ['A2', 'B1', 'B2'])
+                        DropdownMenuItem(value: l, child: Text(l)),
+                    ],
+                    onChanged: (v) => _filter(() => _level = v),
+                  ),
+                ),
+                SizedBox(
+                  width: 190,
+                  child: DropdownButtonFormField<String?>(
+                    initialValue: _status,
+                    decoration: const InputDecoration(labelText: 'Trạng thái'),
+                    items: const [
+                      DropdownMenuItem(child: Text('Tất cả')),
+                      DropdownMenuItem(
+                        value: 'active',
+                        child: Text('Hoạt động'),
+                      ),
+                      DropdownMenuItem(value: 'locked', child: Text('Đã khóa')),
+                    ],
+                    onChanged: (v) => _filter(() => _status = v),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            AdminLoader(
+              watch: (_query, _level, _status, _page),
+              load: () => widget.api.users(
+                q: _query,
+                level: _level,
+                status: _status,
+                page: _page,
+              ),
+              builder: _table,
+            ),
+          ],
         ),
-        AdminCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  SizedBox(
-                    width: 340,
-                    child: TextField(
-                      decoration: const InputDecoration(
-                        hintText: 'Tìm theo tên, email hoặc số điện thoại',
-                        prefixIcon: Icon(Icons.search),
-                      ),
-                      onChanged: (v) => setState(() => _query = v),
-                    ),
+      ),
+    ],
+  );
+
+  Widget _table(
+    BuildContext context,
+    Paged<AdminUser> data,
+    VoidCallback reload,
+  ) {
+    if (data.items.isEmpty) {
+      return const EmptyState(
+        title: 'Không tìm thấy người dùng',
+        message: 'Thử bỏ bớt bộ lọc.',
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '${fmtInt(data.total)} kết quả',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        AdminTable(
+          columns: const [
+            'Người dùng',
+            'Đăng nhập bằng',
+            'Trình độ',
+            'Mục tiêu',
+            'Số phiên',
+            'Hoạt động gần nhất',
+            'Trạng thái',
+            '',
+          ],
+          numericColumns: const {4},
+          rows: [
+            for (final u in data.items)
+              DataRow(
+                cells: [
+                  DataCell(TwoLineCell(u.name, u.contact)),
+                  DataCell(Text(_providerLabels[u.provider] ?? u.provider)),
+                  DataCell(
+                    u.level == null
+                        ? const Text('Chưa khảo sát')
+                        : LevelBadge(u.level!),
                   ),
-                  SizedBox(
-                    width: 170,
-                    child: DropdownButtonFormField<String?>(
-                      initialValue: _level,
-                      decoration: const InputDecoration(labelText: 'Trình độ'),
-                      items: [
-                        const DropdownMenuItem(child: Text('Tất cả')),
-                        for (final l in const ['A2', 'B1', 'B2'])
-                          DropdownMenuItem(value: l, child: Text(l)),
-                      ],
-                      onChanged: (v) => setState(() => _level = v),
-                    ),
+                  DataCell(Text(u.goal == null ? '–' : Labels.goal(u.goal!))),
+                  DataCell(Text(fmtInt(u.sessions))),
+                  DataCell(Text(fmtDate(u.lastActive))),
+                  DataCell(
+                    u.locked
+                        ? const StatusBadge.danger(
+                            'Đã khóa',
+                            icon: Icons.lock_outline,
+                          )
+                        : const StatusBadge('Hoạt động', icon: Icons.check),
                   ),
-                  SizedBox(
-                    width: 190,
-                    child: DropdownButtonFormField<AccountStatus?>(
-                      initialValue: _status,
-                      decoration: const InputDecoration(
-                        labelText: 'Trạng thái',
-                      ),
-                      items: const [
-                        DropdownMenuItem(child: Text('Tất cả')),
-                        DropdownMenuItem(
-                          value: AccountStatus.active,
-                          child: Text('Hoạt động'),
+                  DataCell(
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          tooltip: u.locked ? 'Mở khóa' : 'Khóa',
+                          onPressed: () => _toggleLock(u, reload),
+                          icon: Icon(
+                            u.locked
+                                ? Icons.lock_open_outlined
+                                : Icons.lock_outline,
+                          ),
                         ),
-                        DropdownMenuItem(
-                          value: AccountStatus.locked,
-                          child: Text('Đã khóa'),
+                        IconButton(
+                          tooltip: 'Xóa tài khoản',
+                          onPressed: () => _delete(u, reload),
+                          icon: const Icon(
+                            Icons.delete_outline,
+                            color: AppColors.errorRed,
+                          ),
                         ),
                       ],
-                      onChanged: (v) => setState(() => _status = v),
                     ),
                   ),
-                  Text('${list.length} kết quả', style: small),
                 ],
               ),
-              const SizedBox(height: 12),
-              if (list.isEmpty)
-                const EmptyState(
-                  title: 'Không tìm thấy người dùng',
-                  message: 'Thử bỏ bớt bộ lọc.',
-                )
-              else
-                AdminTable(
-                  columns: const [
-                    'Người dùng',
-                    'Đăng nhập bằng',
-                    'Trình độ',
-                    'Mục tiêu',
-                    'Số phiên',
-                    'Hoạt động gần nhất',
-                    'Trạng thái',
-                    '',
-                  ],
-                  numericColumns: const {4},
-                  rows: [
-                    for (final u in list)
-                      DataRow(
-                        cells: [
-                          DataCell(
-                            Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  u.name,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                Text(u.contact, style: small),
-                              ],
-                            ),
-                          ),
-                          DataCell(Text(_providerLabels[u.provider]!)),
-                          DataCell(LevelBadge(u.level)),
-                          DataCell(Text(Labels.goal(u.goal))),
-                          DataCell(Text('${u.sessions}')),
-                          DataCell(Text(fmtDate(u.lastActive))),
-                          DataCell(
-                            u.status == AccountStatus.active
-                                ? const StatusBadge(
-                                    'Hoạt động',
-                                    icon: Icons.check,
-                                  )
-                                : const StatusBadge.danger(
-                                    'Đã khóa',
-                                    icon: Icons.lock_outline,
-                                  ),
-                          ),
-                          DataCell(
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                IconButton(
-                                  tooltip: u.status == AccountStatus.active
-                                      ? 'Khóa'
-                                      : 'Mở khóa',
-                                  onPressed: () => _toggleLock(u),
-                                  icon: Icon(
-                                    u.status == AccountStatus.active
-                                        ? Icons.lock_outline
-                                        : Icons.lock_open_outlined,
-                                  ),
-                                ),
-                                IconButton(
-                                  tooltip: 'Xóa tài khoản',
-                                  onPressed: () => _delete(u),
-                                  icon: const Icon(
-                                    Icons.delete_outline,
-                                    color: AppColors.errorRed,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                  ],
-                ),
-            ],
-          ),
+          ],
+        ),
+        PagerBar(
+          total: data.total,
+          page: data.page,
+          onPage: (p) => setState(() => _page = p),
         ),
       ],
     );

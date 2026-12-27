@@ -224,4 +224,113 @@ void main() {
     await openEditor(tester, 'Gọi món ở nhà hàng');
     expect(tester.takeException(), isNull);
   });
+
+  // PB-43: quản lý người dùng.
+  group('Người dùng', () {
+    Future<void> openUsers(WidgetTester tester) async {
+      await open(tester);
+      await tapText(tester, 'Người dùng');
+    }
+
+    testWidgets('Hiện 20 người mỗi trang, sang trang thì gọi trang sau', (
+      tester,
+    ) async {
+      await openUsers(tester);
+      expect(find.text('45 kết quả'), findsOneWidget);
+      expect(find.text('1–20 trong 45'), findsOneWidget);
+      expect(find.text('Người học 20'), findsOneWidget);
+      expect(find.text('Người học 21'), findsNothing);
+      expect(find.text('Đã khóa'), findsOneWidget);
+      expect(find.text('Chưa khảo sát'), findsOneWidget);
+
+      await tester.ensureVisible(find.byTooltip('Trang sau'));
+      await tester.tap(find.byTooltip('Trang sau'));
+      await settle(tester);
+      expect(server.sent('GET /admin/users').last['page'], '2');
+      expect(find.text('Người học 21'), findsOneWidget);
+    });
+
+    testWidgets('Gõ tìm chỉ gọi một lần; đổi bộ lọc thì về trang 1', (
+      tester,
+    ) async {
+      await openUsers(tester);
+      await tester.ensureVisible(find.byTooltip('Trang sau'));
+      await tester.tap(find.byTooltip('Trang sau'));
+      await settle(tester);
+      final before = server.sent('GET /admin/users').length;
+      final search = find.byType(TextField).first;
+      for (final text in ['n', 'ng', 'ngu']) {
+        await tester.enterText(search, text);
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await settle(tester);
+      final sent = server.sent('GET /admin/users');
+      expect(sent.length, before + 1);
+      expect((sent.last['q'], sent.last['page']), ('ngu', '1'));
+
+      await choose(tester, 'Trình độ', 'B2');
+      await choose(tester, 'Trạng thái', 'Đã khóa');
+      final last = server.sent('GET /admin/users').last;
+      expect(
+        (last['q'], last['level'], last['status']),
+        ('ngu', 'B2', 'locked'),
+      );
+    });
+
+    testWidgets('Không có ai khớp thì gợi ý bỏ bớt bộ lọc', (tester) async {
+      server.answers['GET /admin/users'] = {'items': [], 'total': 0};
+      await openUsers(tester);
+      expect(find.text('Không tìm thấy người dùng'), findsOneWidget);
+      expect(find.text('Thử bỏ bớt bộ lọc.'), findsOneWidget);
+      expect(find.byTooltip('Trang sau'), findsNothing);
+    });
+
+    testWidgets('Khóa và mở khóa phải xác nhận', (tester) async {
+      await openUsers(tester);
+      await tester.tap(find.byTooltip('Khóa').first);
+      await settle(tester);
+      expect(server.sent('PATCH /admin/users/1'), isEmpty);
+      await tapText(tester, 'Khóa');
+      expect(server.sent('PATCH /admin/users/1').single, {'is_locked': true});
+
+      await tester.tap(find.byTooltip('Mở khóa'));
+      await settle(tester);
+      await tapText(tester, 'Mở khóa');
+      expect(server.sent('PATCH /admin/users/2').single, {'is_locked': false});
+    });
+
+    testWidgets('Xóa phải xác nhận; máy chủ báo lỗi thì hiện đúng câu đó', (
+      tester,
+    ) async {
+      await openUsers(tester);
+      await tester.tap(find.byTooltip('Xóa tài khoản').first);
+      await settle(tester);
+      expect(find.textContaining('Không khôi phục được'), findsOneWidget);
+      await tapText(tester, 'Hủy');
+      expect(server.sent('DELETE /admin/users/1'), isEmpty);
+
+      await tester.tap(find.byTooltip('Xóa tài khoản').first);
+      await settle(tester);
+      server.error = (500, 'delete_failed', 'Chưa xóa được bản ghi âm.');
+      await tapText(tester, 'Xóa vĩnh viễn');
+      expect(find.text('Chưa xóa được bản ghi âm.'), findsOneWidget);
+      expect(server.sent('DELETE /admin/users/1'), hasLength(1));
+    });
+
+    testWidgets('Xóa hết người ở trang cuối thì lùi về trang còn người', (
+      tester,
+    ) async {
+      server.users.removeRange(21, 45);
+      await openUsers(tester);
+      await tester.ensureVisible(find.byTooltip('Trang sau'));
+      await tester.tap(find.byTooltip('Trang sau'));
+      await settle(tester);
+      expect(find.text('21–21 trong 21'), findsOneWidget);
+      server.users.removeLast();
+      await tester.tap(find.byTooltip('Xóa tài khoản'));
+      await settle(tester);
+      await tapText(tester, 'Xóa vĩnh viễn');
+      expect(find.text('Người học 20'), findsOneWidget);
+    });
+  });
 }

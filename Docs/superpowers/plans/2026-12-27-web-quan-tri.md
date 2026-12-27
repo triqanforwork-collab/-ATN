@@ -191,7 +191,7 @@ assert (await sql("SELECT count(*) AS n FROM admin_audit_log WHERE target_id = '
 - `PagerBar({required int total, required int page, required ValueChanged<int> onPage})`
 - Nhật ký: `user.lock`, `user.unlock`, `user.delete`
 
-- [ ] **Step 1: Viết test máy chủ**
+- [x] **Step 1: Viết test máy chủ**
 
 ```python
 users = lambda **q: call("GET", "/admin/users?" + urlencode(q), QT)
@@ -220,12 +220,12 @@ assert not (AUDIO / str(hv)).exists() and await count("sessions", hv) == 0 and a
 assert "mau01" not in str(await sql("SELECT * FROM admin_audit_log"))
 ```
 
-- [ ] **Step 2: Chạy, thấy hỏng**
-- [ ] **Step 3: Viết API.** Tìm bằng `strpos(lower(cột), lower(q)) > 0` nên `%` và `_` không phải ký tự đại diện; so với số điện thoại thì bỏ khoảng trắng, dấu chấm, gạch nối và số 0 đầu của `q`, chỉ so khi phần còn lại toàn chữ số. `delete_account`: `DELETE FROM users`, rồi `shutil.rmtree(conversation.AUDIO_DIR / str(user_id))` nếu thư mục có, trước khi giao dịch được lưu; gặp `OSError` thì báo `ApiError(500, "delete_failed", ...)` để cả giao dịch bị hủy.
-- [ ] **Step 4: Chạy lại, đạt**
-- [ ] **Step 5: Viết test web:** gõ tìm chờ 300 ms mới gọi một lần; đổi bộ lọc thì về trang 1; không có kết quả thì gợi ý bỏ bớt bộ lọc; khóa và xóa phải xác nhận, hộp thoại xóa có câu "không khôi phục được"
-- [ ] **Step 6: Nối trang Người dùng,** thêm vào menu, xóa `AdminUser` giả; `flutter analyze`, `flutter test`; bấm thử TC-ADM-09..11 với dữ liệu mẫu
-- [ ] **Step 7: Commit** `PB-43: quản lý người dùng`
+- [x] **Step 2: Chạy, thấy hỏng**
+- [x] **Step 3: Viết API.** Tìm bằng `strpos(lower(cột), lower(q)) > 0` nên `%` và `_` không phải ký tự đại diện; so với số điện thoại thì bỏ khoảng trắng, dấu chấm, gạch nối và số 0 đầu của `q`, chỉ so khi phần còn lại toàn chữ số. `delete_account`: `DELETE FROM users`, rồi `shutil.rmtree(conversation.AUDIO_DIR / str(user_id))` nếu thư mục có, trước khi giao dịch được lưu; gặp `OSError` thì báo `ApiError(500, "delete_failed", ...)` để cả giao dịch bị hủy.
+- [x] **Step 4: Chạy lại, đạt**
+- [x] **Step 5: Viết test web:** gõ tìm chờ 300 ms mới gọi một lần; đổi bộ lọc thì về trang 1; không có kết quả thì gợi ý bỏ bớt bộ lọc; khóa và xóa phải xác nhận, hộp thoại xóa có câu "không khôi phục được"
+- [x] **Step 6: Nối trang Người dùng,** thêm vào menu, xóa `AdminUser` giả; `flutter analyze`, `flutter test`; bấm thử TC-ADM-09..11 với dữ liệu mẫu
+- [x] **Step 7: Commit** `PB-43: quản lý người dùng`
 
 ### Task 5: Tổng quan (PB-44)
 

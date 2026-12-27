@@ -5,6 +5,7 @@ import hmac
 import os
 import re
 import secrets
+import shutil
 import smtplib
 import ssl
 from datetime import datetime
@@ -18,6 +19,7 @@ from argon2.exceptions import VerifyMismatchError
 from fastapi import APIRouter, BackgroundTasks
 from pydantic import AfterValidator, BaseModel, Field, StringConstraints
 
+from app import conversation
 from app.auth import LOGIN, RESET, SECRET, CurrentUser, create_token, read_token
 from app.db import Db
 from app.errors import ApiError, log
@@ -383,3 +385,18 @@ async def save_survey(survey: Survey, user: CurrentUser, db: Db):
                               [survey.level, survey.goal, survey.field or None, survey.minutes_per_day,
                                sorted(survey.self_weaknesses), user["id"]])
     return await result.fetchone()
+
+
+# ===== Xóa tài khoản =====
+
+async def delete_account(user_id: int, db: Db) -> None:
+    """Xóa người học cùng phiên luyện, bản ghi âm, hồ sơ lỗi, tiến độ (FR-ACC-04). Số liệu gọi AI giữ lại nhưng không còn
+    trỏ tới ai. Tệp xóa trước khi CSDL lưu: xóa tệp hỏng thì tài khoản còn nguyên để làm lại, không sót bản ghi âm."""
+    await db.execute("DELETE FROM users WHERE id = %s", [user_id])
+    folder = conversation.AUDIO_DIR / str(user_id)
+    try:
+        if folder.exists():
+            await asyncio.to_thread(shutil.rmtree, folder)
+    except OSError as e:
+        log.error("Chưa xóa được bản ghi âm của tài khoản %s: %s", user_id, type(e).__name__)
+        raise ApiError(500, "delete_failed", "Chưa xóa được bản ghi âm nên tài khoản vẫn còn nguyên. Bạn thử lại sau.")

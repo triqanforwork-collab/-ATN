@@ -1,8 +1,12 @@
+import 'dart:async';
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
 import '../data/api_client.dart';
 import '../screens/common_widgets.dart';
+import 'admin_api.dart';
 
 /// Widget dùng chung cho các trang web quản trị. Cùng ngôn ngữ thiết kế với
 /// app người học (bảng tham khảo WS): thẻ trắng bo 20, viền xanh nhạt, viên
@@ -49,13 +53,21 @@ class AdminPage extends StatelessWidget {
 }
 
 /// Tải dữ liệu rồi dựng giao diện: vòng chờ lần đầu, câu lỗi kèm nút Thử lại.
-/// Tải lại thì giữ nội dung cũ trên màn tới khi có nội dung mới.
+/// Tải lại thì giữ nội dung cũ trên màn tới khi có nội dung mới. [watch] là bộ
+/// lọc và số trang đang chọn: đổi thì tải lại.
 class AdminLoader<T> extends StatefulWidget {
   final Future<T> Function() load;
   final Widget Function(BuildContext context, T data, VoidCallback reload)
   builder;
 
-  const AdminLoader({super.key, required this.load, required this.builder});
+  final Object? watch;
+
+  const AdminLoader({
+    super.key,
+    required this.load,
+    required this.builder,
+    this.watch,
+  });
 
   @override
   State<AdminLoader<T>> createState() => _AdminLoaderState<T>();
@@ -63,6 +75,12 @@ class AdminLoader<T> extends StatefulWidget {
 
 class _AdminLoaderState<T> extends State<AdminLoader<T>> {
   late Future<T> _data = widget.load();
+
+  @override
+  void didUpdateWidget(AdminLoader<T> old) {
+    super.didUpdateWidget(old);
+    if (old.watch != widget.watch) _data = widget.load();
+  }
 
   void _reload() {
     if (!mounted) return;
@@ -361,6 +379,81 @@ class LevelBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final (bg, fg, _) = LevelPill.styles[level] ?? LevelPill.styles['A1']!;
     return StatusBadge(level, fg: fg, bg: bg);
+  }
+}
+
+/// Ô tìm kiếm: ngừng gõ 300 ms mới báo, để không gọi máy chủ theo từng phím.
+class SearchBox extends StatefulWidget {
+  final String hint;
+  final ValueChanged<String> onSearch;
+  const SearchBox({super.key, required this.hint, required this.onSearch});
+
+  @override
+  State<SearchBox> createState() => _SearchBoxState();
+}
+
+class _SearchBoxState extends State<SearchBox> {
+  Timer? _timer;
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => TextField(
+    decoration: InputDecoration(
+      hintText: widget.hint,
+      prefixIcon: const Icon(Icons.search),
+    ),
+    onChanged: (text) {
+      _timer?.cancel();
+      _timer = Timer(
+        const Duration(milliseconds: 300),
+        () => widget.onSearch(text.trim()),
+      );
+    },
+  );
+}
+
+/// Chân danh sách chia trang: đang xem dòng nào, nút trang trước và trang sau.
+class PagerBar extends StatelessWidget {
+  final int total;
+  final int page;
+  final ValueChanged<int> onPage;
+
+  const PagerBar({
+    super.key,
+    required this.total,
+    required this.page,
+    required this.onPage,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final from = (page - 1) * pageSize + 1;
+    final to = min(page * pageSize, total);
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        Text(
+          '${fmtInt(from)}–${fmtInt(to)} trong ${fmtInt(total)}',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        const SizedBox(width: 8),
+        IconButton(
+          tooltip: 'Trang trước',
+          onPressed: page > 1 ? () => onPage(page - 1) : null,
+          icon: const Icon(Icons.chevron_left),
+        ),
+        IconButton(
+          tooltip: 'Trang sau',
+          onPressed: to < total ? () => onPage(page + 1) : null,
+          icon: const Icon(Icons.chevron_right),
+        ),
+      ],
+    );
   }
 }
 

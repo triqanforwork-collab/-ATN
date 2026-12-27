@@ -6,6 +6,7 @@ import '../features/authentication/animations/mascot_animation.dart';
 import '../features/authentication/widgets/auth_scaffold.dart';
 import 'admin_api.dart';
 import 'admin_content_pages.dart';
+import 'admin_people_pages.dart';
 import 'admin_widgets.dart';
 
 /// ADM-01 Đăng nhập quản trị: dùng lại khung linh vật ló đầu của cụm xác thực
@@ -155,6 +156,11 @@ final _destinations = [
     'Tình huống',
     Icons.forum_outlined,
     (api) => ScenariosPage(api: api),
+  ),
+  _Destination(
+    'Người dùng',
+    Icons.group_outlined,
+    (api) => UsersPage(api: api),
   ),
 ];
 

@@ -14,14 +14,15 @@ class FakeAdminServer {
   /// Các lời gọi đã nhận: ('GET /admin/scenarios', nội dung gửi lên).
   final calls = <(String, Map<String, dynamic>)>[];
 
-  /// Câu trả lời theo 'PHƯƠNG THỨC đường dẫn' (không kèm tham số). Không có
-  /// trong bảng thì trả 204.
+  /// Câu trả lời theo 'PHƯƠNG THỨC đường dẫn' (không kèm tham số); là hàm thì
+  /// gọi với các tham số trên đường dẫn. Không có trong bảng thì trả 204.
   late final answers = <String, Object?>{
     'POST /admin/login': {
       'token': 'jwt-quan-tri',
       'admin': {'id': 1, 'full_name': 'Quản Trị', 'email': 'qt@example.com'},
     },
     'GET /admin/scenarios': {'items': scenarios, 'total': scenarios.length},
+    'GET /admin/users': (Map<String, String> q) => paged(users, q),
   };
 
   /// (mã HTTP, code, message_vi) cho lời gọi kế tiếp; mã 0 là mất mạng.
@@ -34,6 +35,30 @@ class FakeAdminServer {
             .cast<Map<String, dynamic>>())
       {...s, 'status': 'visible', 'sessions': 3},
   ];
+
+  /// 45 người học, đủ ba cách đăng nhập; người thứ 2 bị khóa, người thứ 3 chưa
+  /// làm khảo sát.
+  final users = [
+    for (var i = 1; i <= 45; i++)
+      {
+        'id': i,
+        'full_name': 'Người học $i',
+        'contact': i % 3 == 0 ? '+8490000000$i' : 'hoc$i@example.com',
+        'provider': const ['phone', 'email', 'google'][i % 3],
+        'level': i == 3 ? null : 'B1',
+        'goal': i == 3 ? null : 'travel',
+        'sessions': i,
+        'last_active_at': '2026-12-27T05:00:00+00:00',
+        'is_locked': i == 2,
+      },
+  ];
+
+  /// Một trang của [rows] như máy chủ thật trả.
+  static Map<String, dynamic> paged(List<Object?> rows, Map<String, String> q) {
+    final size = int.parse(q['page_size'] ?? '20');
+    final skip = (int.parse(q['page'] ?? '1') - 1) * size;
+    return {'items': rows.skip(skip).take(size).toList(), 'total': rows.length};
+  }
 
   late final api = AdminApi(MockClient(_answer));
 
@@ -56,7 +81,8 @@ class FakeAdminServer {
       if (status == 0) throw http.ClientException('mất mạng');
       return _json(status, {'code': code, 'message_vi': message});
     }
-    final answer = answers[name];
+    var answer = answers[name];
+    if (answer is Function) answer = answer(r.url.queryParameters);
     return answer == null ? http.Response('', 204) : _json(200, answer);
   }
 
@@ -100,6 +126,13 @@ Future<void> openAdmin(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(AdminApp(api: server.api));
   await settle(tester);
+}
+
+/// Chọn một mục trong ô thả xuống có nhãn [label].
+Future<void> choose(WidgetTester tester, String label, String option) async {
+  await tester.tap(find.bySemanticsLabel(RegExp('^$label')).first);
+  await settle(tester);
+  await tapText(tester, option);
 }
 
 Future<void> signIn(WidgetTester tester) async {

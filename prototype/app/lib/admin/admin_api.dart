@@ -10,6 +10,26 @@ import '../models/scenario.dart';
 
 typedef AdminScenario = ({Scenario content, bool hidden, int sessions});
 
+/// Số dòng mỗi trang của các danh sách (FR-ADM-09).
+const pageSize = 20;
+
+/// Một trang của danh sách; [page] là trang thật sự trả về.
+typedef Paged<T> = ({List<T> items, int total, int page});
+
+/// Người học ở trang Người dùng. [level], [goal] trống khi chưa làm khảo sát;
+/// [provider]: google, email hoặc phone.
+typedef AdminUser = ({
+  int id,
+  String name,
+  String contact,
+  String provider,
+  String? level,
+  String? goal,
+  int sessions,
+  DateTime lastActive,
+  bool locked,
+});
+
 /// Phiên đăng nhập và các lời gọi máy chủ của web quản trị (backend/app/admin.py).
 /// Chỉ báo cho nơi nghe khi đăng nhập, đăng xuất hoặc hết phiên.
 class AdminApi extends ChangeNotifier {
@@ -110,6 +130,34 @@ class AdminApi extends ChangeNotifier {
     Map<String, dynamic>? body,
   ]) => _signedIn((token) => _client.call(method, '/admin$path', body, token));
 
+  /// Lấy một trang. Trang vừa bị xóa hết dòng thì lấy trang cuối còn dòng.
+  Future<Paged<T>> _page<T>(
+    String path,
+    Map<String, String?> filters,
+    int page,
+    T Function(Map<String, dynamic> row) read,
+  ) async {
+    final query = {
+      for (final MapEntry(:key, :value) in filters.entries)
+        if (value != null && value.isNotEmpty) key: value,
+      'page': '$page',
+      'page_size': '$pageSize',
+    };
+    final body = await _call(
+      'GET',
+      '${Uri(path: path, queryParameters: query)}',
+    );
+    final items = [
+      for (final row in (body['items'] as List).cast<Map<String, dynamic>>())
+        read(row),
+    ];
+    final total = body['total'] as int;
+    if (items.isEmpty && total > 0 && page > 1) {
+      return _page(path, filters, (total - 1) ~/ pageSize + 1, read);
+    }
+    return (items: items, total: total, page: page);
+  }
+
   // --- Tình huống (UR-20) ---
 
   /// Mọi tình huống chưa xóa, mới sửa đứng trước.
@@ -133,4 +181,34 @@ class AdminApi extends ChangeNotifier {
   /// [status]: visible, hidden hoặc deleted.
   Future<void> setScenarioStatus(String id, String status) =>
       _call('PATCH', '/scenarios/$id/status', {'status': status});
+
+  // --- Người dùng (UR-21) ---
+
+  /// [status]: active hoặc locked.
+  Future<Paged<AdminUser>> users({
+    String q = '',
+    String? level,
+    String? status,
+    int page = 1,
+  }) => _page(
+    '/users',
+    {'q': q, 'level': level, 'status': status},
+    page,
+    (u) => (
+      id: u['id'] as int,
+      name: u['full_name'] as String,
+      contact: u['contact'] as String,
+      provider: u['provider'] as String,
+      level: u['level'] as String?,
+      goal: u['goal'] as String?,
+      sessions: u['sessions'] as int,
+      lastActive: DateTime.parse(u['last_active_at'] as String).toLocal(),
+      locked: u['is_locked'] as bool,
+    ),
+  );
+
+  Future<void> setUserLocked(int id, bool locked) =>
+      _call('PATCH', '/users/$id', {'is_locked': locked});
+
+  Future<void> deleteUser(int id) => _call('DELETE', '/users/$id');
 }

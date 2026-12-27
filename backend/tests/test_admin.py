@@ -12,6 +12,8 @@ import re
 import sys
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
+from urllib.parse import urlencode
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import httpx2
@@ -74,6 +76,11 @@ async def start(token: str, scenario_id: str) -> int:
 
 async def snapshot(session_id: int) -> dict:
     return (await sql("SELECT scenario_snapshot AS s FROM sessions WHERE id = %s", session_id))[0]["s"]
+
+
+async def count(table: str, user_id: int | None = None) -> int:
+    return (await sql(f"SELECT count(*) AS n FROM {table}" + (" WHERE user_id = %s" if user_id else ""),
+                      *([user_id] if user_id else [])))[0]["n"]
 
 
 async def main() -> None:
@@ -186,6 +193,61 @@ async def main() -> None:
     assert [r["action"] for r in logged] == ["scenario.update"] + ["scenario.status"] * 3
     assert logged[0]["before"]["opening_line"] == old["opening_line"] and logged[0]["after"]["opening_line"] == moi["opening_line"]
     assert (logged[1]["before"], logged[1]["after"]) == ({"status": "visible"}, {"status": "hidden"})
+
+    # 8. Người dùng. TC-ADM-09: 20 dòng một trang, không tính quản trị viên, người vừa hoạt động đứng trước.
+    async def users(**q) -> dict:
+        return ok(await call("GET", "/admin/users?" + urlencode(q), QT))
+
+    r = await users()
+    assert (r["total"], len(r["items"])) == (32, 20) and len((await users(page=2))["items"]) == 12
+    both = r["items"] + (await users(page=2))["items"]
+    assert len({u["id"] for u in both}) == 32 and [u["last_active_at"] for u in both] == sorted(
+        (u["last_active_at"] for u in both), reverse=True)
+    assert (await users(page=9)) == {"items": [], "total": 32} and len((await users(page_size=100))["items"]) == 32
+    for q, n in (("ĐẶNG", 1), ("mau03@", 1), ("0900 000 025", 1), ("900000025", 1), ("+84 900.000.025", 1), ("100%", 0), ("_", 0),
+                 ("người mẫu", 31), ("0", 12)):
+        assert (await users(q=q))["total"] == n, (q, await users(q=q))
+    assert (await users(level="B1", status="locked"))["total"] == 1 and (await users(status="active"))["total"] == 30
+    for bad in ({"page": 0}, {"page_size": 101}, {"level": "C1"}, {"status": "la"}):
+        failed(await call("GET", "/admin/users?" + urlencode(bad), QT), 422, "invalid_input")
+    shown = {u["full_name"]: u for u in both}
+    assert (shown["Người mẫu 25"]["contact"], shown["Người mẫu 25"]["provider"]) == ("+84900000025", "phone")
+    assert [shown[n]["provider"] for n in ("Người mẫu 01", "Người mẫu 29")] == ["email", "google"]
+    assert shown["Người mẫu 02"]["sessions"] == await count("sessions", shown["Người mẫu 02"]["id"])
+    assert set(shown["Người mẫu 01"]) == {"id", "full_name", "contact", "provider", "level", "goal", "sessions", "last_active_at",
+                                          "is_locked"}
+
+    #    TC-ADM-10: khóa là phiên đang mở hết hiệu lực; mở khóa thì dữ liệu còn nguyên.
+    hv, qt = shown["Người mẫu 01"]["id"], (await sql("SELECT id FROM users WHERE role = 'admin'"))[0]["id"]
+    before = await count("sessions", hv)
+    ok(await call("PATCH", f"/admin/users/{hv}", QT, is_locked=True), 204)
+    failed(await call("GET", "/me", HV), 401, "unauthorized")
+    failed(await login("mau01@example.com"), 401, "login_failed")
+    assert (await users(q="mau01@"))["items"][0]["is_locked"] is True
+    ok(await call("PATCH", f"/admin/users/{hv}", QT, is_locked=False), 204)
+    failed(await call("GET", "/me", HV), 401, "unauthorized")  # phiên cũ không sống lại
+    ok(await login("mau01@example.com"))
+    assert await count("sessions", hv) == before > 0
+    #    Không khóa, không xóa được quản trị viên từ đây.
+    for user_id in (qt, 999999):
+        failed(await call("PATCH", f"/admin/users/{user_id}", QT, is_locked=True), 404, "not_found")
+        failed(await call("DELETE", f"/admin/users/{user_id}", QT), 404, "not_found")
+
+    #    TC-ADM-11: xóa cả bản ghi âm. Xóa tệp hỏng thì tài khoản còn nguyên để làm lại, không sót bản ghi âm mà không ai biết.
+    (AUDIO / str(hv)).mkdir()
+    (AUDIO / str(hv) / "1-1.m4a").write_bytes(b"am thanh")
+    with patch("app.account.shutil.rmtree", side_effect=OSError):
+        failed(await call("DELETE", f"/admin/users/{hv}", QT), 500, "delete_failed")
+    assert await count("sessions", hv) == before
+    calls = await count("llm_calls")
+    ok(await call("DELETE", f"/admin/users/{hv}", QT), 204)
+    assert not (AUDIO / str(hv)).exists() and await count("sessions", hv) == 0 and await count("llm_calls") == calls
+    assert (await users())["total"] == 31
+    ok(await call("DELETE", f"/admin/users/{shown['Người mẫu 32']['id']}", QT), 204)  # chưa có bản ghi âm nào cũng xóa được
+    logged = await sql("SELECT action, target_id, before, after FROM admin_audit_log WHERE target_type = 'user' ORDER BY id")
+    assert [r["action"] for r in logged] == ["user.lock", "user.unlock", "user.delete", "user.delete"]
+    assert (logged[0]["before"], logged[0]["after"], logged[2]["before"]) == ({"is_locked": False}, {"is_locked": True}, None)
+    assert "mau01" not in str(logged) and "Người mẫu" not in str(logged)
 
     print("test_admin OK")
 

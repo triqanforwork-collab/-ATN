@@ -14,7 +14,6 @@ class OverviewPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = store;
-    final totalSessions = s.users.fold<int>(0, (a, u) => a + u.sessions);
     final last7 = s.sessionsPerDay.skip(7).fold<int>(0, (a, b) => a + b);
     final aiCost = s.stats.fold<double>(0, (a, m) => a + m.costUsd);
     final days = [
@@ -23,7 +22,6 @@ class OverviewPage extends StatelessWidget {
     ];
     final maxErr = s.topErrors.values.first;
     final flagged = s.sessions.where((x) => x.flaggedTurns.isNotEmpty).toList();
-    final active = s.users.where((u) => u.status == AccountStatus.active);
 
     return AdminPage(
       children: [
@@ -36,13 +34,13 @@ class OverviewPage extends StatelessWidget {
             StatTile(
               icon: Icons.group_outlined,
               label: 'Người dùng',
-              value: fmtInt(s.users.length),
-              note: '${active.length} đang hoạt động',
+              value: '–',
+              note: '–',
             ),
             StatTile(
               icon: Icons.record_voice_over_outlined,
               label: 'Phiên luyện',
-              value: fmtInt(totalSessions),
+              value: '–',
               note: '$last7 phiên trong 7 ngày qua',
             ),
             StatTile(

@@ -6,34 +6,6 @@ import 'package:flutter/foundation.dart';
 /// đọc/ghi trong [AdminStore] đổi sang gọi API `/admin/...`; giao diện giữ
 /// nguyên.
 
-enum AccountStatus { active, locked }
-
-class AdminUser {
-  final String id;
-  final String name;
-  final String contact;
-  final String provider; // email | phone | google
-  final String level;
-  final String goal;
-  final int sessions;
-  final DateTime joined;
-  final DateTime lastActive;
-  AccountStatus status;
-
-  AdminUser({
-    required this.id,
-    required this.name,
-    required this.contact,
-    required this.provider,
-    required this.level,
-    required this.goal,
-    required this.sessions,
-    required this.joined,
-    required this.lastActive,
-    this.status = AccountStatus.active,
-  });
-}
-
 class AdminSession {
   final String id;
   final String userName;
@@ -152,21 +124,6 @@ class AdminStore extends ChangeNotifier {
   static final today = DateTime(2026, 12, 11);
 
   String scenarioTitle(String id) => id;
-
-  // --- Người dùng (UR-21) ---
-  final users = _mockUsers();
-
-  void toggleLock(AdminUser u) {
-    u.status = u.status == AccountStatus.active
-        ? AccountStatus.locked
-        : AccountStatus.active;
-    notifyListeners();
-  }
-
-  void deleteUser(AdminUser u) {
-    users.remove(u);
-    notifyListeners();
-  }
 
   // --- Phiên luyện (UR-23, UR-26) ---
   final sessions = _mockSessions();
@@ -345,40 +302,6 @@ correct. Report at most 3 errors, meaning-changing errors first.
 <learner_turn>
 {transcript}
 </learner_turn>''';
-
-List<AdminUser> _mockUsers() {
-  // ponytail: danh sách cố định 12 người; backend trả về có phân trang.
-  const rows = [
-    ('Hà Anh Quân', 'quan.ha@gmail.com', 'google', 'A2', 'travel', 14),
-    ('Nguyễn Thu Trang', 'trang.nt@gmail.com', 'email', 'B1', 'interview', 22),
-    ('Trần Minh Đức', '+84 912 345 678', 'phone', 'A2', 'work', 6),
-    ('Lê Hoàng Yến', 'yen.le@outlook.com', 'email', 'B2', 'interview', 31),
-    ('Phạm Gia Bảo', '+84 987 112 233', 'phone', 'A2', 'travel', 2),
-    ('Vũ Ngọc Ánh', 'anh.vu@gmail.com', 'google', 'B1', 'work', 17),
-    ('Đỗ Quốc Huy', 'huy.do@kma.edu.vn', 'email', 'B1', 'interview', 9),
-    ('Bùi Khánh Linh', 'linh.bk@gmail.com', 'google', 'A2', 'travel', 0),
-    ('Hoàng Văn Nam', '+84 903 556 789', 'phone', 'B2', 'work', 26),
-    ('Ngô Phương Thảo', 'thao.ngo@yahoo.com', 'email', 'A2', 'work', 4),
-    ('Đặng Tuấn Kiệt', 'kiet.dang@gmail.com', 'google', 'B1', 'travel', 11),
-    ('Mai Thanh Hà', '+84 938 221 044', 'phone', 'B2', 'interview', 19),
-  ];
-  final today = AdminStore.today;
-  return [
-    for (var i = 0; i < rows.length; i++)
-      AdminUser(
-        id: 'u${101 + i}',
-        name: rows[i].$1,
-        contact: rows[i].$2,
-        provider: rows[i].$3,
-        level: rows[i].$4,
-        goal: rows[i].$5,
-        sessions: rows[i].$6,
-        joined: today.subtract(Duration(days: 9 + i * 3)),
-        lastActive: today.subtract(Duration(days: i % 5, hours: i * 2)),
-        status: i == 9 ? AccountStatus.locked : AccountStatus.active,
-      ),
-  ];
-}
 
 List<AdminSession> _mockSessions() {
   const rows = [

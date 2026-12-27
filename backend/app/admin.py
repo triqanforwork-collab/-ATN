@@ -4,11 +4,11 @@ import unicodedata
 from itertools import count
 from typing import Annotated, Literal
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends, Query
 from psycopg.types.json import Jsonb
 from pydantic import AfterValidator, BaseModel, Field, StringConstraints
 
-from app.account import Credentials, Goal, Level, check_login
+from app.account import Credentials, Goal, Level, check_login, delete_account
 from app.analysis import ErrorType
 from app.auth import ADMIN, CurrentAdmin, create_token
 from app.db import Db
@@ -128,3 +128,73 @@ async def set_scenario_status(scenario_id: str, new: ScenarioStatus, admin: Curr
     before = await find_scenario(db, scenario_id)
     await db.execute("UPDATE scenarios SET status = %s WHERE id = %s", [new.status, scenario_id])
     await audit(db, admin, "scenario.status", "scenario", scenario_id, {"status": before["status"]}, {"status": new.status})
+
+
+# ===== Danh sách chia trang =====
+
+def paging(page: Annotated[int, Query(ge=1, le=100_000)] = 1, page_size: Annotated[int, Query(ge=1, le=100)] = 20) -> dict:
+    return {"limit": page_size, "offset": (page - 1) * page_size}
+
+
+Paging = Annotated[dict, Depends(paging)]
+
+
+async def page_of(db: Db, columns: str, source: str, order: str, params: dict) -> dict:
+    """Một trang và tổng số dòng. params gồm giá trị của các bộ lọc trong source và kết quả của paging()."""
+    result = await db.execute(f"SELECT count(*) AS n FROM {source}", params)
+    total = (await result.fetchone())["n"]
+    result = await db.execute(f"SELECT {columns} FROM {source} ORDER BY {order} LIMIT %(limit)s OFFSET %(offset)s", params)
+    return {"items": await result.fetchall(), "total": total}
+
+
+# ===== Người dùng (FR-ADM-09..13) =====
+
+@router.get("/users")
+async def list_users(admin: CurrentAdmin, db: Db, paging: Paging, q: Annotated[str, Query(max_length=100)] = "",
+                     level: Level | None = None, status: Literal["active", "locked"] | None = None):
+    """Người học, vừa hoạt động đứng trước. Không trả mật khẩu và câu trả lời khảo sát ngoài trình độ, mục tiêu (FR-ADM-13)."""
+    # Số điện thoại lưu dạng +84…, người ta hay gõ 0912 345 678.
+    digits = re.sub(r"^(\+84|0+)", "", re.sub(r"[\s.-]", "", q))
+    # strpos chứ không LIKE: gõ % hay _ là tìm đúng ký tự đó.
+    return await page_of(
+        db,
+        """id, full_name, coalesce(email, phone, '') AS contact, level, goal, last_active_at, is_locked,
+           CASE WHEN google_sub IS NOT NULL THEN 'google' WHEN email IS NOT NULL THEN 'email' ELSE 'phone' END AS provider,
+           (SELECT count(*) FROM sessions p
+            WHERE p.user_id = users.id AND EXISTS (SELECT FROM turns WHERE session_id = p.id)) AS sessions""",
+        """users WHERE role = 'learner'
+           AND (strpos(lower(full_name), %(q)s) > 0 OR strpos(email, %(q)s) > 0 OR strpos(phone, %(digits)s) > 0)
+           AND (%(level)s::cefr_level IS NULL OR level = %(level)s::cefr_level)
+           AND (%(locked)s::boolean IS NULL OR is_locked = %(locked)s)""",
+        "last_active_at DESC, id",
+        paging | {"q": q.strip().lower(), "digits": digits if digits.isdecimal() else None, "level": level,
+                  "locked": None if status is None else status == "locked"})
+
+
+async def lock_learner(db: Db, user_id: int) -> dict:
+    """Giữ dòng của người học tới hết giao dịch. Quản trị viên không khóa, xóa được từ web quản trị."""
+    result = await db.execute("SELECT is_locked FROM users WHERE id = %s AND role = 'learner' FOR UPDATE", [user_id])
+    user = await result.fetchone()
+    if user is None:
+        raise ApiError(404, "not_found", "Không tìm thấy người học này.")
+    return user
+
+
+class UserStatus(BaseModel):
+    is_locked: bool
+
+
+@router.patch("/users/{user_id}", status_code=204)
+async def set_user_status(user_id: int, new: UserStatus, admin: CurrentAdmin, db: Db) -> None:
+    """Khóa, mở khóa. Khóa thì mọi phiên đang mở hết hiệu lực, mở khóa rồi phải đăng nhập lại."""
+    before = await lock_learner(db, user_id)
+    await db.execute("UPDATE users SET is_locked = %s, token_version = token_version + 1 WHERE id = %s", [new.is_locked, user_id])
+    await audit(db, admin, "user.lock" if new.is_locked else "user.unlock", "user", user_id, before, new.model_dump())
+
+
+@router.delete("/users/{user_id}", status_code=204)
+async def delete_user(user_id: int, admin: CurrentAdmin, db: Db) -> None:
+    """Xóa vĩnh viễn khi người dùng yêu cầu. Nhật ký chỉ ghi mã tài khoản."""
+    await lock_learner(db, user_id)
+    await delete_account(user_id, db)
+    await audit(db, admin, "user.delete", "user", user_id, None, None)
