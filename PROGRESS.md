@@ -3,11 +3,11 @@
 Bản chụp ngắn của Google Sheet "Tiến độ đồ án tốt nghiệp" cho agent không đọc được Sheet. Lệch nhau thì theo Sheet:
 https://docs.google.com/spreadsheets/d/1qoR48O5YfPbe9g1Nq3n3hfsmzd9y-R3H5yKsKuLvH9s/edit
 
-**Đồng bộ lần cuối:** 26/12/2026 (Claude Code).
+**Đồng bộ lần cuối:** 27/12/2026 (Claude Code).
 
 ## Sprint hiện tại
 
-- **Sprint 2** (15/12 – 28/12/2026), còn 2 ngày. Mục tiêu: phân tích yêu cầu (BPMN, yêu cầu, use case, user story, ma trận truy vết, kiểm chứng bằng prototype), viết chương tổng quan.
+- **Sprint 2** (15/12 – 28/12/2026), còn 1 ngày. Mục tiêu: phân tích yêu cầu (BPMN, yêu cầu, use case, user story, ma trận truy vết, kiểm chứng bằng prototype), viết chương tổng quan.
 - Cam kết 20 điểm, đã xong 0: 6 việc đã có sản phẩm chờ sinh viên đọc lại và chuyển sang Xong, PB-16 còn buổi thử với người dùng. Toàn dự án: 23/216 điểm (11%, gồm PB-20, PB-21, PB-68 của sprint 4 và 7 làm xong sớm), vận tốc trung bình 3,5 điểm/sprint.
 - Sprint 1 đã kết thúc: xong 2/16 điểm (PB-05), PB-06..PB-10 còn "Đang làm". Sprint 0: 5/7 điểm, còn PB-01 chờ GVHD.
 - Sprint 3 (29/12/2026 – 11/01/2027): kiến trúc, CSDL, JSON Schema, cam kết 8 điểm. Làm trước hạn từ 26/12: PB-17, PB-18, PB-19 đã có đủ sản phẩm, chờ sinh viên đọc lại và chuyển sang Xong. Kế hoạch: `Docs/superpowers/plans/2026-12-26-sprint-3-thiet-ke.md`.
@@ -26,14 +26,14 @@ Trạng thái theo Sheet. Cột "Agent" là phân công đề xuất (Sheet chư
 | PB-09 | Thử Whisper qua Groq API với 1 file ghi âm | Đang làm | Claude | Script `experiments/pb09_whisper_groq/try_whisper.py` xong (14/12), có file thử giọng máy; chờ sinh viên tạo khóa Groq trong `.env` để chạy thật |
 | PB-10 | Học FastAPI cơ bản | Đang làm | Sinh viên | Tài liệu `Docs/Tu_hoc_FastAPI_PB10.docx` (mục 10 có 5 bài tập, gửi Claude chấm) |
 | PB-11 | BPMN quy trình luyện nói | Đang làm (Sprint 2) | Claude | Đủ 2 sơ đồ (`97ef6ea`), báo cáo mục 2.2.2; chờ duyệt |
-| PB-12 | Yêu cầu chức năng và phi chức năng | Đang làm (Sprint 2) | Claude | URD v1.6, SRS v0.6 (`d5b5705`), báo cáo mục 2.3; chờ sinh viên xác nhận chỉ số NFR |
+| PB-12 | Yêu cầu chức năng và phi chức năng | Đang làm (Sprint 2) | Claude | URD v1.6, SRS v0.6 (`d5b5705`, nay là v0.7), báo cáo mục 2.3; chờ sinh viên xác nhận chỉ số NFR |
 | PB-13 | Biểu đồ và đặc tả use case | Đang làm (Sprint 2) | Claude | 4 biểu đồ, UC-L01..17, UC-A01..08 (`e72ffb2`), báo cáo mục 2.5, 2.6; chờ duyệt |
 | PB-14 | Rà soát user story, bổ sung tiêu chí chấp nhận | Đang làm (Sprint 2) | Claude | Đã sửa cột "Tiêu chí chấp nhận" trên Sheet; chờ duyệt |
 | PB-15 | Ma trận truy vết | Đang làm (Sprint 2) | Claude | `Docs/Ma_tran_truy_vet_WeeSay.xlsx`, 98 ca kiểm thử chưa chạy (`f7b44ef`); chờ duyệt |
 | PB-16 | Kiểm chứng bằng prototype | Đang làm (Sprint 2) | Sinh viên | Bộ kiểm chứng xong (`1c29a89`); sinh viên thử với 3–5 người và cô |
 | PB-17 | Kiến trúc hệ thống | Đang làm (Sprint 3) | Claude | 2 sơ đồ thành phần, vẽ lại luồng một lượt nói (`344cf7e`); SRS v0.7 mục 2.1 (`411be52`), báo cáo mục 2.4 (`ec6596d`); chờ duyệt |
-| PB-18 | Thiết kế CSDL (ERD) | Backlog (Sprint 3) | Claude | `backend/db/schema.sql` 15 bảng, chạy đạt trên PostgreSQL 16 (`01f1ab9`); 4 ERD (`d7cee52`); SRS mục 5 và 47 API ở mục 6.3 (`411be52`), báo cáo mục 2.9 (`ec6596d`); chờ duyệt |
-| PB-19 | JSON Schema và Pydantic model | Backlog (Sprint 3) | Claude | `backend/app/analysis.py`, đạt 5 mẫu hợp lệ và 2 mẫu lỗi (`1e4224e`); SRS phụ lục A (`411be52`); chờ duyệt |
+| PB-18 | Thiết kế CSDL (ERD) | Đang làm (Sprint 3) | Claude | `backend/db/schema.sql` 15 bảng, chạy đạt trên PostgreSQL 16 (`01f1ab9`); 4 ERD (`d7cee52`); SRS mục 5 và 47 API ở mục 6.3 (`411be52`), báo cáo mục 2.9 (`ec6596d`); chờ duyệt |
+| PB-19 | JSON Schema và Pydantic model | Đang làm (Sprint 3) | Claude | `backend/app/analysis.py`, đạt 5 mẫu hợp lệ và 2 mẫu lỗi (`1e4224e`); SRS phụ lục A (`411be52`); chờ duyệt |
 | PB-20, PB-21 | 15 tình huống; prompt v1 | Xong (Sprint 4) | Claude | `Docs/Tinh_huong_15.md`; `experiments/pb21_prompt_v1/` |
 | PB-54 | Chương tổng quan | Đang làm (Sprint 2) | Claude | Chương 1 viết đủ (`79185c2`); chờ duyệt |
 | PB-55 | Chương phân tích và thiết kế | Đang làm (Sprint 4) | Claude | Mục 2.1, 2.2.2, 2.3, 2.5–2.7 (`36693c9`), 2.4 và 2.9 (`ec6596d`) làm trước; còn 2.2.1, 2.2.3, 2.8, 2.10–2.12 |
@@ -124,3 +124,4 @@ Mỗi phiên thêm một dòng ở cuối: ngày | agent | mã PB | đã làm | 
 - 26/12/2026 | Claude Code | PB-62 | Sinh viên chọn tự chạy plugin trong Figma desktop. Sửa plugin: mở nhầm file thì dừng, không vẽ; tải trang 01 (chứa component) trước khi vẽ; vẽ xong chọn sẵn 14 khung để xuất ảnh kiểm tra. Chạy đạt trên bản giả lập, chưa chạy trong Figma thật | commit này
 - 26/12/2026 | Claude Code | PB-17, PB-18, PB-19 | Lên kế hoạch và làm sớm Sprint 3. `schema.sql` 15 bảng (thêm `study_days` vì `learning_progress` làm mất ngày học cũ), kiểm tra trên PostgreSQL 16 bằng 15 tình huống, 90 mục ôn tập, 5 kết quả mẫu, 20 câu ghi sai đều bị chặn; `analysis.py` thành nguồn duy nhất của schema phân tích, JSON Schema không đổi so với bản đã đo ngày 14/12; script vẽ ERD và sơ đồ thành phần đọc thẳng `schema.sql`; SRS v0.7 (2.1, 5, 6.3 với 47 API phủ 92 yêu cầu, phụ lục A), ma trận truy vết theo v0.7, báo cáo mục 2.4 và 2.9. PostgreSQL dùng image Docker `postgres:16`. Chưa ghi Sheet, chưa push | f53fb09 → commit này
 - 26/12/2026 | Claude Code | PB-62 | Chạy plugin trong Figma desktop trên máy sinh viên: vẽ xong 12 khung LEARN-02..06a, cập nhật LEARN-01, ACC-01b, 30 liên kết bấm thử (chưa bấm thử từng cái). Xuất 14 khung ra ảnh, đối chiếu chữ và số liệu với code, dữ liệu của app; sửa 2 lỗi: nền đen ở LEARN-04, 04a (màu gắn biến) và số câu ở LEARN-05, 05a (app hỏi xen kẽ hai chiều: câu lẻ cho nghĩa chọn từ, câu chẵn cho từ chọn nghĩa). Khung `Component lộ trình từ vựng` ở trang 01 đã xem, hiển thị đúng | commit này
+- 27/12/2026 | Claude Code | PB-17, PB-18, PB-19 | Sinh viên yêu cầu ghi Sheet: cột Kết quả của 3 việc, PB-18 và PB-19 chuyển sang "Đang làm", Nhật ký ngày 26/12 (dòng 73–78); đọc lại khớp. Tab Tài liệu chưa cập nhật (còn ghi SRS v0.6) | commit này
