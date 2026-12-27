@@ -21,6 +21,7 @@ class FakeAdminServer {
       'token': 'jwt-quan-tri',
       'admin': {'id': 1, 'full_name': 'Quản Trị', 'email': 'qt@example.com'},
     },
+    'GET /admin/overview': overview,
     'GET /admin/scenarios': {'items': scenarios, 'total': scenarios.length},
     'GET /admin/users': (Map<String, String> q) => paged(users, q),
   };
@@ -35,6 +36,22 @@ class FakeAdminServer {
             .cast<Map<String, dynamic>>())
       {...s, 'status': 'visible', 'sessions': 3},
   ];
+
+  final overview = <String, Object?>{
+    'users': {'total': 1032, 'active': 1030},
+    'sessions': {'total': 41, 'last_7_days': 15},
+    'visible_scenarios': 12,
+    'ai_cost_usd': 0.0929,
+    'sessions_by_day': [
+      for (var i = 0; i < 14; i++)
+        {'date': '2026-12-${14 + i}', 'count': i == 12 ? 0 : i + 1},
+    ],
+    'modes': {'practice': 26, 'simulation': 15},
+    'errors': [
+      {'type': 'article', 'count': 30},
+      {'type': 'preposition', 'count': 10},
+    ],
+  };
 
   /// 45 người học, đủ ba cách đăng nhập; người thứ 2 bị khóa, người thứ 3 chưa
   /// làm khảo sát.
@@ -125,6 +142,12 @@ Future<void> openAdmin(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(AdminApp(api: server.api));
+  await settle(tester);
+}
+
+/// Mở một trang bằng biểu tượng trên menu; cửa sổ hẹp thì menu không có chữ.
+Future<void> openPage(WidgetTester tester, IconData icon) async {
+  await tester.tap(find.byIcon(icon).first);
   await settle(tester);
 }
 

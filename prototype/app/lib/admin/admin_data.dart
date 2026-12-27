@@ -133,19 +133,6 @@ class AdminStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  // --- Thống kê tổng quan (UR-22) ---
-  /// Số phiên luyện 14 ngày gần nhất, phần tử cuối là hôm nay.
-  final sessionsPerDay = const [3, 5, 4, 6, 8, 2, 1, 6, 7, 9, 6, 10, 3, 5];
-  final modeShare = const {'practice': 68, 'simulation': 32};
-  final topErrors = const {
-    'article': 412,
-    'tense': 356,
-    'preposition': 281,
-    'sva': 190,
-    'plural': 142,
-    'word_form': 97,
-  };
-
   // --- Theo dõi AI (UR-24) ---
   final stats = const [
     LlmStats(

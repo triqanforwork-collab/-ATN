@@ -235,7 +235,7 @@ assert "mau01" not in str(await sql("SELECT * FROM admin_audit_log"))
 - `admin_stats.py`: `def since(days: int) -> str`, đoạn SQL cho 00:00 giờ Việt Nam của ngày đầu kỳ
 - `GET /admin/overview` → `{users: {total, active}, sessions: {total, last_7_days}, visible_scenarios, ai_cost_usd, sessions_by_day: [{date, count} × 14], modes: {practice, simulation}, errors: [{type, count}]}`
 
-- [ ] **Step 1: Viết test** trên dữ liệu mẫu mới nạp, trước các bài có ghi
+- [x] **Step 1: Viết test** trên dữ liệu mẫu mới nạp, trước các bài có ghi
 
 ```python
 o = (await call("GET", "/admin/overview", QT)).json()
@@ -249,12 +249,12 @@ assert round(o["ai_cost_usd"], 6) == 0.0929
 
   Chạy thêm một lần trên CSDL chỉ có 15 tình huống: mọi số là 0, `sessions_by_day` vẫn đủ 14 ngày, `errors` rỗng.
 
-- [ ] **Step 2: Chạy, thấy hỏng**
-- [ ] **Step 3: Viết API.** `since(n)` phải ép kiểu: `((now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date - (n-1))::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh'`. Bỏ `::timestamp` thì lệch 7 giờ (đã thử trên PostgreSQL 16). 14 ngày lấy từ `generate_series` rồi `LEFT JOIN`, để ngày không có phiên vẫn hiện 0.
-- [ ] **Step 4: Chạy lại, đạt**
-- [ ] **Step 5: Viết test web:** 63% và 37%, cộng đúng 100 (phần thứ hai lấy 100 trừ phần đầu); mọi số bằng 0 thì trang vẫn vẽ, tỉ lệ hiện "Chưa có phiên luyện nào."; lỗi hiện tên tiếng Việt
-- [ ] **Step 6: Nối trang,** đặt đầu menu và là trang mặc định; `MiniBarChart` lấy số chia tối thiểu là 1; tạm bỏ khối "Cần xem lại" (Task 8 thêm lại bằng dữ liệu thật)
-- [ ] **Step 7:** `flutter analyze`, `flutter test`; bấm thử TC-ADM-12, đối chiếu bằng truy vấn tay; commit `PB-44: trang tổng quan`
+- [x] **Step 2: Chạy, thấy hỏng**
+- [x] **Step 3: Viết API.** `since(n)` phải ép kiểu: `((now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date - (n-1))::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh'`. Bỏ `::timestamp` thì lệch 7 giờ (đã thử trên PostgreSQL 16). 14 ngày lấy từ `generate_series` rồi `LEFT JOIN`, để ngày không có phiên vẫn hiện 0.
+- [x] **Step 4: Chạy lại, đạt**
+- [x] **Step 5: Viết test web:** 63% và 37%, cộng đúng 100 (phần thứ hai lấy 100 trừ phần đầu); mọi số bằng 0 thì trang vẫn vẽ, tỉ lệ hiện "Chưa có phiên luyện nào."; lỗi hiện tên tiếng Việt
+- [x] **Step 6: Nối trang,** đặt đầu menu và là trang mặc định; `MiniBarChart` lấy số chia tối thiểu là 1; tạm bỏ khối "Cần xem lại" (Task 8 thêm lại bằng dữ liệu thật)
+- [x] **Step 7:** `flutter analyze`, `flutter test`; bấm thử TC-ADM-12, đối chiếu bằng truy vấn tay; commit `PB-44: trang tổng quan`
 
 ### Task 6: Xem lại phiên luyện (PB-45)
 

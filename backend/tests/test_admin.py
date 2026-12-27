@@ -11,9 +11,11 @@ import os
 import re
 import sys
 import tempfile
+from datetime import datetime, timedelta
 from pathlib import Path
 from unittest.mock import patch
 from urllib.parse import urlencode
+from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import httpx2
@@ -23,7 +25,7 @@ URL = os.environ["DATABASE_URL"]
 TEST_URL = URL.rsplit("/", 1)[0] + "/weesay_test_admin"
 os.environ |= {"DATABASE_URL": TEST_URL, "JWT_SECRET": "bi-mat-" * 6, "GEMINI_MODEL": "gemini-3.5-flash-lite"}
 
-from sample_data import PASSWORD, fill
+from sample_data import PASSWORD, PER_DAY, fill
 
 from app import conversation
 from app.account import hasher
@@ -84,10 +86,17 @@ async def count(table: str, user_id: int | None = None) -> int:
 
 
 async def main() -> None:
+    await sql("INSERT INTO users (role, full_name, email, password_hash, age_confirmed_at) "
+              "VALUES ('admin', 'Quản Trị', 'qt@example.com', %s, now())", hasher.hash(PASSWORD))
+    # Chưa có người học nào thì số liệu là 0, không phải lỗi.
+    empty = ok(await admin_login("qt@example.com"))["token"]
+    o = ok(await call("GET", "/admin/overview", empty))
+    assert (o["users"], o["sessions"], o["modes"]) == ({"total": 0, "active": 0}, {"total": 0, "last_7_days": 0},
+                                                       {"practice": 0, "simulation": 0}), o
+    assert [d["count"] for d in o["sessions_by_day"]] == [0] * 14 and o["errors"] == [] and o["ai_cost_usd"] == 0
+
     with psycopg.connect(TEST_URL) as conn:
         fill(conn)
-        conn.execute("INSERT INTO users (role, full_name, email, password_hash, age_confirmed_at) "
-                     "VALUES ('admin', 'Quản Trị', 'qt@example.com', %s, now())", [hasher.hash(PASSWORD)])
 
     # 1. TC-ADM-01: chỉ quản trị viên vào được. Người học, tài khoản khóa, không có tài khoản, sai mật khẩu nhận cùng một câu.
     r = ok(await admin_login("qt@example.com"))
@@ -138,6 +147,16 @@ async def main() -> None:
     ok(await call("POST", "/auth/logout", QT), 204)
     failed(await call("GET", "/me", QT), 401, "unauthorized")
     QT = ok(await admin_login("qt@example.com"))["token"]
+
+    # 4. TC-ADM-12: tổng quan. Mỗi phiên mẫu bắt đầu lúc 00:05 giờ Việt Nam nên tính ngày theo UTC là lệch.
+    o = ok(await call("GET", "/admin/overview", QT))
+    assert (o["users"], o["sessions"]) == ({"total": 32, "active": 30}, {"total": 41, "last_7_days": 15}), o
+    assert [d["count"] for d in o["sessions_by_day"]] == PER_DAY, o["sessions_by_day"]
+    today = datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date()
+    assert [d["date"] for d in o["sessions_by_day"]] == [(today - timedelta(days=13 - i)).isoformat() for i in range(14)]
+    assert (o["modes"], o["visible_scenarios"]) == ({"practice": 26, "simulation": 15}, 15)
+    assert [(e["type"], e["count"]) for e in o["errors"]] == [("article", 30), ("tense", 20), ("preposition", 10)]
+    assert round(o["ai_cost_usd"], 6) == 0.0929, o["ai_cost_usd"]
 
     # ===== Từ đây có ghi: các bài chỉ đọc số liệu phải đứng trước =====
 

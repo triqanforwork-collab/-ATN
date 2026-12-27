@@ -22,6 +22,7 @@ void main() {
   }) async {
     await openAdmin(tester, server, size: size);
     await signIn(tester);
+    await openPage(tester, Icons.forum_outlined);
   }
 
   /// Bấm vào dòng của một tình huống để mở biểu mẫu sửa.
@@ -105,6 +106,7 @@ void main() {
     await openAdmin(tester, server);
     server.answers.remove('GET /admin/scenarios'); // trả 204: dữ liệu lạ
     await signIn(tester);
+    await tapText(tester, 'Tình huống');
     expect(find.text('Thử lại'), findsOneWidget);
     server.answers['GET /admin/scenarios'] = {
       'items': server.scenarios,
@@ -222,7 +224,65 @@ void main() {
   testWidgets('Cửa sổ 1024 điểm ảnh không tràn khung', (tester) async {
     await open(tester, size: const Size(1024, 720));
     await openEditor(tester, 'Gọi món ở nhà hàng');
+    await tapText(tester, 'Hủy');
+    for (final icon in [Icons.dashboard_outlined, Icons.group_outlined]) {
+      await openPage(tester, icon);
+    }
     expect(tester.takeException(), isNull);
+  });
+
+  // PB-44: tổng quan, trang đầu tiên sau khi đăng nhập.
+  group('Tổng quan', () {
+    testWidgets('Hiện số thật, tỉ lệ cộng đúng 100%', (tester) async {
+      await openAdmin(tester, server);
+      await signIn(tester);
+      for (final text in [
+        '1.032',
+        '1.030 đang hoạt động',
+        '41',
+        '15 phiên trong 7 ngày qua',
+        '12',
+        r'$0,0929',
+        'Luyện tập · 63%',
+        'Mô phỏng thực tế · 37%',
+        'Mạo từ',
+        'Giới từ',
+        '14/12',
+        '27/12',
+      ]) {
+        expect(find.text(text), findsOneWidget, reason: text);
+      }
+      expect(find.byTooltip('27/12: 14 phiên'), findsOneWidget);
+      expect(find.byTooltip('26/12: 0 phiên'), findsOneWidget);
+    });
+
+    testWidgets('Chỉ một chế độ có phiên thì thanh tỉ lệ vẫn vẽ được', (
+      tester,
+    ) async {
+      server.overview['modes'] = {'practice': 3, 'simulation': 0};
+      await openAdmin(tester, server);
+      await signIn(tester);
+      expect(find.text('Luyện tập · 100%'), findsOneWidget);
+      expect(find.text('Mô phỏng thực tế · 0%'), findsOneWidget);
+    });
+
+    testWidgets('Chưa có dữ liệu thì trang vẫn vẽ được', (tester) async {
+      server.overview.addAll({
+        'users': {'total': 0, 'active': 0},
+        'sessions': {'total': 0, 'last_7_days': 0},
+        'ai_cost_usd': 0,
+        'sessions_by_day': [
+          for (var i = 14; i < 28; i++) {'date': '2026-12-$i', 'count': 0},
+        ],
+        'modes': {'practice': 0, 'simulation': 0},
+        'errors': <Object>[],
+      });
+      await openAdmin(tester, server, size: const Size(1024, 768));
+      await signIn(tester);
+      expect(find.text('Chưa có phiên luyện nào.'), findsOneWidget);
+      expect(find.text('Chưa ghi nhận lỗi nào.'), findsOneWidget);
+      expect(find.byTooltip('27/12: 0 phiên'), findsOneWidget);
+    });
   });
 
   // PB-43: quản lý người dùng.

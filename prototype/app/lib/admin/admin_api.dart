@@ -16,6 +16,21 @@ const pageSize = 20;
 /// Một trang của danh sách; [page] là trang thật sự trả về.
 typedef Paged<T> = ({List<T> items, int total, int page});
 
+/// Số liệu trang tổng quan. [days]: 14 ngày gần nhất, cuối là hôm nay;
+/// [errors]: (loại lỗi, số lần trong 30 ngày), nhiều nhất đứng trước.
+typedef Overview = ({
+  int users,
+  int activeUsers,
+  int sessions,
+  int sessions7Days,
+  int visibleScenarios,
+  double aiCostUsd,
+  List<(DateTime, int)> days,
+  int practice,
+  int simulation,
+  List<(String, int)> errors,
+});
+
 /// Người học ở trang Người dùng. [level], [goal] trống khi chưa làm khảo sát;
 /// [provider]: google, email hoặc phone.
 typedef AdminUser = ({
@@ -156,6 +171,33 @@ class AdminApi extends ChangeNotifier {
       return _page(path, filters, (total - 1) ~/ pageSize + 1, read);
     }
     return (items: items, total: total, page: page);
+  }
+
+  // --- Tổng quan (UR-22) ---
+
+  Future<Overview> overview() async {
+    final o = await _call('GET', '/overview');
+    final users = o['users'] as Map<String, dynamic>;
+    final sessions = o['sessions'] as Map<String, dynamic>;
+    final modes = o['modes'] as Map<String, dynamic>;
+    return (
+      users: users['total'] as int,
+      activeUsers: users['active'] as int,
+      sessions: sessions['total'] as int,
+      sessions7Days: sessions['last_7_days'] as int,
+      visibleScenarios: o['visible_scenarios'] as int,
+      aiCostUsd: (o['ai_cost_usd'] as num).toDouble(),
+      days: [
+        for (final d in o['sessions_by_day'] as List)
+          (DateTime.parse(d['date'] as String), d['count'] as int),
+      ],
+      practice: modes['practice'] as int,
+      simulation: modes['simulation'] as int,
+      errors: [
+        for (final e in o['errors'] as List)
+          (e['type'] as String, e['count'] as int),
+      ],
+    );
   }
 
   // --- Tình huống (UR-20) ---

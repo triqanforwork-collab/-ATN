@@ -6,6 +6,7 @@ import '../features/authentication/animations/mascot_animation.dart';
 import '../features/authentication/widgets/auth_scaffold.dart';
 import 'admin_api.dart';
 import 'admin_content_pages.dart';
+import 'admin_overview_page.dart';
 import 'admin_people_pages.dart';
 import 'admin_widgets.dart';
 
@@ -152,6 +153,11 @@ class _Destination {
 /// Chỉ gồm các trang đã chạy với máy chủ. Trang cấu hình mô hình (ADM-07) thêm
 /// vào khi làm PB-46.
 final _destinations = [
+  _Destination(
+    'Tổng quan',
+    Icons.dashboard_outlined,
+    (api) => OverviewPage(api: api),
+  ),
   _Destination(
     'Tình huống',
     Icons.forum_outlined,

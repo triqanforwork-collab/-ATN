@@ -2,58 +2,54 @@ import 'package:flutter/material.dart';
 
 import '../models/labels.dart';
 import '../screens/common_widgets.dart';
-import 'admin_data.dart';
+import 'admin_api.dart';
 import 'admin_widgets.dart';
 
 /// ADM-02 Tổng quan (UR-22): số người dùng, số phiên, tỉ lệ hai chế độ phản
-/// hồi, nhóm lỗi ngữ pháp phổ biến; thêm phiên bị đánh dấu cần xem lại.
+/// hồi, nhóm lỗi ngữ pháp phổ biến.
 class OverviewPage extends StatelessWidget {
-  final AdminStore store;
-  const OverviewPage({super.key, required this.store});
+  final AdminApi api;
+  const OverviewPage({super.key, required this.api});
 
   @override
-  Widget build(BuildContext context) {
-    final s = store;
-    final last7 = s.sessionsPerDay.skip(7).fold<int>(0, (a, b) => a + b);
-    final aiCost = s.stats.fold<double>(0, (a, m) => a + m.costUsd);
-    final days = [
-      for (var i = 13; i >= 0; i--)
-        fmtDate(AdminStore.today.subtract(Duration(days: i))).substring(0, 5),
-    ];
-    final maxErr = s.topErrors.values.first;
-    final flagged = s.sessions.where((x) => x.flaggedTurns.isNotEmpty).toList();
-
-    return AdminPage(
+  Widget build(BuildContext context) => AdminLoader(
+    load: api.overview,
+    builder: (context, o, reload) => AdminPage(
       children: [
         AdminPageHeader(
           'Tổng quan',
-          subtitle: 'Số liệu đến ngày ${fmtDate(AdminStore.today)}',
+          subtitle: 'Số liệu đến ngày ${fmtDate(o.days.last.$1)}',
+          actions: [
+            IconButton(
+              tooltip: 'Tải lại',
+              onPressed: reload,
+              icon: const Icon(Icons.refresh),
+            ),
+          ],
         ),
         ResponsiveGrid(
           children: [
             StatTile(
               icon: Icons.group_outlined,
               label: 'Người dùng',
-              value: '–',
-              note: '–',
+              value: fmtInt(o.users),
+              note: '${fmtInt(o.activeUsers)} đang hoạt động',
             ),
             StatTile(
               icon: Icons.record_voice_over_outlined,
               label: 'Phiên luyện',
-              value: '–',
-              note: '$last7 phiên trong 7 ngày qua',
+              value: fmtInt(o.sessions),
+              note: '${fmtInt(o.sessions7Days)} phiên trong 7 ngày qua',
             ),
             StatTile(
               icon: Icons.forum_outlined,
               label: 'Tình huống đang mở',
-              value: '–',
-              note: 'Mục tiêu V1: 15 tình huống',
+              value: fmtInt(o.visibleScenarios),
             ),
             StatTile(
               icon: Icons.payments_outlined,
               label: 'Chi phí AI 30 ngày',
-              value: '\$${aiCost.toStringAsFixed(2)}',
-              note: 'Tính từ bảng llm_calls',
+              value: fmtUsd(o.aiCostUsd),
             ),
           ],
         ),
@@ -64,51 +60,20 @@ class OverviewPage extends StatelessWidget {
               title: 'Phiên luyện 14 ngày qua',
               trailing: const StatusBadge('Hôm nay đậm màu'),
               child: MiniBarChart(
-                values: s.sessionsPerDay,
-                labels: days,
+                values: [for (final (_, count) in o.days) count],
+                labels: [
+                  for (final (d, _) in o.days) fmtDate(d).substring(0, 5),
+                ],
                 unit: 'phiên',
               ),
             );
-            final side = Column(
-              children: [
-                AdminCard(
-                  title: 'Chế độ phản hồi người học chọn',
-                  child: ShareBar(
-                    leftLabel: 'Luyện tập',
-                    left: s.modeShare['practice']!,
-                    rightLabel: 'Mô phỏng thực tế',
-                    right: s.modeShare['simulation']!,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                AdminCard(
-                  title: 'Cần xem lại',
-                  child: flagged.isEmpty
-                      ? const Text('Chưa có lượt nào bị đánh dấu góp ý sai.')
-                      : Column(
-                          children: [
-                            for (final x in flagged)
-                              ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                leading: const Icon(
-                                  Icons.flag_outlined,
-                                  color: Color(0xFF8A5A00),
-                                ),
-                                title: Text(
-                                  '${x.userName} · ${s.scenarioTitle(x.scenarioId)}',
-                                ),
-                                subtitle: Text(
-                                  '${x.flaggedTurns.length} lượt bị đánh dấu',
-                                ),
-                              ),
-                          ],
-                        ),
-                ),
-              ],
+            final modes = AdminCard(
+              title: 'Chế độ phản hồi người học chọn',
+              child: _modes(o.practice, o.simulation),
             );
             if (c.maxWidth < 900) {
               return Column(
-                children: [chart, const SizedBox(height: 16), side],
+                children: [chart, const SizedBox(height: 16), modes],
               );
             }
             return Row(
@@ -116,7 +81,7 @@ class OverviewPage extends StatelessWidget {
               children: [
                 Expanded(flex: 3, child: chart),
                 const SizedBox(width: 16),
-                Expanded(flex: 2, child: side),
+                Expanded(flex: 2, child: modes),
               ],
             );
           },
@@ -125,18 +90,32 @@ class OverviewPage extends StatelessWidget {
         AdminCard(
           title: 'Nhóm lỗi ngữ pháp phổ biến nhất',
           trailing: const Text('số lần, 30 ngày'),
-          child: Column(
-            children: [
-              for (final e in s.topErrors.entries)
-                ValueBar(
-                  label: Labels.errorType(e.key),
-                  value: e.value,
-                  max: maxErr,
+          child: o.errors.isEmpty
+              ? const Text('Chưa ghi nhận lỗi nào.')
+              : Column(
+                  children: [
+                    for (final (type, count) in o.errors)
+                      ValueBar(
+                        label: Labels.errorType(type),
+                        value: count,
+                        max: o.errors.first.$2,
+                      ),
+                  ],
                 ),
-            ],
-          ),
         ),
       ],
+    ),
+  );
+
+  Widget _modes(int practice, int simulation) {
+    final total = practice + simulation;
+    if (total == 0) return const Text('Chưa có phiên luyện nào.');
+    final left = (practice * 100 / total).round();
+    return ShareBar(
+      leftLabel: 'Luyện tập',
+      left: left,
+      rightLabel: 'Mô phỏng thực tế',
+      right: 100 - left,
     );
   }
 }

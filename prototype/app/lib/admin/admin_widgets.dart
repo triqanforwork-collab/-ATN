@@ -29,6 +29,9 @@ String fmtDateTime(DateTime d) =>
 String fmtInt(int n) =>
     n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => '.');
 
+/// `0.0929` → `$0,0929`. Chi phí mỗi ngày rất nhỏ nên giữ 4 chữ số.
+String fmtUsd(double v) => '\$${v.toStringAsFixed(4).replaceAll('.', ',')}';
+
 /// Khung cuộn chung cho mọi trang: lề rộng, nội dung tối đa 1280px.
 class AdminPage extends StatelessWidget {
   final List<Widget> children;
@@ -587,7 +590,7 @@ class MiniBarChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final maxV = values.reduce((a, b) => a > b ? a : b);
+    final maxV = values.fold(1, max); // toàn số 0 thì vẫn chia được
     final small = Theme.of(context).textTheme.bodySmall;
     return Column(
       children: [
