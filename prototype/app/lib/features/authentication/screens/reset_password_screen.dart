@@ -3,15 +3,27 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../data/auth_api.dart';
+import '../../../data/mock_repository.dart';
 import '../animations/mascot_animation.dart';
+import '../widgets/auth_mode_tabs.dart';
 import '../widgets/auth_scaffold.dart';
 import '../widgets/reset_password_form.dart';
 
 /// Màn hình đổi mật khẩu mới sau khi xác thực OTP thành công.
 class ResetPasswordScreen extends StatefulWidget {
+  final MockRepository repository;
   final String email;
 
-  const ResetPasswordScreen({super.key, required this.email});
+  /// Mã đặt lại mật khẩu, máy chủ cấp khi OTP đúng, dùng được 10 phút.
+  final String resetToken;
+
+  const ResetPasswordScreen({
+    super.key,
+    required this.repository,
+    required this.email,
+    required this.resetToken,
+  });
 
   @override
   State<ResetPasswordScreen> createState() => _ResetPasswordScreenState();
@@ -112,7 +124,18 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     }
 
     setState(() => _isLoading = true);
-    await Future<void>.delayed(const Duration(milliseconds: 650));
+    try {
+      await widget.repository.api.resetPassword(
+        widget.resetToken,
+        _passwordController.text,
+      );
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      _triggerTransientExpression(MascotExpression.surprise);
+      showAuthError(context, e.message);
+      return;
+    }
     if (!mounted) return;
 
     setState(() {

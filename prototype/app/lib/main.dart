@@ -4,21 +4,12 @@ import 'core/theme/app_theme.dart';
 import 'data/mock_repository.dart';
 import 'features/authentication/screens/login_screen.dart';
 import 'features/authentication/screens/welcome_screen.dart';
-import 'models/auth_session.dart';
 
-void main() {
-  // Giả lập đã đăng nhập từ lần trước để xem màn chào mừng (UR-27).
-  // Muốn xem màn đăng nhập: bỏ tham số savedSession.
-  runApp(
-    SpeakingPracticeApp(
-      repository: MockRepository(
-        savedSession: const AuthSession(
-          displayName: 'Hà Anh Quân',
-          surveyCompleted: true,
-        ),
-      ),
-    ),
-  );
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final repository = MockRepository();
+  await repository.restoreSession();
+  runApp(SpeakingPracticeApp(repository: repository));
 }
 
 /// Root widget của ứng dụng WeeSay.

@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:speaking_practice_prototype/data/mock_repository.dart';
 import 'package:speaking_practice_prototype/features/authentication/animations/mascot_animation.dart';
 import 'package:speaking_practice_prototype/features/authentication/widgets/mascot_widget.dart';
 import 'package:speaking_practice_prototype/main.dart';
 
+import 'fake_server.dart';
+
 void main() {
   testWidgets('WeeSay app starts at LoginScreen', (WidgetTester tester) async {
     await tester.pumpWidget(
-      SpeakingPracticeApp(repository: MockRepository()),
+      SpeakingPracticeApp(repository: FakeServer().repository()),
     );
 
     expect(find.text('WeeSay'), findsOneWidget);
@@ -25,7 +26,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
-      SpeakingPracticeApp(repository: MockRepository()),
+      SpeakingPracticeApp(repository: FakeServer().repository()),
     );
     await tester.pump(const Duration(milliseconds: 1500));
 
@@ -55,7 +56,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
-      SpeakingPracticeApp(repository: MockRepository()),
+      SpeakingPracticeApp(repository: FakeServer().repository()),
     );
 
     await tester.enterText(find.byType(TextFormField).first, 'invalid');
@@ -75,7 +76,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
-      SpeakingPracticeApp(repository: MockRepository()),
+      SpeakingPracticeApp(repository: FakeServer().repository()),
     );
     await tester.pump(const Duration(milliseconds: 1500));
 
@@ -110,7 +111,7 @@ void main() {
     'ForgotPassword sends 6-digit OTP with 180s timer, rejects wrong code, and resets password',
     (WidgetTester tester) async {
       await tester.pumpWidget(
-        SpeakingPracticeApp(repository: MockRepository()),
+        SpeakingPracticeApp(repository: FakeServer().repository()),
       );
       await tester.pump(const Duration(milliseconds: 1500));
 
@@ -127,8 +128,8 @@ void main() {
       );
       await tester.ensureVisible(find.text('Gửi mã'));
       await tester.tap(find.text('Gửi mã'));
-      await tester.pump(const Duration(milliseconds: 600));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
 
       expect(find.text('Nhập mã 6 số'), findsOneWidget);
       expect(find.text('03:00 (180 giây)'), findsOneWidget);
@@ -148,12 +149,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(
-        find.text('Mã chưa đúng. Hãy nhập lại.'),
+        find.text('Mã sai.'),
         findsOneWidget,
       );
 
-      // Nhập đúng mã mẫu 123456 -> sang màn Đổi mật khẩu.
-      await tester.enterText(otpField, '123456');
+      // Nhập đúng mã -> sang màn Đổi mật khẩu.
+      await tester.enterText(otpField, '246810');
       await tester.ensureVisible(find.text('Xác minh mã'));
       await tester.tap(find.text('Xác minh mã'));
       await tester.pump(const Duration(milliseconds: 550));
@@ -187,7 +188,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(
-      SpeakingPracticeApp(repository: MockRepository()),
+      SpeakingPracticeApp(repository: FakeServer().repository()),
     );
     await tester.pump(const Duration(milliseconds: 1500));
 
@@ -205,7 +206,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
-      SpeakingPracticeApp(repository: MockRepository()),
+      SpeakingPracticeApp(repository: FakeServer().repository()),
     );
     await tester.pump(const Duration(milliseconds: 1500));
 
@@ -240,6 +241,7 @@ void main() {
       find.byKey(const ValueKey('identity_field_phone')),
       '0987654321',
     );
+    await tester.enterText(find.byType(TextFormField).last, '123456');
     await tester.ensureVisible(find.text('Đăng nhập'));
     await tester.tap(find.text('Đăng nhập'));
     await tester.pump(const Duration(milliseconds: 700));
@@ -253,7 +255,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
-      SpeakingPracticeApp(repository: MockRepository()),
+      SpeakingPracticeApp(repository: FakeServer().repository()),
     );
     await tester.pump(const Duration(milliseconds: 1500));
 
@@ -286,7 +288,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
-      SpeakingPracticeApp(repository: MockRepository()),
+      SpeakingPracticeApp(repository: FakeServer().repository()),
     );
     await tester.pump(const Duration(milliseconds: 1500));
 
@@ -309,17 +311,17 @@ void main() {
 
     await tester.ensureVisible(find.text('Gửi mã'));
     await tester.tap(find.text('Gửi mã'));
-    await tester.pump(const Duration(milliseconds: 600));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
 
-    expect(find.text('Đã gửi đến +84 987654321'), findsOneWidget);
-    expect(find.text('Mã SMS demo của prototype: 123456'), findsOneWidget);
+    expect(find.textContaining('Nếu +84 987654321 đã có tài khoản'), findsOneWidget);
+    expect(find.textContaining('Spam'), findsNothing);
     expect(find.text('Đổi số điện thoại'), findsOneWidget);
     expect(find.text('03:00 (180 giây)'), findsOneWidget);
 
     await tester.enterText(
       find.byKey(const ValueKey('otp_input_field')),
-      '123456',
+      '246810',
     );
     await tester.ensureVisible(find.text('Xác minh mã'));
     await tester.tap(find.text('Xác minh mã'));

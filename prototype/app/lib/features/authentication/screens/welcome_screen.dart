@@ -9,6 +9,13 @@ import '../animations/mascot_animation.dart';
 import '../widgets/auth_scaffold.dart';
 import 'login_screen.dart';
 
+/// Màn đầu tiên sau khi đăng nhập: chưa làm khảo sát đầu vào thì đi tới khảo
+/// sát thay vì trang chủ (FR-AUTH-10).
+Widget homeOrSurvey(MockRepository repository) =>
+    repository.savedSession?.surveyCompleted ?? false
+    ? MainShell(repository: repository)
+    : SurveyScreen(repository: repository);
+
 /// Màn chào mừng khi mở app mà đã có phiên đăng nhập (UR-27).
 class WelcomeScreen extends StatelessWidget {
   final MockRepository repository;
@@ -21,18 +28,15 @@ class WelcomeScreen extends StatelessWidget {
   });
 
   void _continue(BuildContext context) {
-    // Chưa làm khảo sát đầu vào thì đi tới khảo sát thay vì trang chủ.
-    final Widget next = session.surveyCompleted
-        ? MainShell(repository: repository)
-        : SurveyScreen(repository: repository);
-    Navigator.of(
-      context,
-    ).pushReplacement(MaterialPageRoute(builder: (_) => next));
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => homeOrSurvey(repository)),
+    );
   }
 
-  void _logout(BuildContext context) {
-    repository.clearSession();
-    Navigator.of(context).pushReplacement(
+  Future<void> _logout(BuildContext context) async {
+    final nav = Navigator.of(context);
+    await repository.logout();
+    nav.pushReplacement(
       MaterialPageRoute(builder: (_) => LoginScreen(repository: repository)),
     );
   }

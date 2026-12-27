@@ -49,7 +49,7 @@ class ProfileScreen extends StatelessWidget {
       ),
     );
     if (ok != true) return;
-    repository.clearSession();
+    await repository.logout();
     nav.pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => LoginScreen(repository: repository)),
       (_) => false,
@@ -228,12 +228,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (_) => const _DeleteAccountDialog(),
     );
     if (confirmed != true) return;
-    // Prototype: xóa phiên và tiến độ trên máy. Bản thật gọi API xóa dữ liệu.
+    // ponytail: mới xóa phiên và tiến độ trên máy, tài khoản trên máy chủ vẫn
+    // còn. PB-48 gọi DELETE /me; chưa có thì chưa được đưa cho người dùng thật.
     await _repo.resetLearning();
+    await _repo.logout();
     _repo
-      ..clearSession()
       ..survey = null
-      ..consentGiven = false
       ..isNewUser = false;
     nav.pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => LoginScreen(repository: _repo)),
@@ -379,7 +379,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   icon: Icons.verified_user_outlined,
                   title: 'Đồng ý xử lý dữ liệu',
                   subtitle: _repo.consentGiven && s.hasData
-                      ? 'Đã đồng ý ngày ${Labels.date(_repo.consentDate ?? s.data!.consentDate)}'
+                      ? 'Đã đồng ý ngày ${Labels.date(_repo.savedSession!.consentDate!)}'
                       : 'Chưa đồng ý',
                 ),
               ),

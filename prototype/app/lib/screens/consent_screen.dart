@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
+import '../data/auth_api.dart';
 import '../data/mock_repository.dart';
 import 'common_widgets.dart';
 
@@ -18,6 +19,22 @@ class ConsentScreen extends StatefulWidget {
 
 class _ConsentScreenState extends State<ConsentScreen> {
   bool _checked = false;
+  bool _saving = false;
+
+  Future<void> _agree() async {
+    setState(() => _saving = true);
+    try {
+      await widget.repository.giveConsent();
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.message)));
+      return;
+    }
+    if (mounted) Navigator.pop(context, true);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,12 +49,7 @@ class _ConsentScreenState extends State<ConsentScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             FilledButton(
-              onPressed: _checked
-                  ? () {
-                      widget.repository.giveConsent(DateTime.now());
-                      Navigator.pop(context, true);
-                    }
-                  : null,
+              onPressed: _checked && !_saving ? _agree : null,
               child: const Text('Đồng ý và bắt đầu'),
             ),
             TextButton(

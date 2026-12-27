@@ -2,15 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../data/auth_api.dart';
 import '../../../data/mock_repository.dart';
 import '../../../models/auth_session.dart';
-import '../../../screens/survey_screen.dart';
 import '../animations/mascot_animation.dart';
 import '../widgets/auth_mode_tabs.dart';
 import '../widgets/auth_scaffold.dart';
 import '../widgets/login_form.dart';
 import 'forgot_password_screen.dart';
 import 'register_screen.dart';
+import 'welcome_screen.dart';
 
 /// Màn hình đăng nhập WeeSay hỗ trợ Email hoặc Số điện thoại cùng mèo tương tác.
 class LoginScreen extends StatefulWidget {
@@ -24,9 +25,9 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController(text: 'quan.ha@example.com');
+  final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
-  final _passwordController = TextEditingController(text: '123456');
+  final _passwordController = TextEditingController();
   final _emailFocusNode = FocusNode();
   final _phoneFocusNode = FocusNode();
   final _passwordFocusNode = FocusNode();
@@ -150,19 +151,42 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
-    await _completeAuthFlow();
+    await _signIn(
+      () => widget.repository.api.login(
+        authIdentifier(_authMode, _emailController, _phoneController),
+        _passwordController.text,
+      ),
+    );
   }
 
   Future<void> _handleGoogleLogin() async {
     FocusScope.of(context).unfocus();
-    await _completeAuthFlow();
+    await _signIn(widget.repository.api.loginWithGoogle);
   }
 
-  Future<void> _completeAuthFlow() async {
+  /// Gọi máy chủ, thành công thì lưu phiên và vào app. [request] trả null khi
+  /// người học bấm hủy ở màn của Google.
+  Future<void> _signIn(Future<AuthSession?> Function() request) async {
     setState(() => _isLoading = true);
-    await Future<void>.delayed(const Duration(milliseconds: 650));
+    final AuthSession? session;
+    try {
+      session = await request();
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      _triggerTransientExpression(MascotExpression.surprise);
+      showAuthError(context, e.message);
+      return;
+    }
     if (!mounted) return;
+    if (session == null) {
+      setState(() => _isLoading = false);
+      return;
+    }
 
+    // Lưu phiên để lần mở app sau hiện màn chào mừng (UR-27).
+    await widget.repository.saveSession(session);
+    if (!mounted) return;
     setState(() {
       _isLoading = false;
       _expression = MascotExpression.success;
@@ -170,17 +194,9 @@ class _LoginScreenState extends State<LoginScreen> {
 
     await Future<void>.delayed(const Duration(milliseconds: 850));
     if (!mounted) return;
-
-    // Lưu phiên để lần mở app sau hiện màn chào mừng (UR-27).
-    // Prototype chưa có backend nên tên người học là dữ liệu mock.
-    widget.repository.saveSession(
-      const AuthSession(displayName: 'Hà Anh Quân', surveyCompleted: false),
-    );
-
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
-        builder: (_) => SurveyScreen(repository: widget.repository),
-      ),
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => homeOrSurvey(widget.repository)),
+      (_) => false,
     );
   }
 
@@ -201,6 +217,7 @@ class _LoginScreenState extends State<LoginScreen> {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => ForgotPasswordScreen(
+          repository: widget.repository,
           initialEmail: _emailController.text.trim(),
           initialPhone: _phoneController.text.trim(),
           recoveryMethod: _authMode,

@@ -9,12 +9,15 @@ import 'package:speaking_practice_prototype/screens/home_screen.dart';
 import 'package:speaking_practice_prototype/screens/profile_screen.dart';
 import 'package:speaking_practice_prototype/screens/survey_screen.dart';
 
+import 'fake_server.dart';
+
 // Kiểm tra 4 tiêu chí chấp nhận của UR-27 (màn chào mừng khi đã lưu phiên).
 void main() {
-  MockRepository repoWith({required bool surveyCompleted}) => MockRepository(
-        savedSession: AuthSession(
+  MockRepository repoWith({required bool surveyCompleted}) => FakeServer().repository(
+        session: AuthSession(
           displayName: 'Hà Anh Quân',
           surveyCompleted: surveyCompleted,
+          consentDate: surveyCompleted ? '2026-12-01' : null,
         ),
       );
 
@@ -58,27 +61,26 @@ void main() {
   });
 
   testWidgets('Chưa có phiên: mở app vào màn đăng nhập', (tester) async {
-    await tester.pumpWidget(SpeakingPracticeApp(repository: MockRepository()));
+    await tester.pumpWidget(SpeakingPracticeApp(repository: FakeServer().repository()));
     expect(find.text('Đăng nhập'), findsOneWidget);
     expect(find.byType(FilledButton), findsWidgets);
     await tester.pump(const Duration(milliseconds: 1500));
   });
 
-  test('Đăng xuất rồi đăng ký tài khoản mới thì hỏi đồng ý lại', () {
+  test('Đăng xuất rồi đăng ký tài khoản mới thì hỏi đồng ý lại', () async {
     final repo = repoWith(surveyCompleted: true);
     expect(repo.consentGiven, isTrue);
-    repo
-      ..clearSession()
-      ..saveSession(
-        const AuthSession(displayName: 'Thu', surveyCompleted: false),
-      );
+    await repo.logout();
+    await repo.saveSession(
+      const AuthSession(displayName: 'Thu', surveyCompleted: false),
+    );
     expect(repo.consentGiven, isFalse);
   });
 
   testWidgets('Tài khoản vừa đăng ký: hồ sơ hiện đúng email và ngày đồng ý', (
     tester,
   ) async {
-    final repo = MockRepository();
+    final repo = FakeServer().repository();
     // Bỏ lần nạp dở của test trước, rồi nạp ở ngoài đồng hồ giả của test.
     rootBundle.clear();
     await tester.runAsync(repo.getUserProfile);
@@ -99,7 +101,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(SurveyScreen), findsOneWidget);
 
-    repo.giveConsent(DateTime(2026, 12, 25));
+    await repo.giveConsent();
     await tester.pumpWidget(
       MaterialApp(home: Scaffold(body: ProfileScreen(repository: repo))),
     );

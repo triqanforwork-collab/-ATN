@@ -1,4 +1,4 @@
-package com.example.speaking_practice_prototype
+package com.weesay.app
 
 import io.flutter.embedding.android.FlutterActivity
 

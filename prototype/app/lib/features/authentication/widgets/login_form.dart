@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../data/auth_api.dart';
 import 'auth_mode_tabs.dart';
 import 'auth_scaffold.dart';
 import 'custom_text_field.dart';
@@ -163,22 +164,24 @@ class LoginForm extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            Row(
-              children: [
-                const Expanded(child: Divider(color: AppColors.border)),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Text(
-                    'hoặc',
-                    style: textTheme.bodyMedium?.copyWith(fontSize: 13),
+            if (googleAvailable) ...[
+              Row(
+                children: [
+                  const Expanded(child: Divider(color: AppColors.border)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Text(
+                      'hoặc',
+                      style: textTheme.bodyMedium?.copyWith(fontSize: 13),
+                    ),
                   ),
-                ),
-                const Expanded(child: Divider(color: AppColors.border)),
-              ],
-            ),
-            const SizedBox(height: 16),
-            SocialLoginButton(isLoading: isLoading, onPressed: onGoogleLogin),
-            const SizedBox(height: 14),
+                  const Expanded(child: Divider(color: AppColors.border)),
+                ],
+              ),
+              const SizedBox(height: 16),
+              SocialLoginButton(isLoading: isLoading, onPressed: onGoogleLogin),
+              const SizedBox(height: 14),
+            ],
             Wrap(
               alignment: WrapAlignment.center,
               crossAxisAlignment: WrapCrossAlignment.center,

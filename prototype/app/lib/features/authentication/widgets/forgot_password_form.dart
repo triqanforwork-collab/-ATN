@@ -19,7 +19,6 @@ class ForgotPasswordForm extends StatelessWidget {
   final bool isCodeSent;
   final int secondsLeft;
   final String? otpError;
-  final String demoOtp;
   final ValueChanged<AuthIdentityMode> onRecoveryModeChanged;
   final ValueChanged<String> onOtpChanged;
   final VoidCallback onSendCode;
@@ -42,7 +41,6 @@ class ForgotPasswordForm extends StatelessWidget {
     required this.isCodeSent,
     required this.secondsLeft,
     required this.otpError,
-    required this.demoOtp,
     required this.onRecoveryModeChanged,
     required this.onOtpChanged,
     required this.onSendCode,
@@ -71,7 +69,6 @@ class ForgotPasswordForm extends StatelessWidget {
                 isLoading: isLoading,
                 secondsLeft: secondsLeft,
                 otpError: otpError,
-                demoOtp: demoOtp,
                 onOtpChanged: onOtpChanged,
                 onVerifyOtp: onVerifyOtp,
                 onResendCode: onResendCode,
@@ -223,7 +220,6 @@ class _OtpVerificationView extends StatelessWidget {
   final bool isLoading;
   final int secondsLeft;
   final String? otpError;
-  final String demoOtp;
   final ValueChanged<String> onOtpChanged;
   final VoidCallback onVerifyOtp;
   final VoidCallback onResendCode;
@@ -238,7 +234,6 @@ class _OtpVerificationView extends StatelessWidget {
     required this.isLoading,
     required this.secondsLeft,
     required this.otpError,
-    required this.demoOtp,
     required this.onOtpChanged,
     required this.onVerifyOtp,
     required this.onResendCode,
@@ -271,7 +266,8 @@ class _OtpVerificationView extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          'Đã gửi đến $destination',
+          'Nếu $destination đã có tài khoản WeeSay, mã sẽ tới trong giây '
+          'lát.',
           textAlign: TextAlign.center,
           style: textTheme.bodyMedium?.copyWith(fontSize: 14),
         ),
@@ -433,18 +429,18 @@ class _OtpVerificationView extends StatelessWidget {
           ),
         ],
 
-        const SizedBox(height: 10),
-        Text(
-          isPhone
-              ? 'Mã SMS demo của prototype: $demoOtp'
-              : 'Mã demo của prototype: $demoOtp',
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: AppColors.textMuted,
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
+        if (!isPhone) ...[
+          const SizedBox(height: 10),
+          const Text(
+            'Không thấy thư? Bạn xem thêm trong mục Spam.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: AppColors.textMuted,
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+            ),
           ),
-        ),
+        ],
         const SizedBox(height: 18),
 
         SizedBox(
@@ -480,8 +476,13 @@ class _OtpVerificationView extends StatelessWidget {
           spacing: 4,
           children: [
             TextButton(
-              onPressed: isLoading ? null : onResendCode,
-              child: const Text('Gửi lại mã'),
+              // Máy chủ chỉ gửi mã mới sau 60 giây, tức là khi mã cũ còn 120 giây.
+              onPressed: isLoading || secondsLeft > 120 ? null : onResendCode,
+              child: Text(
+                secondsLeft > 120
+                    ? 'Gửi lại mã sau ${secondsLeft - 120} giây'
+                    : 'Gửi lại mã',
+              ),
             ),
             Text('•', style: textTheme.bodyMedium?.copyWith(fontSize: 14)),
             TextButton(

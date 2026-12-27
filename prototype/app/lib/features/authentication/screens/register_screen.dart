@@ -2,13 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../data/auth_api.dart';
 import '../../../data/mock_repository.dart';
 import '../../../models/auth_session.dart';
-import '../../../screens/survey_screen.dart';
 import '../animations/mascot_animation.dart';
 import '../widgets/auth_mode_tabs.dart';
 import '../widgets/auth_scaffold.dart';
 import '../widgets/register_form.dart';
+import 'welcome_screen.dart';
 
 /// Màn hình đăng ký tài khoản WeeSay hỗ trợ Email hoặc Số điện thoại.
 class RegisterScreen extends StatefulWidget {
@@ -195,19 +196,43 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return;
     }
 
-    await _completeRegistrationFlow();
+    await _signIn(
+      () => widget.repository.api.register(
+        _nameController.text.trim(),
+        authIdentifier(_authMode, _emailController, _phoneController),
+        _passwordController.text,
+      ),
+    );
   }
 
   Future<void> _handleGoogleSignUp() async {
     FocusScope.of(context).unfocus();
-    await _completeRegistrationFlow();
+    await _signIn(widget.repository.api.loginWithGoogle);
   }
 
-  Future<void> _completeRegistrationFlow() async {
+  /// Gọi máy chủ, thành công thì lưu phiên và vào app. [request] trả null khi
+  /// người học bấm hủy ở màn của Google.
+  Future<void> _signIn(Future<AuthSession?> Function() request) async {
     setState(() => _isLoading = true);
-    await Future<void>.delayed(const Duration(milliseconds: 650));
+    final AuthSession? session;
+    try {
+      session = await request();
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      _triggerTransientExpression(MascotExpression.surprise);
+      showAuthError(context, e.message);
+      return;
+    }
     if (!mounted) return;
+    if (session == null) {
+      setState(() => _isLoading = false);
+      return;
+    }
 
+    // Lưu phiên để lần mở app sau hiện màn chào mừng (UR-27).
+    await widget.repository.saveSession(session);
+    if (!mounted) return;
     setState(() {
       _isLoading = false;
       _expression = MascotExpression.success;
@@ -215,25 +240,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     await Future<void>.delayed(const Duration(milliseconds: 850));
     if (!mounted) return;
-
-    // Lưu phiên để lần mở app sau hiện màn chào mừng (UR-27).
-    final name = _nameController.text.trim();
-    final contact = _authMode == AuthIdentityMode.email
-        ? _emailController.text.trim()
-        : _phoneController.text.trim();
-    widget.repository.saveSession(
-      AuthSession(
-        displayName: name.isEmpty ? 'bạn' : name,
-        surveyCompleted: false,
-        contact: contact.isEmpty ? null : contact,
-      ),
-    );
-
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(
-        builder: (_) => SurveyScreen(repository: widget.repository),
-      ),
-      (route) => false,
+      MaterialPageRoute(builder: (_) => homeOrSurvey(widget.repository)),
+      (_) => false,
     );
   }
 

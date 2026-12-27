@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../data/auth_api.dart';
+import '../../../data/mock_repository.dart';
 import '../animations/mascot_animation.dart';
 import '../widgets/auth_mode_tabs.dart';
 import '../widgets/auth_scaffold.dart';
@@ -11,12 +13,14 @@ import 'reset_password_screen.dart';
 
 /// Màn hình Quên mật khẩu: nhập Gmail hoặc SĐT -> gửi mã 6 số + đếm ngược 180s -> sang màn đổi mật khẩu.
 class ForgotPasswordScreen extends StatefulWidget {
+  final MockRepository repository;
   final String initialEmail;
   final String initialPhone;
   final AuthIdentityMode recoveryMethod;
 
   const ForgotPasswordScreen({
     super.key,
+    required this.repository,
     this.initialEmail = '',
     this.initialPhone = '',
     this.recoveryMethod = AuthIdentityMode.email,
@@ -27,7 +31,6 @@ class ForgotPasswordScreen extends StatefulWidget {
 }
 
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
-  static const String _demoOtp = '123456';
   static const int _otpDurationSeconds = 180;
 
   final _formKey = GlobalKey<FormState>();
@@ -180,6 +183,32 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     });
   }
 
+  AuthApi get _api => widget.repository.api;
+
+  String get _identifier =>
+      authIdentifier(_recoveryMode, _emailController, _phoneController);
+
+  /// Đưa con trỏ vào ô mã. Phải chờ vẽ lại xong, vì ô còn khóa trong lúc gọi
+  /// máy chủ và ô đang khóa thì không nhận con trỏ.
+  void _focusOtp() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (mounted && _isCodeSent) _otpFocusNode.requestFocus();
+  });
+
+  /// Xin mã, lỗi thì báo và trả false.
+  Future<bool> _requestCode() async {
+    setState(() => _isLoading = true);
+    try {
+      await _api.requestOtp(_identifier);
+    } on ApiException catch (e) {
+      if (!mounted) return false;
+      setState(() => _isLoading = false);
+      _triggerTransientExpression(MascotExpression.surprise);
+      showAuthError(context, e.message);
+      return false;
+    }
+    return mounted;
+  }
+
   Future<void> _handleSendCode() async {
     FocusScope.of(context).unfocus();
 
@@ -188,9 +217,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       return;
     }
 
-    setState(() => _isLoading = true);
-    await Future<void>.delayed(const Duration(milliseconds: 550));
-    if (!mounted) return;
+    if (!await _requestCode()) return;
 
     _otpController.clear();
     setState(() {
@@ -203,36 +230,26 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     _startCountdown();
     _triggerTransientExpression(MascotExpression.greeting);
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _isCodeSent) {
-        _otpFocusNode.requestFocus();
-      }
-    });
+    _focusOtp();
   }
 
   Future<void> _handleResendCode() async {
-    setState(() => _isLoading = true);
-    await Future<void>.delayed(const Duration(milliseconds: 450));
-    if (!mounted) return;
+    if (!await _requestCode() || !mounted) return;
 
     _otpController.clear();
     setState(() {
       _isLoading = false;
       _otpError = null;
     });
-    _otpFocusNode.requestFocus();
+    _focusOtp();
     _startCountdown();
     _triggerTransientExpression(MascotExpression.greeting);
 
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(
-            _recoveryMode == AuthIdentityMode.phone
-                ? 'Đã gửi mã SMS 6 số mới! (Demo: $_demoOtp)'
-                : 'Đã gửi mã 6 số mới! (Demo: $_demoOtp)',
-          ),
+        const SnackBar(
+          content: Text('Đã yêu cầu gửi mã mới. Mã cũ không dùng được nữa.'),
           backgroundColor: AppColors.darkGreen,
           behavior: SnackBarBehavior.floating,
         ),
@@ -259,25 +276,27 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       return;
     }
 
-    if (code != _demoOtp) {
-      _otpController.clear();
-      setState(() {
-        _otpError = 'Mã chưa đúng. Hãy nhập lại.';
-      });
-      _otpFocusNode.requestFocus();
-      _triggerTransientExpression(MascotExpression.surprise);
-      return;
-    }
-
-    FocusScope.of(context).unfocus();
-    _countdownTimer?.cancel();
-
     setState(() {
       _isLoading = true;
       _otpError = null;
     });
-    await Future<void>.delayed(const Duration(milliseconds: 500));
+    final String resetToken;
+    try {
+      resetToken = await _api.verifyOtp(_identifier, code);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      _otpController.clear();
+      setState(() {
+        _isLoading = false;
+        _otpError = e.message;
+      });
+      _focusOtp();
+      _triggerTransientExpression(MascotExpression.surprise);
+      return;
+    }
     if (!mounted) return;
+    FocusScope.of(context).unfocus();
+    _countdownTimer?.cancel();
 
     setState(() {
       _isLoading = false;
@@ -293,7 +312,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
-        builder: (_) => ResetPasswordScreen(email: targetDisplay),
+        builder: (_) => ResetPasswordScreen(
+          repository: widget.repository,
+          email: targetDisplay,
+          resetToken: resetToken,
+        ),
       ),
     );
   }
@@ -329,7 +352,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         isCodeSent: _isCodeSent,
         secondsLeft: _secondsLeft,
         otpError: _otpError,
-        demoOtp: _demoOtp,
         onRecoveryModeChanged: _handleRecoveryModeChanged,
         onOtpChanged: _handleOtpChanged,
         onSendCode: _handleSendCode,

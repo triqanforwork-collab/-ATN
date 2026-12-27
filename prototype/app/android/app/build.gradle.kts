@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.speaking_practice_prototype"
+    namespace = "com.weesay.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -20,8 +20,8 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.speaking_practice_prototype"
+        // Khai báo với Google Cloud cùng dấu SHA-1 của khóa ký. Đổi tên này thì đăng nhập Google hỏng.
+        applicationId = "com.weesay.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

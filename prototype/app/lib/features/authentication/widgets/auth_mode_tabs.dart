@@ -16,13 +16,40 @@ String formatVietnamPhone(String rawPhone) {
   return '+84 $normalized';
 }
 
+/// Định danh gửi lên máy chủ: email, hoặc số điện thoại dạng +84987654321.
+String authIdentifier(
+  AuthIdentityMode mode,
+  TextEditingController email,
+  TextEditingController phone,
+) => mode == AuthIdentityMode.email
+    ? email.text.trim()
+    : formatVietnamPhone(phone.text).replaceAll(' ', '');
+
+/// Báo lỗi máy chủ trả về, dùng chung cho các màn xác thực.
+void showAuthError(BuildContext context, String message) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: AppColors.errorRed,
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 6),
+      ),
+    );
+}
+
 /// Kiểm tra hợp lệ Email dùng chung cho Login, Register và Forgot Password.
 String? validateAuthEmail(String? value) {
   final text = value?.trim() ?? '';
   if (text.isEmpty) {
     return 'Hãy nhập địa chỉ email.';
   }
-  if (!text.contains('@') || !text.contains('.')) {
+  // Cùng luật với máy chủ (backend/app/account.py).
+  if (!RegExp(
+    r'^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$',
+    caseSensitive: false,
+  ).hasMatch(text)) {
     return 'Email chưa đúng định dạng.';
   }
   return null;
@@ -34,7 +61,7 @@ String? validateAuthPhone(String? value) {
   if (text.isEmpty) {
     return 'Hãy nhập số điện thoại.';
   }
-  if (!RegExp(r'^[0-9]{9,11}$').hasMatch(text)) {
+  if (!RegExp(r'^0?[1-9][0-9]{8,10}$').hasMatch(text)) {
     return 'Số điện thoại cần có 9–11 chữ số.';
   }
   return null;
