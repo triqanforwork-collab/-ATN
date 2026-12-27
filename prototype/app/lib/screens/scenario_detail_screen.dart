@@ -42,16 +42,19 @@ class _ScenarioDetailScreenState extends State<ScenarioDetailScreen> {
       );
       if (agreed != true) return;
     }
-    final finished = await nav.push<bool>(
-      MaterialPageRoute(
-        builder: (_) => ConversationScreen(
-          repository: repo,
-          scenario: scenario,
-          mode: _mode,
+    bool? goHome;
+    do {
+      goHome = await nav.push<bool>(
+        MaterialPageRoute(
+          builder: (_) => ConversationScreen(
+            repository: repo,
+            scenario: scenario,
+            mode: _mode,
+          ),
         ),
-      ),
-    );
-    if (finished == true && mounted) Navigator.of(context).pop(true);
+      );
+    } while (goHome == false && mounted); // bấm "Luyện lại" ở màn tổng kết
+    if (goHome == true && mounted) nav.pop(true);
   }
 
   @override

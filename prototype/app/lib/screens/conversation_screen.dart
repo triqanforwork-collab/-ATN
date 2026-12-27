@@ -11,6 +11,7 @@ import '../models/scenario.dart';
 import '../models/session.dart';
 import 'common_widgets.dart';
 import 'feedback_sheet.dart';
+import 'summary_screen.dart';
 
 /// Hội thoại ở chế độ luyện tập (PRAC-03) và mô phỏng thực tế (PRAC-05),
 /// kèm các trạng thái PRAC-03a…03f. UR-12 · UR-13 · UR-14 · UR-16.
@@ -19,7 +20,8 @@ import 'feedback_sheet.dart';
 /// ([_release]) → gửi ([_submit]) → hiện câu đã nhận dạng, đọc lời đáp → hỏi góp
 /// ý mỗi giây tới khi AI chấm xong ([_awaitFeedback]).
 ///
-/// Trả về `true` khi kết thúc phiên để về trang chủ.
+/// Kết thúc thì mở tổng kết ([SummaryScreen]) và trả về lựa chọn ở đó: `true` =
+/// về trang chủ, `false` = luyện lại. Chưa nói câu nào thì trả về null.
 class ConversationScreen extends StatefulWidget {
   final MockRepository repository;
   final Scenario scenario;
@@ -360,12 +362,24 @@ class _ConversationScreenState extends State<ConversationScreen> {
   // --- Kết thúc ---
 
   Future<void> _end() async {
-    // Chưa nói câu nào thì không có gì để tổng kết (FR-CONV-07).
-    if (_turns.isNotEmpty) {
-      if (!_allDone && !await _confirmEnd()) return;
-      await widget.repository.markPracticedToday();
+    final repo = widget.repository;
+    final nav = Navigator.of(context);
+    final id = _sessionId;
+    // Chưa nói câu nào thì không có tổng kết, báo máy chủ xóa phiên (FR-CONV-07).
+    if (id == null || (_turns.isEmpty && !_sending)) {
+      if (id != null) {
+        unawaited(repo.endSession(id).then((_) {}, onError: (_) {}));
+      }
+      return nav.pop();
     }
-    if (mounted) Navigator.of(context).pop(true);
+    if (!_allDone && !await _confirmEnd()) return;
+    unawaited(stopSpeaking());
+    final home = await nav.push<bool>(
+      MaterialPageRoute(
+        builder: (_) => SummaryScreen(repository: repo, sessionId: id),
+      ),
+    );
+    if (mounted) nav.pop(home ?? true);
   }
 
   /// PRAC-03e: kết thúc khi chưa đạt hết các mốc.
@@ -498,7 +512,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
     );
     // Nút quay lại của máy cũng là kết thúc, để không bỏ dở phiên đã có câu nói.
     return PopScope<bool>(
-      canPop: _turns.isEmpty && !_sending,
+      canPop: _sessionId == null,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _end();
       },
@@ -755,7 +769,6 @@ class _Hint extends StatelessWidget {
   }
 }
 
-/// Bong bóng hội thoại. [ok] khác null thì vẽ chấm: true xanh, false vàng.
 /// Chấm cạnh câu nói: đang chấm, ổn (xanh), có góp ý (vàng), chưa chấm được.
 /// Mỗi trạng thái có biểu tượng riêng, không chỉ khác màu (WCAG 1.4.1).
 enum _Grade {
@@ -781,6 +794,7 @@ enum _Grade {
   const _Grade(this.color, this.icon, this.label, this.hint);
 }
 
+/// Bong bóng hội thoại. [grade] khác null thì vẽ chấm cạnh câu.
 class _Bubble extends StatelessWidget {
   final String text;
   final bool fromUser;

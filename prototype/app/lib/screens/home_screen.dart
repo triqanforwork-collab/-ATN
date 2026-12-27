@@ -68,7 +68,11 @@ class _HomeScreenState extends State<HomeScreen> {
             ScenarioDetailScreen(repository: _repo, scenarioId: scenario.id),
       ),
     );
-    if (finished == true) widget.onSessionFinished?.call();
+    if (finished != true || !mounted) return;
+    // Mở từ danh sách "Tất cả" thì đóng cả danh sách, về đúng trang chủ.
+    final home = ModalRoute.of(context);
+    Navigator.of(context).popUntil((route) => route == home);
+    widget.onSessionFinished?.call();
   }
 
   /// HOME-02: gợi ý lên trình độ khi điểm cao ổn định.

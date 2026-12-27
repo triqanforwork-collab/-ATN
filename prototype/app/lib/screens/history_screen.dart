@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
+import '../data/api.dart';
 import '../data/mock_repository.dart';
 import '../models/labels.dart';
 import '../models/learning.dart';
-import '../models/scenario.dart';
-import '../models/user_profile.dart';
+import '../models/session.dart';
 import 'common_widgets.dart';
 import 'learning_path_screen.dart';
 import 'lesson_screens.dart';
@@ -25,13 +25,8 @@ class HistoryScreen extends StatelessWidget {
     required this.onStartPractice,
   });
 
-  Future<(UserProfile, List<Scenario>)> _load() async =>
-      (await repository.getUserProfile(), await repository.getScenarios());
-
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
     return SafeArea(
       child: DefaultTabController(
         length: 2,
@@ -49,7 +44,10 @@ class HistoryScreen extends StatelessWidget {
             Expanded(
               child: TabBarView(
                 children: [
-                  _sessionsTab(textTheme),
+                  _SessionHistory(
+                    repository: repository,
+                    onStartPractice: onStartPractice,
+                  ),
                   _ReviewHistory(repository: repository),
                 ],
               ),
@@ -59,129 +57,125 @@ class HistoryScreen extends StatelessWidget {
       ),
     );
   }
+}
 
-  void _openSummary(BuildContext context, SessionHistoryItem h, Scenario s) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => SummaryScreen(
-          repository: repository,
-          scenario: s,
-          mode: PracticeMode.values.byName(h.mode),
-          turns: h.turns,
-          completedMilestones: h.summary.milestonesCompleted.toSet(),
-          past: h,
-        ),
+/// Tab "Phiên hội thoại": các phiên đã kết thúc, lấy từ máy chủ. Xu hướng lỗi
+/// (FR-SUM-06) thêm vào đây khi có hồ sơ lỗi (PB-39).
+class _SessionHistory extends StatefulWidget {
+  final MockRepository repository;
+  final VoidCallback onStartPractice;
+  const _SessionHistory({
+    required this.repository,
+    required this.onStartPractice,
+  });
+
+  @override
+  State<_SessionHistory> createState() => _SessionHistoryState();
+}
+
+class _SessionHistoryState extends State<_SessionHistory> {
+  late Future<List<SessionItem>> _future = widget.repository.getSessions();
+
+  void _open(SessionItem s) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => SummaryScreen(
+        repository: widget.repository,
+        sessionId: s.id,
+        past: true,
       ),
-    );
-  }
+    ),
+  );
 
-  Widget _sessionsTab(TextTheme textTheme) {
-    return FutureBuilder<(UserProfile, List<Scenario>)>(
-      future: _load(),
-      builder: (context, snapshot) {
-        if (!snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        final (profile, scenarios) = snapshot.data!;
-        final byId = {for (final s in scenarios) s.id: s};
+  @override
+  Widget build(BuildContext context) => FutureBuilder<List<SessionItem>>(
+    future: _future,
+    builder: (context, snapshot) => switch (snapshot) {
+      AsyncSnapshot(connectionState: != ConnectionState.done) => const Center(
+        child: CircularProgressIndicator(),
+      ),
+      AsyncSnapshot(:final error?) => _message(
+        'Chưa tải được lịch sử',
+        error is ApiException ? error.message : 'Bạn thử lại sau nhé.',
+        'Thử lại',
+        () => setState(() {
+          _future = widget.repository.getSessions();
+        }),
+      ),
+      AsyncSnapshot(data: final sessions?) when sessions.isNotEmpty => _list(
+        sessions,
+      ),
+      _ => _message(
+        'Bạn chưa luyện phiên nào',
+        'Các phiên đã luyện sẽ hiện ở đây.',
+        'Chọn tình huống',
+        widget.onStartPractice,
+      ),
+    },
+  );
 
-        if (repository.isNewUser || profile.history.isEmpty) {
-          return ListView(
-            padding: const EdgeInsets.all(20),
-            children: [
-              const SizedBox(height: 40),
-              EmptyState(
-                title: 'Bạn chưa luyện phiên nào',
-                message: 'Các phiên đã luyện và xu hướng lỗi sẽ hiện ở đây.',
-                actionLabel: 'Chọn tình huống',
-                onAction: onStartPractice,
-              ),
-            ],
-          );
-        }
+  Widget _message(String title, String text, String action, VoidCallback go) =>
+      ListView(
+        padding: const EdgeInsets.fromLTRB(20, 60, 20, 20),
+        children: [
+          EmptyState(
+            title: title,
+            message: text,
+            actionLabel: action,
+            onAction: go,
+          ),
+        ],
+      );
 
-        final avg = profile.history.isEmpty
-            ? 0
-            : profile.history.fold(0, (n, h) => n + h.avgScore) ~/
-                  profile.history.length;
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+  Widget _list(List<SessionItem> sessions) {
+    final textTheme = Theme.of(context).textTheme;
+    final scores = sessions.map((s) => s.score).nonNulls;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+      children: [
+        HeroCard(
+          eyebrow: 'Tổng quan',
+          title: '${sessions.length} phiên đã luyện',
+          body: scores.isEmpty
+              ? 'Chưa phiên nào có điểm'
+              : 'Điểm trung bình '
+                    '${(scores.reduce((a, b) => a + b) / scores.length).round()}'
+                    '/100',
+        ),
+        SectionGroup(
+          title: 'Các phiên đã luyện',
           children: [
-            HeroCard(
-              eyebrow: 'Tổng quan',
-              title: '${profile.history.length} phiên đã luyện',
-              body: 'Điểm trung bình $avg/100',
-            ),
-            SectionGroup(
-              title: 'Xu hướng lỗi · 4 tuần gần đây',
-              children: [
-                for (final t in profile.errorTrend)
-                  GroupTile(
-                    icon: t.to < t.from
-                        ? Icons.trending_down
-                        : t.to > t.from
-                        ? Icons.trending_up
-                        : Icons.trending_flat,
-                    iconColor: t.to > t.from
-                        ? AppColors.errorRed
-                        : AppColors.primaryGreen,
-                    title: Labels.errorType(t.type),
-                    subtitle: '${t.from} → ${t.to} lỗi',
-                    trailing: Text(
-                      t.to < t.from
-                          ? 'giảm ${t.from - t.to}'
-                          : t.to > t.from
-                          ? 'tăng ${t.to - t.from}'
-                          : 'giữ nguyên',
-                      style: textTheme.labelMedium?.copyWith(
-                        color: t.to < t.from
-                            ? AppColors.primaryGreen
-                            : t.to > t.from
-                            ? AppColors.errorRed
-                            : AppColors.textMuted,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            SectionGroup(
-              title: 'Các phiên đã luyện',
-              children: [
-                for (final h in profile.history)
-                  GroupTile(
-                    icon: Icons.forum_outlined,
-                    title: byId[h.scenarioId]?.titleVi ?? h.scenarioId,
-                    subtitle: '${Labels.date(h.date)} · ${Labels.mode(h.mode)}',
-                    onTap: byId[h.scenarioId] == null
-                        ? null
-                        : () => _openSummary(context, h, byId[h.scenarioId]!),
-                    trailing: Row(
+            for (final s in sessions)
+              GroupTile(
+                icon: Icons.forum_outlined,
+                title: s.titleVi,
+                subtitle:
+                    '${Labels.day(s.endedAt)} · ${Labels.mode(s.mode.name)}',
+                onTap: () => _open(s),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              '${h.avgScore}',
-                              style: textTheme.titleLarge?.copyWith(
-                                color: AppColors.primaryGreen,
-                              ),
-                            ),
-                            Text('điểm', style: textTheme.bodySmall),
-                          ],
+                        Text(
+                          s.score == null ? '–' : '${s.score}',
+                          style: textTheme.titleLarge?.copyWith(
+                            color: AppColors.primaryGreen,
+                          ),
                         ),
-                        const Icon(
-                          Icons.chevron_right,
-                          color: AppColors.textMuted,
+                        Text(
+                          s.score == null ? 'chưa có điểm' : 'điểm',
+                          style: textTheme.bodySmall,
                         ),
                       ],
                     ),
-                  ),
-              ],
-            ),
+                    const Icon(Icons.chevron_right, color: AppColors.textMuted),
+                  ],
+                ),
+              ),
           ],
-        );
-      },
+        ),
+      ],
     );
   }
 }

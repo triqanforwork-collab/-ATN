@@ -80,6 +80,19 @@ void main() {
     expect(selected(tester, 'Chế độ mô phỏng thực tế'), isFalse);
   });
 
+  testWidgets('Luyện xong bấm Về trang chủ: đóng cả danh sách Tất cả', (
+    tester,
+  ) async {
+    await openHome(tester);
+    await tap(tester, 'Tất cả (15)');
+    await tap(tester, 'Gọi món ở nhà hàng');
+    final detail = tester.element(find.text('Chi tiết tình huống'));
+    Navigator.of(detail).pop(true); // như khi màn tổng kết trả về
+    await tester.pumpAndSettle();
+    expect(find.text('Hôm nay luyện gì?'), findsOneWidget);
+    expect(find.text('Tất cả tình huống'), findsNothing);
+  });
+
   testWidgets('Lỗi thì báo và thử lại được: trang chủ, chi tiết', (
     tester,
   ) async {

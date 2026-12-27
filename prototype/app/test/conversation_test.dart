@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:speaking_practice_prototype/core/theme/app_theme.dart';
 import 'package:speaking_practice_prototype/data/mock_repository.dart';
@@ -52,6 +53,7 @@ void main() {
   late Object? result;
 
   setUp(() async {
+    SharedPreferences.setMockInitialValues({});
     server = FakeServer();
     repo = server.repository();
     recorder = FakeRecorder();
@@ -272,7 +274,18 @@ void main() {
     await say(tester);
     expect(find.text('Bạn đã hoàn thành cả 5 mốc!'), findsOneWidget);
     expect(find.text('5/5'), findsOneWidget);
-    await tester.tap(find.text('Kết thúc'));
+    // PB-34: mở tổng kết; mất mạng thì thử lại được, chưa về vội.
+    server.ended.add(sampleSummary(scenario: server.scenarios.first));
+    server.error = (0, '', '');
+    await tester.tap(find.text('Xem tổng kết'));
+    await tester.pumpAndSettle();
+    expect(find.text('Chưa lấy được tổng kết'), findsOneWidget);
+    expect(await repo.getPracticeDates(), isEmpty);
+    await tester.tap(find.text('Thử lại'));
+    await tester.pumpAndSettle();
+    expect(find.text('Điểm trung bình 72/100'), findsOneWidget);
+    expect(await repo.getPracticeDates(), hasLength(1));
+    await tester.tap(find.text('Về trang chủ'));
     await tester.pumpAndSettle();
     expect(find.byType(ConversationScreen), findsNothing);
     expect(result, isTrue);
@@ -352,6 +365,70 @@ void main() {
     expect(find.text(heard), findsOneWidget);
   });
 
+  // PB-33: chế độ mô phỏng thực tế.
+  testWidgets('Mô phỏng: lúc nói không hiện chấm hay góp ý, vẫn đếm mốc; tổng '
+      'kết có đủ lượt, bấm từng lượt xem được góp ý', (tester) async {
+    final errors = [
+      {
+        'span': 'table',
+        'correction': 'a table',
+        'type': 'article',
+        'explanation_vi': 'Danh từ số ít cần mạo từ.',
+      },
+    ];
+    final graded = sampleFeedback(
+      ok: false,
+      errors: errors,
+      milestones: ['m1'],
+    );
+    server.turns.addAll([
+      sampleTurn(1, heard, reply),
+      sampleTurn(2, 'Thank you.', 'Here is the menu.'),
+    ]);
+    server.feedback[1] = graded; // lượt 2 không chấm được
+    await open(tester, mode: PracticeMode.simulation);
+    await say(tester);
+    await say(tester);
+    expect(find.text('1/5'), findsOneWidget);
+    expect(server.paths, contains('/turns/1/feedback'));
+    final dots = find.byWidgetPredicate(
+      (w) => '${w.key}'.contains('dot-'),
+      description: 'chấm cạnh câu',
+    );
+    expect(dots, findsNothing);
+    expect(find.textContaining('Bấm chấm'), findsNothing);
+    await tester.tap(find.text(heard));
+    await tester.pumpAndSettle();
+    expect(find.text('Góp ý câu của bạn'), findsNothing);
+
+    server.ended.add(
+      sampleSummary(
+        mode: 'simulation',
+        scenario: server.scenarios.first,
+        milestones: ['m1'],
+        turns: [
+          {...sampleTurn(1, heard, reply), 'feedback': graded},
+          {...sampleTurn(2, 'Thank you.', 'Here…'), 'feedback': null},
+        ],
+      ),
+    );
+    await tester.tap(find.text('Kết thúc'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kết thúc').last); // mới 1/5 mốc nên hỏi lại
+    await tester.pumpAndSettle();
+    expect(find.text('Lượt 1 · có góp ý'), findsOneWidget);
+    expect(find.text('Lượt 2 · chưa chấm được'), findsOneWidget);
+    expect(find.textContaining('chưa chấm được 1/2 câu'), findsOneWidget);
+    await tester.tap(find.text('Lượt 1 · có góp ý'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mạo từ · Danh từ số ít cần mạo từ.'), findsOneWidget);
+    await tester.tapAt(const Offset(200, 5));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Luyện lại'));
+    await tester.pumpAndSettle();
+    expect(result, isFalse);
+  });
+
   testWidgets('Chưa bắt đầu được phiên thì báo và thử lại', (tester) async {
     server.error = (503, 'db_unavailable', 'Máy chủ chưa sẵn sàng.');
     await open(tester);
@@ -360,8 +437,13 @@ void main() {
     await tester.tap(find.text('Thử lại'));
     await tester.pumpAndSettle();
     expect(find.text('Giữ để nói'), findsOneWidget);
-    await tester.tap(find.text('Kết thúc')); // chưa nói câu nào
+    // Chưa nói câu nào mà thoát bằng nút quay lại của máy: không có tổng kết,
+    // máy chủ được báo để xóa phiên.
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.byType(ConversationScreen), findsNothing);
+    expect(find.text('mở'), findsOneWidget);
+    expect(server.paths.last, '/sessions/31/end');
+    expect(await repo.getPracticeDates(), isEmpty);
+    expect(result, isNull);
   });
 }

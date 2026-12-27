@@ -1,5 +1,5 @@
-"""PB-26, PB-27, PB-28, PB-30: kiểm tra danh sách tình huống và một lượt nói, từ gửi tệp ghi âm tới lấy góp ý, kể cả lúc
-AI hỏng rồi thử lại. Chạy khi `docker compose up` đang bật:
+"""PB-26, PB-27, PB-28, PB-30, PB-33, PB-34: kiểm tra danh sách tình huống, một lượt nói từ gửi tệp ghi âm tới lấy góp ý,
+kể cả lúc AI hỏng rồi thử lại, và tổng kết phiên. Chạy khi `docker compose up` đang bật:
 
     docker compose exec backend python tests/test_conversation.py
 
@@ -81,8 +81,8 @@ def graded(turn: str, errors=(), label="relevant", used=(), milestones=()) -> di
             "vocab": {"used": list(used)}, "milestones_reached": list(milestones), "praise_vi": "Bạn nói rõ ý."}
 
 
-def error(span: str, correction: str, affects_meaning: bool) -> dict:
-    return {"span": span, "correction": correction, "type": "other", "needs_context": False,
+def error(span: str, correction: str, affects_meaning: bool, kind="other") -> dict:
+    return {"span": span, "correction": correction, "type": kind, "needs_context": False,
             "affects_meaning": affects_meaning, "explanation_vi": "Giải thích."}
 
 
@@ -141,7 +141,9 @@ async def main() -> None:
                       for email in ("mot@example.com", "hai@example.com")]
 
     # 1. Chưa đăng nhập thì không ai vào được.
-    for r in (await api.get("/scenarios"), await api.get("/scenarios/restaurant_order"), await start(), await speak(1, 1), await api.get("/turns/1/feedback"), await retry(1)):
+    for r in (await api.get("/scenarios"), await api.get("/scenarios/restaurant_order"), await start(), await speak(1, 1),
+              await api.get("/turns/1/feedback"), await retry(1), await api.post("/sessions/1/end"),
+              await api.get("/sessions"), await api.get("/sessions/1")):
         failed(r, 401, "unauthorized")
     app.dependency_overrides[current_user] = lambda: me  # từ đây bài kiểm tra tự chọn người gọi
     me = learner
@@ -488,7 +490,88 @@ async def main() -> None:
     await feedback((await speak(session, 1)).json()["turn_id"])
     assert system(dict(calls)["roleplay"]) == "BAN 2 Waiter" and system(dict(calls)["analysis"]) == "BAN 2"
 
-    # 19. Log có nguyên nhân lỗi nhưng không có câu nói của người học và không có khóa API.
+    # 19. Tổng kết một phiên mô phỏng: năm lượt, trong đó lượt 3 không chấm được, lượt 5 còn đang xử lý khi bấm Kết thúc.
+    await sql("UPDATE scenarios SET target_vocab = %s WHERE id = 'restaurant_order'", vocab)
+    r = await start(mode="simulation")
+    session = r.json()["session_id"]
+    tense, article = error("go", "is coming", True, "tense"), error("reservation", "a reservation", False, "article")
+
+    async def say(no: int, whisper: dict, analysis) -> httpx2.Response:
+        answers.update({"whisper": whisper, "roleplay": "Sure.", "analysis": analysis})
+        return await speak(session, no)
+
+    fixed1 = "Yes, I have a reservation. My wife is coming with me."
+    analysis1 = graded(turn1, [article, tense], milestones=["m2"])
+    analysis1["grammar"]["corrected"] = fixed1
+    slow = heard(turn3)
+    for word in slow["words"][5:]:  # như lượt 3 ở mục 8: 80 từ/phút, một lần ngừng dài
+        word["start"], word["end"] = word["start"] + 2, word["end"] + 2
+    for no, whisper, analysis in ((1, heard(turn1), analysis1), (2, heard(turn2), graded(turn2, label="off_topic")),
+                                  (3, heard(turn6), down), (4, heard("I like football too."), graded("I like football too."))):
+        await feedback((await say(no, whisper, analysis)).json()["turn_id"])
+    failed(await api.get(f"/sessions/{session}"), 404, "not_found")  # chưa kết thúc thì chưa có tổng kết
+    gates |= {"roleplay": asyncio.Event(), "analysis": asyncio.Event()}
+    calls.clear()
+    last = asyncio.create_task(say(5, slow, graded(turn3, [error("see", "to see", False, "tense")], "partially_relevant",
+                                                   milestones=["m1", "m2"])))
+    await until(lambda: len(calls) == 3)
+    ends = [asyncio.create_task(api.post(f"/sessions/{session}/end")) for _ in range(2)]  # bấm hai lần liền
+    await asyncio.sleep(0.05)
+    gates.pop("roleplay").set()
+    assert (await last).status_code == 201
+    await asyncio.sleep(0.05)
+    assert not any(job.done() for job in ends), "phải chờ lượt cuối chấm xong"
+    gates.pop("analysis").set()
+    r, again = [await job for job in ends]
+    assert r.status_code == 200 and again.json() == r.json(), r.text
+    done = r.json()
+    #     Tính tay trên bốn lượt chấm được (1, 2, 4, 5):
+    #     ngữ pháp  2, 0, 0, 1 lỗi              -> (50 + 100 + 100 + 75) / 4 = 81,25 -> 81
+    #     phù hợp   đúng, lạc đề, đúng, một phần -> (100 + 0 + 100 + 50) / 4  = 62,5  -> 63
+    #     từ vựng   reservation, menu, bill trên 5 từ mục tiêu                -> 60
+    #     trôi chảy lượt 1: 120 từ/phút -> 100; lượt 5: 80 - 10 (một lần ngừng) = 70; lượt 2, 4 quá ngắn -> 85
+    #     trung bình (81 + 63 + 60 + 85) / 4 = 72,25 -> 72
+    assert done["scores"] == {"overall": 72, "grammar": 81, "relevance": 63, "vocab": 60, "fluency": 85}, done["scores"]
+    assert done["top_errors"] == [{"type": "tense", "count": 2, "example": "go → is coming"},
+                                  {"type": "article", "count": 1, "example": "reservation → a reservation"}]
+    assert done["milestones_completed"] == ["m1", "m2"]
+    assert done["sentences_to_retry"] == [{"original": turn1, "suggested": fixed1}, {"original": turn3, "suggested": turn3}]
+    #     Đủ năm lượt đã nói; góp ý giống hệt khi hỏi từng lượt; lượt không chấm được thì để trống.
+    assert [(t["turn_no"], t["feedback"] is None) for t in done["turns"]] == [(1, False), (2, False), (3, True), (4, False), (5, False)]
+    for t in done["turns"]:
+        r = await feedback(t["turn_id"])
+        assert r.json() == t["feedback"] if t["feedback"] else r.status_code == 503
+    assert done["mode"] == "simulation" and done["scenario"]["target_vocab"] == vocab and "ai_facts" not in done["scenario"]
+
+    #     Mở lại từ lịch sử: vẫn vậy, kể cả khi tình huống đã sửa. Hôm nay được tính một ngày học.
+    await sql("UPDATE scenarios SET title_vi = 'Tên mới', target_vocab = '{new}' WHERE id = 'restaurant_order'")
+    assert (await api.get(f"/sessions/{session}")).json() == done
+    newest = (await api.get("/sessions")).json()[0]
+    assert newest == {"session_id": session, "title_vi": done["scenario"]["title_vi"], "mode": "simulation",
+                      "ended_at": done["ended_at"], "score": 72}, newest
+    assert await sql("SELECT count(*) AS n FROM study_days WHERE user_id = %s", learner["id"]) == [{"n": 1}]
+    failed(await speak(session, 6), 409, "session_ended")
+    #     Người khác không xem, không kết thúc hộ được.
+    me = other
+    assert (await api.get("/sessions")).json() == []
+    failed(await api.get(f"/sessions/{session}"), 404, "not_found")
+    failed(await api.post(f"/sessions/{session}/end"), 404, "not_found")
+    me = learner
+
+    #     Không lượt nào chấm được thì không có điểm nào, không phải 0 điểm.
+    session = (await start()).json()["session_id"]
+    await feedback((await say(1, heard(turn6), down)).json()["turn_id"])
+    done = (await api.post(f"/sessions/{session}/end")).json()
+    assert set(done["scores"].values()) == {None} and done["top_errors"] == done["sentences_to_retry"] == [], done
+    assert len(done["turns"]) == 1 and (await api.get("/sessions")).json()[0]["score"] is None
+    #     Chưa nói câu nào: không có tổng kết, phiên bị xóa.
+    session = (await start()).json()["session_id"]
+    r = await api.post(f"/sessions/{session}/end")
+    assert (r.status_code, r.content) == (204, b""), r.text
+    assert await sql("SELECT id FROM sessions WHERE id = %s", session) == []
+    failed(await api.post(f"/sessions/{session}/end"), 404, "not_found")
+
+    # 20. Log có nguyên nhân lỗi nhưng không có câu nói của người học và không có khóa API.
     text = log.getvalue()
     for reason in ("Invalid API Key", "ReadTimeout", "LocalProtocolError", "HTTP 429", "JSON sai schema", "CheckViolation"):
         assert reason in text, reason

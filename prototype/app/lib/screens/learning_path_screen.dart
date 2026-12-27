@@ -4,7 +4,6 @@ import '../core/theme/app_colors.dart';
 import '../data/mock_repository.dart';
 import '../models/labels.dart';
 import '../models/learning.dart';
-import '../models/user_profile.dart';
 import 'common_widgets.dart';
 import 'lesson_screens.dart';
 import 'vocab_path_screen.dart';
@@ -23,8 +22,7 @@ class LearningPathScreen extends StatefulWidget {
 class _PathData {
   final LearningPath path;
   final Map<String, int> progress;
-  final UserProfile profile;
-  const _PathData(this.path, this.progress, this.profile);
+  const _PathData(this.path, this.progress);
 }
 
 class _LearningPathScreenState extends State<LearningPathScreen> {
@@ -35,7 +33,6 @@ class _LearningPathScreenState extends State<LearningPathScreen> {
   Future<_PathData> _load() async => _PathData(
     await _repo.getLearningPath(),
     await _repo.getLearningProgress(),
-    await _repo.getUserProfile(),
   );
 
   /// Mở màn con rồi tải lại tiến độ khi quay về.
@@ -127,9 +124,9 @@ class _LearningPathScreenState extends State<LearningPathScreen> {
   }
 
   Widget _grammarTab(_PathData d) {
-    final errorCount = {
-      for (final e in d.profile.errorProfile) e.type: e.count,
-    };
+    // Số lỗi theo loại, để đánh dấu chủ điểm hay sai. Để trống tới khi có hồ sơ
+    // lỗi thật từ máy chủ (PB-39).
+    const errorCount = <String, int>{};
     final topics = d.path.grammarLevels.fold(0, (n, l) => n + l.topics.length);
 
     List<Widget> topicRows(

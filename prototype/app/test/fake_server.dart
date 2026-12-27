@@ -45,6 +45,34 @@ Map<String, dynamic> sampleFeedback({
   'milestones_reached': milestones,
 };
 
+/// Một phiên đã kết thúc, đúng dạng của `GET /sessions/{id}`.
+Map<String, dynamic> sampleSummary({
+  int id = 31,
+  String mode = 'practice',
+  required Map<String, dynamic> scenario,
+  Map<String, int?> scores = const {
+    'overall': 72,
+    'grammar': 81,
+    'relevance': 63,
+    'vocab': 60,
+    'fluency': 85,
+  },
+  List<Map<String, Object>> topErrors = const [],
+  List<String> milestones = const [],
+  List<Map<String, String>> retries = const [],
+  List<Map<String, dynamic>> turns = const [],
+}) => {
+  'session_id': id,
+  'mode': mode,
+  'ended_at': '2026-12-27T05:00:00Z',
+  'scenario': scenario,
+  'scores': scores,
+  'top_errors': topErrors,
+  'milestones_completed': milestones,
+  'sentences_to_retry': retries,
+  'turns': turns,
+};
+
 /// Máy chủ giả: trả lời đúng dạng của máy chủ thật (backend/app/) và ghi lại các
 /// lời gọi. Đặt [error] để lời gọi kế tiếp hỏng.
 class FakeServer {
@@ -80,6 +108,10 @@ class FakeServer {
   /// Góp ý theo mã lượt: null là đang chấm, không có trong bảng là không chấm
   /// được.
   final Map<int, Map<String, dynamic>?> feedback = {};
+
+  /// Các phiên đã kết thúc, mới nhất trước ([sampleSummary]). Kết thúc phiên
+  /// không có trong bảng này là phiên chưa có câu nói nào.
+  final List<Map<String, dynamic>> ended = [];
 
   /// Máy chủ thật không trả lời tức thì: màn hình kịp vẽ trạng thái đang chờ.
   Duration delay = Duration.zero;
@@ -151,7 +183,17 @@ class FakeServer {
         user = {...user, ...body, 'survey_done': true};
         return _json(200, user);
     }
-    if (path == '/sessions') return _json(201, {'session_id': 31});
+    if (path == '/sessions') {
+      if (r.method == 'POST') return _json(201, {'session_id': 31});
+      return _json(200, [
+        for (final s in ended)
+          {
+            for (final key in ['session_id', 'mode', 'ended_at']) key: s[key],
+            'title_vi': (s['scenario'] as Map)['title_vi'],
+            'score': (s['scores'] as Map)['overall'],
+          },
+      ]);
+    }
     if (path.endsWith('/turns') || path.endsWith('/retry')) {
       switch (turns.removeAt(0)) {
         case (final int status, final String code):
@@ -176,6 +218,12 @@ class FakeServer {
       }
       final f = feedback[id];
       return f == null ? http.Response('', 202) : _json(200, f);
+    }
+    if (RegExp(r'^/sessions/(\d+)(/end)?$').firstMatch(path) case final m?) {
+      final found = ended
+          .where((s) => '${s['session_id']}' == m[1])
+          .firstOrNull;
+      return found == null ? http.Response('', 204) : _json(200, found);
     }
     if (path == '/scenarios') {
       return _json(200, [

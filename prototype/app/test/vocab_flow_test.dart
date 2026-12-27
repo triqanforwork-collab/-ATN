@@ -13,6 +13,8 @@ import 'package:speaking_practice_prototype/screens/history_screen.dart';
 import 'package:speaking_practice_prototype/screens/vocab_path_screen.dart';
 import 'package:speaking_practice_prototype/screens/vocab_step_screens.dart';
 
+import 'fake_server.dart';
+
 // PB-62: lộ trình từ vựng, học thẻ, luyện tập, nghe viết.
 void main() {
   late List<MethodCall> tts;
@@ -47,11 +49,13 @@ void main() {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    repo = MockRepository();
+    final server = FakeServer();
+    repo = server.repository();
     await tester.runAsync(() async {
+      // Màn Lịch sử hỏi máy chủ các phiên đã luyện nên cần đăng nhập.
+      await repo.saveSession(await server.api.login('a', 'b'));
       final path = await repo.getLearningPath();
       a1 = path.vocabLessons.where((l) => l.level == 'A1').toList();
-      await repo.getUserProfile();
     });
     await tester.pumpWidget(
       MaterialApp(

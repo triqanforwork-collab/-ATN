@@ -201,6 +201,26 @@ class Api {
     return body.isEmpty ? null : TurnFeedback.fromJson(body);
   }
 
+  // --- Tổng kết và lịch sử (backend/app/summary.py) ---
+
+  /// Kết thúc phiên, lấy tổng kết; null là phiên chưa có câu nói nào. Máy chủ
+  /// chờ chấm xong các lượt cuối nên có thể lâu như một lượt nói.
+  Future<SessionSummary?> endSession(String token, int sessionId) async {
+    final path = '/sessions/$sessionId/end';
+    final body = await _call('POST', path, null, token, _turnTimeout);
+    return body.isEmpty ? null : SessionSummary.fromJson(body);
+  }
+
+  /// Các phiên đã kết thúc, mới nhất trước.
+  Future<List<SessionItem>> sessions(String token) async => [
+    for (final s
+        in await _send(_request('GET', '/sessions', null), token) as List)
+      SessionItem.fromJson(s as Map<String, dynamic>),
+  ];
+
+  Future<SessionSummary> session(String token, int id) async =>
+      SessionSummary.fromJson(await _call('GET', '/sessions/$id', null, token));
+
   AuthSession _session(Map<String, dynamic> body) => AuthSession.fromServer(
     body['token'] as String,
     body['user'] as Map<String, dynamic>,

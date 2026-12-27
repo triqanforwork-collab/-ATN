@@ -231,7 +231,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     // còn. PB-48 gọi DELETE /me; chưa có thì chưa được đưa cho người dùng thật.
     await _repo.resetLearning();
     await _repo.logout();
-    _repo.isNewUser = false;
     nav.pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => LoginScreen(repository: _repo)),
       (_) => false,

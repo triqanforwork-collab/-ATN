@@ -36,7 +36,6 @@ void main() {
     final repo = MockRepository();
     await tester.runAsync(() async {
       await repo.getLearningPath();
-      await repo.getUserProfile();
     });
     await tester.pumpWidget(
       MaterialApp(

@@ -110,10 +110,7 @@ class _SurveyScreenState extends State<SurveyScreen> {
     }
     // Lần đầu làm khảo sát mới là người mới; làm lại từ Cài đặt thì giữ lịch sử.
     final firstTime = _last == null;
-    if (firstTime) {
-      repo.isNewUser = true;
-      await repo.resetLearning();
-    }
+    if (firstTime) await repo.resetLearning();
     // Đồng ý xử lý dữ liệu chỉ hỏi một lần, ngay sau khảo sát lần đầu. Chọn
     // "Để sau" thì vẫn vào trang chủ; khi bấm luyện sẽ hỏi lại, vì chưa đồng ý
     // thì không được gửi giọng nói đi (UR-05).

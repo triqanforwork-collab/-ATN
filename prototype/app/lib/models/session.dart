@@ -1,3 +1,5 @@
+import 'scenario.dart';
+
 /// Một lỗi ngữ pháp phát hiện trong lượt nói của người học.
 class GrammarError {
   final String span;
@@ -107,31 +109,22 @@ class Turn {
   }
 }
 
-/// Điểm trung bình 4 tiêu chí ở màn tổng kết (thang 0–100).
+/// Điểm 0–100 của một phiên. null là không có gì để chấm (AI không chấm được
+/// lượt nào, câu nào cũng quá ngắn để đo tốc độ), không phải 0 điểm.
 class SummaryScores {
-  final int grammar;
-  final int relevance;
-  final int vocab;
-  final int fluency;
+  /// Trung bình các tiêu chí có điểm, máy chủ tính sẵn.
+  final int? overall;
+  final int? grammar;
+  final int? relevance;
+  final int? vocab;
+  final int? fluency;
 
-  const SummaryScores({
-    required this.grammar,
-    required this.relevance,
-    required this.vocab,
-    required this.fluency,
-  });
-
-  /// Điểm trung bình 4 tiêu chí, làm tròn xuống.
-  int get average => (grammar + relevance + vocab + fluency) ~/ 4;
-
-  factory SummaryScores.fromJson(Map<String, dynamic> json) {
-    return SummaryScores(
-      grammar: json['grammar'] as int,
-      relevance: json['relevance'] as int,
-      vocab: json['vocab'] as int,
-      fluency: json['fluency'] as int,
-    );
-  }
+  SummaryScores.fromJson(Map<String, dynamic> json)
+    : overall = json['overall'] as int?,
+      grammar = json['grammar'] as int?,
+      relevance = json['relevance'] as int?,
+      vocab = json['vocab'] as int?,
+      fluency = json['fluency'] as int?;
 }
 
 /// Một loại lỗi lặp lại nhiều trong phiên hội thoại.
@@ -140,19 +133,10 @@ class TopError {
   final int count;
   final String example;
 
-  const TopError({
-    required this.type,
-    required this.count,
-    required this.example,
-  });
-
-  factory TopError.fromJson(Map<String, dynamic> json) {
-    return TopError(
-      type: json['type'] as String,
-      count: json['count'] as int,
-      example: json['example'] as String,
-    );
-  }
+  TopError.fromJson(Map<String, dynamic> json)
+    : type = json['type'] as String,
+      count = json['count'] as int,
+      example = json['example'] as String;
 }
 
 /// Cặp câu gốc và câu gợi ý nên nói lại ở phần tổng kết.
@@ -160,47 +144,55 @@ class SentenceRetry {
   final String original;
   final String suggested;
 
-  const SentenceRetry({
-    required this.original,
-    required this.suggested,
-  });
-
-  factory SentenceRetry.fromJson(Map<String, dynamic> json) {
-    return SentenceRetry(
-      original: json['original'] as String,
-      suggested: json['suggested'] as String,
-    );
-  }
+  SentenceRetry.fromJson(Map<String, dynamic> json)
+    : original = json['original'] as String,
+      suggested = json['suggested'] as String;
 }
 
-/// Tổng kết sau khi kết thúc phiên hội thoại.
+/// Tổng kết một phiên đã kết thúc (`POST /sessions/{id}/end` và
+/// `GET /sessions/{id}` trả về cùng một dạng).
 class SessionSummary {
+  final PracticeMode mode;
+  final DateTime endedAt;
+
+  /// Tình huống lúc bắt đầu phiên, không phải bản đang có trên danh sách.
+  final Scenario scenario;
   final SummaryScores scores;
   final List<TopError> topErrors;
-  final List<String> milestonesCompleted;
+  final Set<String> milestonesCompleted;
   final List<SentenceRetry> sentencesToRetry;
-  final String overallCommentVi;
+  final List<Turn> turns;
 
-  const SessionSummary({
-    required this.scores,
-    required this.topErrors,
-    required this.milestonesCompleted,
-    required this.sentencesToRetry,
-    required this.overallCommentVi,
-  });
-
-  factory SessionSummary.fromJson(Map<String, dynamic> json) {
-    return SessionSummary(
-      scores: SummaryScores.fromJson(json['scores'] as Map<String, dynamic>),
-      topErrors: (json['top_errors'] as List)
-          .map((item) => TopError.fromJson(item as Map<String, dynamic>))
-          .toList(),
-      milestonesCompleted:
-          List<String>.from(json['milestones_completed'] as List),
-      sentencesToRetry: (json['sentences_to_retry'] as List)
-          .map((item) => SentenceRetry.fromJson(item as Map<String, dynamic>))
-          .toList(),
-      overallCommentVi: json['overall_comment_vi'] as String,
-    );
-  }
+  SessionSummary.fromJson(Map<String, dynamic> json)
+    : mode = PracticeMode.values.byName(json['mode'] as String),
+      endedAt = DateTime.parse(json['ended_at'] as String).toLocal(),
+      scenario = Scenario.fromJson(json['scenario'] as Map<String, dynamic>),
+      scores = SummaryScores.fromJson(json['scores'] as Map<String, dynamic>),
+      topErrors = _list(json['top_errors'], TopError.fromJson),
+      milestonesCompleted = Set.from(json['milestones_completed'] as List),
+      sentencesToRetry = _list(
+        json['sentences_to_retry'],
+        SentenceRetry.fromJson,
+      ),
+      turns = _list(json['turns'], Turn.fromJson);
 }
+
+/// Một dòng trong lịch sử (`GET /sessions`).
+class SessionItem {
+  final int id;
+  final String titleVi;
+  final PracticeMode mode;
+  final DateTime endedAt;
+  final int? score;
+
+  SessionItem.fromJson(Map<String, dynamic> json)
+    : id = json['session_id'] as int,
+      titleVi = json['title_vi'] as String,
+      mode = PracticeMode.values.byName(json['mode'] as String),
+      endedAt = DateTime.parse(json['ended_at'] as String).toLocal(),
+      score = json['score'] as int?;
+}
+
+List<T> _list<T>(Object? json, T Function(Map<String, dynamic>) read) => [
+  for (final item in json as List) read(item as Map<String, dynamic>),
+];

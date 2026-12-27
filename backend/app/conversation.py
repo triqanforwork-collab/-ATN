@@ -6,7 +6,7 @@ Phân tích chạy tiếp ở nền; ứng dụng hỏi kết quả bằng GET /
 import asyncio
 import time
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated, Literal, LiteralString
 
 import psycopg
 from fastapi import APIRouter, FastAPI, Form, Request, Response, UploadFile
@@ -248,39 +248,52 @@ class Feedback(BaseModel):
     milestones_reached: list[str]
 
 
-@router.get("/turns/{turn_id}/feedback", response_model=Feedback)
-async def get_feedback(turn_id: int, user: CurrentUser, db: Db):
-    """Góp ý của một lượt. Ứng dụng hỏi mỗi giây: 202 là đang chấm, 200 là đã có góp ý, 503 là không chấm được."""
-    still_grading = turn_id in grading  # xem trước khi đọc CSDL: vừa chấm xong ở giữa thì lần đọc sau vẫn thấy kết quả
+async def turns_with_feedback(db: Db, where: LiteralString, *params) -> list[dict]:
+    """Các lượt nói kèm góp ý, dùng cho cả một lượt (dưới đây) lẫn cả phiên (summary.py) nên hai nơi luôn hiện giống nhau.
+    Lượt chưa chấm được thì feedback là None."""
     result = await db.execute("""
-        SELECT f.*, t.words_per_minute, t.long_pauses, s.scenario_snapshot->'target_vocab' AS target_vocab,
+        SELECT t.*, f.praise_vi, f.corrected, f.relevance, f.relevance_reason_vi, f.milestones_reached,
+               s.scenario_snapshot->'target_vocab' AS target_vocab,
                ARRAY(SELECT word FROM vocab_usage WHERE turn_id = t.id) AS used_now,
                ARRAY(SELECT v.word FROM vocab_usage v JOIN turns earlier ON earlier.id = v.turn_id
-                     WHERE earlier.session_id = t.session_id AND earlier.turn_no <= t.turn_no) AS used_so_far
+                     WHERE earlier.session_id = t.session_id AND earlier.turn_no <= t.turn_no) AS used_so_far,
+               ARRAY(SELECT jsonb_build_object('span', span, 'correction', correction, 'type', error_type,
+                                               'explanation_vi', explanation_vi)
+                     FROM errors WHERE turn_id = t.id ORDER BY position) AS errors
         FROM turns t JOIN sessions s ON s.id = t.session_id LEFT JOIN feedback f ON f.turn_id = t.id
-        WHERE t.id = %s AND s.user_id = %s""", [turn_id, user["id"]])
-    row = await result.fetchone()
-    if row is None:
-        raise ApiError(404, "not_found", "Không tìm thấy lượt nói này.")
-    if row["raw"] is None:
-        if still_grading:
-            return Response(status_code=202)
-        raise ApiError(503, "llm_unavailable", "Dịch vụ AI đang gặp sự cố nên WeeSay chưa chấm được câu này.")
+        WHERE """ + where + " ORDER BY t.turn_no", params)
+    return [{"turn_id": row["id"], "turn_no": row["turn_no"], "transcript": row["transcript"], "ai_reply": row["ai_reply"],
+             "feedback": None if row["relevance"] is None else shown(row)} for row in await result.fetchall()]
 
-    result = await db.execute("SELECT span, correction, error_type AS type, explanation_vi FROM errors "
-                              "WHERE turn_id = %s ORDER BY position", [turn_id])
-    errors = await result.fetchall()
+
+def shown(row: dict) -> dict:
+    """Góp ý của một lượt ở dạng ứng dụng nhận (Feedback)."""
     return {
         # FR-FB-01: chưa dùng từ mục tiêu hoặc nói chậm thì vẫn xanh.
-        "status": "yellow" if errors or row["relevance"] != "relevant" else "green",
+        "status": "yellow" if row["errors"] or row["relevance"] != "relevant" else "green",
         "praise_vi": row["praise_vi"],
         "corrected": row["corrected"],
-        "errors": errors,
+        "errors": row["errors"],
         "relevance": {"label": row["relevance"], "reason_vi": row["relevance_reason_vi"]},
         # Chưa dùng là chưa dùng lần nào từ đầu phiên tới lượt này.
         "vocab": {"used": [w for w in row["target_vocab"] if w in row["used_now"]],
                   "unused": [w for w in row["target_vocab"] if w not in row["used_so_far"]]},
         # Trống khi câu quá ngắn để đo tốc độ.
-        "fluency": None if row["words_per_minute"] is None else row,
+        "fluency": None if row["words_per_minute"] is None else
+                   {"words_per_minute": row["words_per_minute"], "long_pauses": row["long_pauses"]},
         "milestones_reached": row["milestones_reached"],
     }
+
+
+@router.get("/turns/{turn_id}/feedback", response_model=Feedback)
+async def get_feedback(turn_id: int, user: CurrentUser, db: Db):
+    """Góp ý của một lượt. Ứng dụng hỏi mỗi giây: 202 là đang chấm, 200 là đã có góp ý, 503 là không chấm được."""
+    still_grading = turn_id in grading  # xem trước khi đọc CSDL: vừa chấm xong ở giữa thì lần đọc sau vẫn thấy kết quả
+    turns = await turns_with_feedback(db, "t.id = %s AND s.user_id = %s", turn_id, user["id"])
+    if not turns:
+        raise ApiError(404, "not_found", "Không tìm thấy lượt nói này.")
+    if turns[0]["feedback"]:
+        return turns[0]["feedback"]
+    if still_grading:
+        return Response(status_code=202)
+    raise ApiError(503, "llm_unavailable", "Dịch vụ AI đang gặp sự cố nên WeeSay chưa chấm được câu này.")

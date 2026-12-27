@@ -7,7 +7,7 @@ import psycopg
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app import account, conversation, llm, scenarios
+from app import account, conversation, llm, scenarios, summary
 from app.db import TABLES, Db, create_pool
 from app.errors import HANDLERS, ApiError, log
 from app.seed import seed
@@ -42,6 +42,7 @@ app = FastAPI(title="WeeSay API", lifespan=lifespan, exception_handlers=HANDLERS
 app.include_router(account.router)
 app.include_router(scenarios.router)
 app.include_router(conversation.router)
+app.include_router(summary.router)
 # Trình duyệt chặn trang web gọi sang máy chủ khác địa chỉ, trừ những trang được cho phép ở đây. Ứng dụng điện thoại không cần.
 app.add_middleware(CORSMiddleware, allow_origins=os.environ.get("WEB_ORIGINS", "").split(","),
                    allow_methods=["*"], allow_headers=["*"])

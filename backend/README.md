@@ -51,6 +51,7 @@ Quên mật khẩu bằng số điện thoại thì mã hiện trong log (`SMS g
 3. Bấm vào `POST /api/v1/sessions/{session_id}/turns`, bấm **Try it out**, điền `session_id`, chọn tệp ở ô `audio`, để `turn_no` là 1 rồi bấm **Execute**. Khoảng 2 giây sau có câu đã nhận dạng và lời đáp của AI. Nói câu tiếp theo thì tăng `turn_no` thêm 1.
 4. Bấm vào `GET /api/v1/turns/{turn_id}/feedback`, điền `turn_id` vừa nhận. Mã 202 là đang chấm, chờ một giây rồi bấm lại; mã 200 kèm góp ý.
 5. Bước 3 hoặc 4 báo `llm_unavailable` là AI hỏng, câu nói vẫn được giữ (bước 3 báo kèm `turn_id` và câu đã nhận dạng để ứng dụng hiện lại). Bấm vào `POST /api/v1/turns/{turn_id}/retry`, điền `turn_id` để gọi lại phần còn thiếu, không phải ghi âm lại. Góp ý thì lấy như bước 4.
+6. Nói xong vài câu thì bấm vào `POST /api/v1/sessions/{session_id}/end` để kết thúc và xem tổng kết. Phiên đã kết thúc không nhận thêm câu nói; `GET /api/v1/sessions` liệt kê các phiên đã kết thúc.
 
 Bản ghi được gửi tới Groq, câu nói được gửi tới Google. Khóa miễn phí thì chỉ nói nội dung thử, đừng nói thông tin riêng của mình hay của người khác.
 
@@ -61,7 +62,7 @@ Bản ghi được gửi tới Groq, câu nói được gửi tới Google. Khó
 | Kiểm tra khung API (khi máy chủ đang chạy) | `docker compose exec backend python tests/test_api.py` |
 | Kiểm tra đăng ký, đăng nhập, quên mật khẩu, khảo sát, không gửi thư thật | `docker compose exec backend python tests/test_account.py` |
 | Kiểm tra kết quả chấm, từ mục tiêu, độ trôi chảy (không cần Docker) | `python backend/tests/test_analysis.py` |
-| Kiểm tra tình huống và lượt nói, dùng AI giả nên không tốn lượt gọi | `docker compose exec backend python tests/test_conversation.py` |
+| Kiểm tra tình huống, lượt nói và tổng kết, dùng AI giả nên không tốn lượt gọi | `docker compose exec backend python tests/test_conversation.py` |
 | Gõ SQL thẳng vào CSDL (`\dt` xem các bảng, `\q` thoát) | `docker compose exec db psql -U weesay` |
 | Chạy lại sau khi đổi `requirements.txt` | `docker compose up --build` |
 | Xem các lượt đã lưu | `docker compose exec db psql -U weesay -c "SELECT id, transcript, words_per_minute, long_pauses, ai_reply FROM turns"` |
@@ -92,6 +93,19 @@ Lấy `GET /health` làm ví dụ:
 6. Phân tích xong thì `grade` lưu vào `feedback`, `errors`, `vocab_usage`. Ứng dụng hỏi `GET /turns/{turn_id}/feedback` mỗi giây để lấy.
 7. Thử lại vẫn hỏng thì báo 503. Ứng dụng gọi `POST /turns/{turn_id}/retry`: `take_missing` đọc lại lượt trong CSDL và chỉ gọi phần còn thiếu.
 
+## Điểm tổng kết tính thế nào
+
+`end_session` trong `summary.py` chờ các lượt cuối chấm xong, đọc góp ý của mọi lượt rồi đưa cho `summarize` tính. Không gọi AI, nên mở phiên ra cộng tay từ các lượt là được đúng số trên màn hình. Lượt nào AI không chấm được thì không tính vào điểm.
+
+| Tiêu chí | Điểm của một lượt | Điểm của phiên |
+|---|---|---|
+| Ngữ pháp | 100, mỗi lỗi trừ 25 | Trung bình các lượt |
+| Mức độ phù hợp | Đúng ngữ cảnh 100, đúng một phần 50, lạc đề 0 | Trung bình các lượt |
+| Từ vựng mục tiêu | Không tính theo lượt | Số từ mục tiêu đã dùng trong phiên ÷ tổng số từ mục tiêu × 100 |
+| Độ trôi chảy | Số từ/phút, tối đa 100, mỗi lần ngừng dài trừ 10 | Trung bình các lượt từ 5 từ trở lên |
+
+Điểm chung là trung bình của các tiêu chí có điểm. Phần lẻ từ 0,5 thì làm tròn lên. Ví dụ phiên có ba lượt với 1, 0, 1 lỗi: ngữ pháp = (75 + 100 + 75) ÷ 3 = 83,3 → 83. Cách quy đổi này đang chờ sinh viên chốt; muốn đổi thì sửa bốn hằng số ở đầu `summary.py`, phiên cũ giữ điểm đã lưu.
+
 ## Từng tệp làm gì
 
 | Tệp | Việc |
@@ -102,6 +116,7 @@ Lấy `GET /health` làm ví dụ:
 | `app/main.py` | Tạo ứng dụng, mở và đóng kết nối, API `/health` |
 | `app/scenarios.py` | Danh sách và chi tiết tình huống (PB-30) |
 | `app/conversation.py` | Bắt đầu phiên, gửi lượt nói, lấy góp ý (PB-26), gửi lại lượt hỏng (PB-27) |
+| `app/summary.py` | Kết thúc phiên, tổng kết, lịch sử (PB-33, PB-34) |
 | `app/stt.py` | Nhận dạng giọng nói bằng Whisper qua Groq |
 | `app/llm.py` | Lớp trung gian LLM: `reply()` nhập vai, `analyze()` phân tích; thử lại, ghi `llm_calls`, bảng giá mô hình (PB-27) |
 | `app/prompts.py` | Nội dung hai prompt (PB-21) |

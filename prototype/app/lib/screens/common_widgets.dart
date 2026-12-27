@@ -133,7 +133,9 @@ class TagChip extends StatelessWidget {
 /// Thanh ngang có nhãn và con số (lỗi hay gặp, điểm 4 tiêu chí).
 class ValueBar extends StatelessWidget {
   final String label;
-  final int value;
+
+  /// null là không đo được, hiện dấu gạch chứ không hiện số 0.
+  final int? value;
   final int max;
   final Color trackColor;
 
@@ -162,7 +164,7 @@ class ValueBar extends StatelessWidget {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(6),
               child: LinearProgressIndicator(
-                value: max == 0 ? 0 : value / max,
+                value: max == 0 ? 0 : (value ?? 0) / max,
                 minHeight: 10,
                 backgroundColor: trackColor,
                 color: AppColors.primaryGreen,
@@ -172,7 +174,8 @@ class ValueBar extends StatelessWidget {
           SizedBox(
             width: 36,
             child: Text(
-              '$value',
+              value == null ? '–' : '$value',
+              semanticsLabel: value == null ? 'chưa đo được' : null,
               textAlign: TextAlign.right,
               style: const TextStyle(
                 fontWeight: FontWeight.w700,

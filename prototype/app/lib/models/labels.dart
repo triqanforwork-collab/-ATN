@@ -87,6 +87,9 @@ abstract final class Labels {
   static String mode(String code) =>
       code == 'simulation' ? 'chế độ mô phỏng thực tế' : 'chế độ luyện tập';
 
+  static String day(DateTime d) =>
+      '${'${d.day}'.padLeft(2, '0')}/${'${d.month}'.padLeft(2, '0')}/${d.year}';
+
   /// `2026-11-25` → `25/11/2026`.
   static String date(String iso) {
     final p = iso.split('-');

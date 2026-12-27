@@ -96,9 +96,6 @@ class MockRepository {
 
   // --- Trạng thái giả lập trong bộ nhớ (backend sẽ lưu thật) ---
 
-  /// Vừa xong khảo sát, chưa luyện phiên nào: trang chủ HOME-01a, lịch sử rỗng.
-  bool isNewUser = false;
-
   /// Đã đồng ý xử lý dữ liệu (PRAC-02). Đi theo tài khoản, máy chủ giữ.
   bool get consentGiven => _session?.consentDate != null;
 
@@ -106,8 +103,8 @@ class MockRepository {
   Future<void> giveConsent() async =>
       saveSession(await api.giveConsent(_session!.token));
 
-  /// Bật sau một phiên luyện để demo hộp thoại gợi ý lên trình độ (HOME-02).
-  /// ponytail: luật thật là "điểm cao ổn định 3 phiên", backend sẽ tính.
+  /// Trang chủ hỏi có muốn lên trình độ không (HOME-02). Chưa có gì bật biến này:
+  /// PB-40 tính luật "điểm cao ổn định 3 phiên" từ các phiên thật.
   bool levelUpPending = false;
 
   // --- Cài đặt (ACC-04) ---
@@ -227,7 +224,7 @@ class MockRepository {
 
   Future<Scenario> getScenario(String id) => api.scenario(_session!.token, id);
 
-  // --- Hội thoại. Bốn hàm này đều báo lỗi bằng [ApiException]. ---
+  // --- Hội thoại. Các hàm này đều báo lỗi bằng [ApiException]. ---
 
   Future<int> startSession(String scenarioId, PracticeMode mode) =>
       api.startSession(_session!.token, scenarioId, mode);
@@ -240,11 +237,17 @@ class MockRepository {
   Future<TurnFeedback?> getFeedback(int turnId) =>
       api.feedback(_session!.token, turnId);
 
+  Future<SessionSummary?> endSession(int id) =>
+      api.endSession(_session!.token, id);
+
+  Future<List<SessionItem>> getSessions() => api.sessions(_session!.token);
+
+  Future<SessionSummary> getSession(int id) => api.session(_session!.token, id);
+
   List<Scenario>? _scenariosCache;
-  UserProfile? _userProfileCache;
 
   /// Đọc danh sách tình huống từ assets/mock/scenarios.json, cho web quản trị
-  /// (vẫn là dữ liệu mẫu) và màn lịch sử mẫu.
+  /// (vẫn là dữ liệu mẫu).
   Future<List<Scenario>> getScenarios() async {
     if (_scenariosCache != null) {
       return _scenariosCache!;
@@ -255,16 +258,5 @@ class MockRepository {
         .map((item) => Scenario.fromJson(item as Map<String, dynamic>))
         .toList();
     return _scenariosCache!;
-  }
-
-  /// Đọc hồ sơ người học mẫu từ assets/mock/mock_user.json.
-  Future<UserProfile> getUserProfile() async {
-    if (_userProfileCache != null) {
-      return _userProfileCache!;
-    }
-    final raw = await rootBundle.loadString('assets/mock/mock_user.json');
-    final decoded = jsonDecode(raw) as Map<String, dynamic>;
-    _userProfileCache = UserProfile.fromJson(decoded);
-    return _userProfileCache!;
   }
 }
