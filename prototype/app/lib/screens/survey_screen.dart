@@ -197,7 +197,8 @@ class _SurveyScreenState extends State<SurveyScreen> {
                   const SizedBox(height: 18),
                   // Các lựa chọn gom trong một khối nền mint như các màn khác.
                   SectionGroup(
-                    padding: const EdgeInsets.fromLTRB(10, 10, 10, 2),
+                    // Thẻ lựa chọn ở hai bước đầu đã tự cách dưới 8.
+                    padding: EdgeInsets.fromLTRB(10, 10, 10, _step < 2 ? 2 : 10),
                     children: [body],
                   ),
                 ],
