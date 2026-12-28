@@ -21,7 +21,9 @@ services:
       # Bản xem trên trình duyệt được gọi API: ứng dụng người học (8765), web quản trị (8766).
       WEB_ORIGINS: http://127.0.0.1:8765,http://localhost:8765,http://127.0.0.1:8766,http://localhost:8766
     ports:
-      - "127.0.0.1:8000:8000" # 127.0.0.1: chỉ máy này gọi được
+      # Mặc định chỉ máy này gọi được. Thử trên iPhone thì đặt API_BIND=0.0.0.0 trong .env để máy khác
+      # cùng mạng Wi-Fi gọi được; ở mạng lạ thì bỏ đi.
+      - "${API_BIND:-127.0.0.1}:8000:8000"
     depends_on:
       db:
         condition: service_healthy

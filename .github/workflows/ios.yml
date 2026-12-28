@@ -1,0 +1,60 @@
+# Build bản iOS trên máy Mac của GitHub, vì Xcode chỉ chạy trên macOS.
+# Kết quả là tệp .ipa chưa ký, cài lên iPhone theo backend/README.md mục "Chạy trên iPhone".
+name: Build iOS
+
+on:
+  # Bấm tay: Actions → Build iOS → Run workflow.
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: "Địa chỉ máy chủ, ví dụ http://192.168.1.10:8000"
+        required: true
+  # Tự chạy khi đổi phần riêng của iOS hoặc đổi thư viện, để biết sớm bản iOS có hỏng không.
+  # Bản này không có địa chỉ máy chủ, chỉ để kiểm tra build được.
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/ios.yml
+      - prototype/app/ios/**
+      - prototype/app/pubspec.*
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: prototype/app
+    steps:
+      - uses: actions/checkout@v7
+
+      # Cùng phiên bản Flutter với máy dev (`flutter --version`); nâng máy dev thì sửa số ở đây.
+      - name: Cài Flutter
+        working-directory: ${{ runner.temp }}
+        run: |
+          git clone --depth 1 --branch 3.41.7 https://github.com/flutter/flutter.git
+          echo "$PWD/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Build
+        env:
+          API_URL: ${{ inputs.api_url }}
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter build ios --release --no-codesign --dart-define="API_URL=$API_URL"
+
+      # Tệp .ipa là một tệp zip có thư mục Payload chứa ứng dụng.
+      - name: Đóng gói .ipa
+        run: |
+          mkdir Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry WeeSay.ipa Payload
+
+      - uses: actions/upload-artifact@v7
+        with:
+          path: prototype/app/WeeSay.ipa
+          archive: false # tải về là tệp .ipa luôn, không bọc thêm lớp zip
+          if-no-files-found: error
+          retention-days: 14

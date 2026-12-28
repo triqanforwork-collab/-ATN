@@ -69,6 +69,25 @@ Máy ảo Android: chạy `flutter run` trong `prototype/app/` là đủ, ứng 
 flutter run --dart-define=API_URL=http://127.0.0.1:8000
 ```
 
+## Chạy trên iPhone
+
+Xcode chỉ chạy trên macOS, nên GitHub build hộ (`.github/workflows/ios.yml`), còn cài thì làm trên Windows. iPhone không mượn cổng qua cáp USB như Android được, nên phải gọi máy chủ qua Wi-Fi.
+
+1. Thêm dòng `API_BIND=0.0.0.0` vào `.env`, chạy lại `docker compose up`. Từ lúc này mọi máy cùng mạng Wi-Fi gọi được máy chủ dev, nên chỉ bật ở mạng tin được, thử xong thì xóa dòng này rồi chạy lại.
+2. Lấy địa chỉ của máy tính trong mạng Wi-Fi:
+
+   ```powershell
+   (Get-NetIPConfiguration | Where-Object IPv4DefaultGateway).IPv4Address.IPAddress
+   ```
+
+3. Mở Safari trên iPhone, vào `http://<địa chỉ đó>:8000/health`. Chưa thấy `"status":"ok"` thì hai máy khác mạng, hoặc tường lửa Windows đang chặn Docker; ứng dụng cũng sẽ không gọi được.
+4. Trên GitHub: **Actions** → **Build iOS** → **Run workflow**, điền `http://<địa chỉ đó>:8000`. Chạy xong thì tải `WeeSay.ipa` ở mục **Artifacts** (phải đăng nhập GitHub). Địa chỉ nằm cứng trong tệp, đổi mạng Wi-Fi thì build lại.
+5. Cài [Sideloadly](https://sideloadly.io) trên Windows, cắm iPhone, kéo `WeeSay.ipa` vào rồi đăng nhập Apple ID để ký. Đây là công cụ của bên thứ ba, nên dùng Apple ID phụ.
+6. Trên iPhone: **Cài đặt** → **Cài đặt chung** → **VPN & Quản lý thiết bị**, tin cậy Apple ID vừa dùng; rồi **Quyền riêng tư & Bảo mật** → **Chế độ nhà phát triển**, bật lên và khởi động lại máy.
+7. Mở ứng dụng, cho phép truy cập mạng cục bộ khi iPhone hỏi. Lần gọi đầu có thể báo lỗi vì gửi đi trước khi bấm cho phép, thử lại là được.
+
+Apple ID miễn phí thì ứng dụng chạy được 7 ngày, hết hạn thì làm lại bước 5. Nút đăng nhập Google chưa có trên iOS, dùng email hoặc số điện thoại.
+
 ## Web quản trị
 
 Tạo quản trị viên: đăng ký một tài khoản bằng email như mục "Thử đăng nhập", rồi nâng quyền bằng lệnh dưới (thay email). Quản trị viên không tạo được từ giao diện.
