@@ -49,6 +49,8 @@
 	</dict>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>WeeSay kết nối tới máy chủ luyện nói trong cùng mạng Wi-Fi.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>WeeSay dùng micro để ghi câu bạn nói khi luyện hội thoại và nghe bạn đọc từ tiếng Anh.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>

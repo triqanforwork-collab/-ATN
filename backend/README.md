@@ -80,11 +80,13 @@ Xcode chỉ chạy trên macOS, nên GitHub build hộ (`.github/workflows/ios.y
    (Get-NetIPConfiguration | Where-Object IPv4DefaultGateway).IPv4Address.IPAddress
    ```
 
-3. Mở Safari trên iPhone, vào `http://<địa chỉ đó>:8000/health`. Chưa thấy `"status":"ok"` thì hai máy khác mạng, hoặc tường lửa Windows đang chặn Docker; ứng dụng cũng sẽ không gọi được.
-4. Trên GitHub: **Actions** → **Build iOS** → **Run workflow**, điền `http://<địa chỉ đó>:8000`. Chạy xong thì tải `WeeSay.ipa` ở mục **Artifacts** (phải đăng nhập GitHub). Địa chỉ nằm cứng trong tệp, đổi mạng Wi-Fi thì build lại.
-5. Cài [Sideloadly](https://sideloadly.io) trên Windows, cắm iPhone, kéo `WeeSay.ipa` vào rồi đăng nhập Apple ID để ký. Đây là công cụ của bên thứ ba, nên dùng Apple ID phụ.
-6. Trên iPhone: **Cài đặt** → **Cài đặt chung** → **VPN & Quản lý thiết bị**, tin cậy Apple ID vừa dùng; rồi **Quyền riêng tư & Bảo mật** → **Chế độ nhà phát triển**, bật lên và khởi động lại máy.
+3. Mở Safari trên iPhone, vào `http://<địa chỉ đó>:8000/health`. Chưa thấy `"status":"ok"` thì hai máy khác mạng, hoặc tường lửa Windows đang chặn Docker; ứng dụng cũng sẽ không gọi được. Laptop phải dùng Wi-Fi chung, không dùng mạng chia sẻ từ chính iPhone đó.
+4. Trên GitHub: **Actions** → **Build iOS** → **Run workflow**, điền `http://<địa chỉ đó>:8000`, để loại máy Mac là `macos-26-intel`. Chờ khoảng 15 phút không có máy trống thì GitHub tự hủy ("The job was not acquired by Runner"): bấm **Run workflow** lại và chọn loại kia, đừng bấm Re-run vì nó giữ loại cũ. Chạy xong thì tải `WeeSay.ipa` ở mục **Artifacts** (phải đăng nhập GitHub). Địa chỉ nằm cứng trong tệp, đổi mạng Wi-Fi thì build lại.
+5. Cài iTunes và iCloud bản tải từ web của Apple (bản Microsoft Store không dùng được, liên kết ở trang Sideloadly), rồi [Sideloadly](https://sideloadly.io). Khởi động lại máy, cắm iPhone, bấm **Tin cậy** trên điện thoại, kéo `WeeSay.ipa` vào rồi đăng nhập Apple ID để ký. Đây là công cụ của bên thứ ba, nên dùng Apple ID phụ.
+6. Trên iPhone: **Cài đặt** → **Cài đặt chung** → **VPN & Quản lý thiết bị**, tin cậy Apple ID vừa dùng; rồi **Quyền riêng tư & Bảo mật** → **Chế độ nhà phát triển**, bật lên và khởi động lại máy. Mục này chỉ hiện sau khi đã cài một ứng dụng kiểu này.
 7. Mở ứng dụng, cho phép truy cập mạng cục bộ khi iPhone hỏi. Lần gọi đầu có thể báo lỗi vì gửi đi trước khi bấm cho phép, thử lại là được.
+
+Safari vào được `/health` mà ứng dụng vẫn báo không kết nối được máy chủ: iPhone đang chặn quyền mạng cục bộ của ứng dụng (Safari không cần quyền này). Xóa ứng dụng rồi cài lại để iPhone hỏi lại từ đầu, bật công tắc trong Cài đặt có thể không đủ. Quyền này cần dòng `NSLocalNetworkUsageDescription` trong `prototype/app/ios/Runner/Info.plist`, đừng xóa dòng đó.
 
 Apple ID miễn phí thì ứng dụng chạy được 7 ngày, hết hạn thì làm lại bước 5. Nút đăng nhập Google chưa có trên iOS, dùng email hoặc số điện thoại.
 
