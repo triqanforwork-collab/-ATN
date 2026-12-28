@@ -9,6 +9,10 @@ on:
       api_url:
         description: "Địa chỉ máy chủ, ví dụ http://192.168.1.10:8000"
         required: true
+      runner:
+        description: "Loại máy Mac; loại này chờ lâu thì đổi loại kia"
+        type: choice
+        options: [macos-26-intel, macos-26]
   # Tự chạy khi đổi phần riêng của iOS hoặc đổi thư viện, để biết sớm bản iOS có hỏng không.
   # Bản này không có địa chỉ máy chủ, chỉ để kiểm tra build được.
   push:
@@ -23,7 +27,7 @@ permissions:
 
 jobs:
   ipa:
-    runs-on: macos-26
+    runs-on: ${{ inputs.runner || 'macos-26-intel' }}
     timeout-minutes: 45
     defaults:
       run:
