@@ -24,6 +24,13 @@ Future<void> speak(BuildContext context, String text, double speed) async {
     await _tts.stop(); // bấm liên tiếp thì đọc lại từ đầu, không xếp hàng
     await _tts.setLanguage('en-US');
     await _tts.setSpeechRate(kIsWeb ? speed : speed * 0.5);
+    if (ticket != _ticket) return;
+    // iPhone đang để im lặng thì mặc định tắt luôn giọng đọc, nên chọn kiểu phát
+    // như nghe nhạc (máy khác thì gói tự bỏ qua). Đặt lại mỗi lần vì ghi âm đổi
+    // sang kiểu khác; chỉ đặt khi còn cần đọc, kẻo cắt ngang câu đang ghi.
+    if (!kIsWeb) {
+      await _tts.setIosAudioCategory(IosTextToSpeechAudioCategory.playback, []);
+    }
     if (ticket == _ticket) await _tts.speak(text);
   } catch (e) {
     debugPrint('TTS lỗi: $e');
