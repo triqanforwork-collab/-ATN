@@ -558,6 +558,37 @@ async def main() -> None:
     failed(await api.post(f"/sessions/{session}/end"), 404, "not_found")
     me = learner
 
+    #     Mạng chậm, câu cuối tới máy chủ sau lúc bấm Kết thúc: câu tới trong lúc còn chờ chấm thì vẫn vào tổng kết.
+    session = (await start()).json()["session_id"]
+    gates["analysis"] = asyncio.Event()
+    assert (await say(1, heard(turn6), graded(turn6))).status_code == 201
+    end = asyncio.create_task(api.post(f"/sessions/{session}/end"))
+    await asyncio.sleep(0.05)
+    gates["whisper"] = asyncio.Event()
+    calls.clear()
+    late = asyncio.create_task(speak(session, 2))
+    await until(lambda: calls)
+    gates.pop("analysis").set()
+    await asyncio.sleep(0.05)
+    gates.pop("whisper").set()
+    assert (await late).status_code == 201
+    done = (await end).json()
+    assert [(t["turn_no"], t["feedback"] is None) for t in done["turns"]] == [(1, False), (2, False)], done["turns"]
+    assert (await api.get(f"/sessions/{session}")).json() == done
+
+    #     Phiên kết thúc trong lúc câu còn đang nhận dạng: từ chối, không lưu thêm câu nào vào phiên đã có tổng kết.
+    session = (await start()).json()["session_id"]
+    await feedback((await say(1, heard(turn6), graded(turn6))).json()["turn_id"])
+    gates["whisper"] = asyncio.Event()
+    calls.clear()
+    late = asyncio.create_task(speak(session, 2))
+    await until(lambda: calls)
+    await sql("UPDATE sessions SET ended_at = now(), summary = '{}' WHERE id = %s", session)
+    gates.pop("whisper").set()
+    failed(await late, 409, "session_ended")
+    assert await sql("SELECT count(*) AS n FROM turns WHERE session_id = %s", session) == [{"n": 1}]
+    await sql("DELETE FROM sessions WHERE id = %s", session)
+
     #     Không lượt nào chấm được thì không có điểm nào, không phải 0 điểm.
     session = (await start()).json()["session_id"]
     await feedback((await say(1, heard(turn6), down)).json()["turn_id"])

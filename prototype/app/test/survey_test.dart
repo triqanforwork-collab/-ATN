@@ -115,4 +115,32 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('Nút quay lại của máy: lùi một bước, không thoát khảo sát', (
+    tester,
+  ) async {
+    await open(tester, (r) => SurveyScreen(repository: r));
+    await tap(tester, 'B2');
+    await tap(tester, 'Tiếp tục');
+    expect(find.text('Bước 2/5'), findsOneWidget);
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await tester.pumpAndSettle();
+    expect(find.text('Bước 1/5'), findsOneWidget);
+    await tap(tester, 'Tiếp tục'); // B2 vẫn còn được chọn
+    expect(find.text('Bước 2/5'), findsOneWidget);
+  });
+
+  testWidgets('Đang ghi nhận đồng ý thì không bấm Để sau được nữa', (
+    tester,
+  ) async {
+    await open(tester, (r) => ConsentScreen(repository: r));
+    await tap(tester, 'Tôi đã đọc và đồng ý');
+    server.delay = const Duration(seconds: 1);
+    await tester.tap(find.text('Đồng ý và bắt đầu'));
+    await tester.pump();
+    final later = find.widgetWithText(TextButton, 'Để sau');
+    expect(tester.widget<TextButton>(later).onPressed, isNull);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+  });
 }

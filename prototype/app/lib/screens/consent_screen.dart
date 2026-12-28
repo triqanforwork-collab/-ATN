@@ -39,6 +39,12 @@ class _ConsentScreenState extends State<ConsentScreen> {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    // Đang ghi nhận đồng ý thì chưa cho rời màn: bấm "Để sau" lúc này thì máy
+    // chủ vẫn lưu là đã đồng ý.
+    return PopScope(canPop: !_saving, child: _screen(t));
+  }
+
+  Widget _screen(TextTheme t) {
     return Scaffold(
       appBar: AppBar(),
       // Nút ghim dưới đáy để luôn thấy, không phải cuộn.
@@ -53,7 +59,7 @@ class _ConsentScreenState extends State<ConsentScreen> {
               child: const Text('Đồng ý và bắt đầu'),
             ),
             TextButton(
-              onPressed: () => Navigator.pop(context, false),
+              onPressed: _saving ? null : () => Navigator.pop(context, false),
               child: const Text('Để sau'),
             ),
           ],

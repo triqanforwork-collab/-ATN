@@ -110,11 +110,16 @@ async def take_turn(app: FastAPI, user_id: int, session_id: int, turn_no: int, r
     transcript, words = await stt.transcribe(app.state.http, recording, suffix)
     path = f"{user_id}/{session_id}-{turn_no}{suffix}"
     async with app.state.pool.connection() as db:
+        # Xem lại phiên còn mở không, vì có thể đã kết thúc trong lúc nhận dạng. FOR SHARE: phiên đang được kết thúc ở
+        # end_session (summary.py) thì chờ xong mới xem, nên không có câu nào lọt vào sau khi đã chốt điểm.
         result = await db.execute(
             "INSERT INTO turns (session_id, turn_no, audio_path, transcript, words, words_per_minute, long_pauses) "
-            "VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING id, turn_no, transcript, ai_reply",
-            [session_id, turn_no, path, transcript, Jsonb(words), *fluency(words)])
+            "SELECT id, %s, %s, %s, %s, %s, %s FROM sessions WHERE id = %s AND ended_at IS NULL FOR SHARE "
+            "RETURNING id, turn_no, transcript, ai_reply",
+            [turn_no, path, transcript, Jsonb(words), *fluency(words), session_id])
         turn = await result.fetchone()
+        if turn is None:
+            raise ApiError(409, "session_ended", "Phiên luyện này đã kết thúc.")
         # Ghi tệp trước khi lưu CSDL: ghi hỏng thì lượt cũng bị hủy, không có lượt nào trỏ tới tệp không tồn tại.
         await asyncio.to_thread(save_recording, AUDIO_DIR / path, recording)
     return await call_llm(app, session, [*turns, turn], deadline, to_grade=True)

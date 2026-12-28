@@ -134,6 +134,18 @@ class _SurveyScreenState extends State<SurveyScreen> {
     final textTheme = Theme.of(context).textTheme;
     final (title, hint, body) = _stepContent();
 
+    // Nút quay lại của máy lùi một bước như mũi tên trên màn hình. Ở bước đầu
+    // mới rời khảo sát.
+    return PopScope(
+      canPop: _step == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _back();
+      },
+      child: _screen(textTheme, title, hint, body),
+    );
+  }
+
+  Widget _screen(TextTheme textTheme, String title, String hint, Widget body) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Khảo sát đầu vào'),

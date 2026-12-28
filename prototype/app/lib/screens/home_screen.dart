@@ -154,6 +154,19 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  /// Chỉ nêu điều đúng với tình huống được gợi ý: quản trị viên có thể đã ẩn
+  /// hết các tình huống hợp cả trình độ lẫn mục tiêu.
+  String _reason(ScenarioItem pick, SurveyResult survey) {
+    final goal = Labels.goal(survey.goal).toLowerCase();
+    final fits = [
+      if (pick.goal == survey.goal) 'mục tiêu $goal',
+      if (pick.level == survey.level) 'trình độ ${survey.level}',
+    ];
+    return fits.isEmpty
+        ? 'Chưa có tình huống nào cho mục tiêu $goal, bạn thử tình huống này.'
+        : 'Hợp ${fits.join(' và ')} bạn chọn trong khảo sát.';
+  }
+
   Widget _buildContent(_HomeData data) {
     final textTheme = Theme.of(context).textTheme;
     final name = (_repo.savedSession?.displayName ?? 'bạn').split(' ').last;
@@ -186,9 +199,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         _RecommendationHero(
           scenario: pick,
-          reason:
-              'Hợp mục tiêu ${Labels.goal(survey.goal).toLowerCase()} và '
-              'trình độ ${survey.level} bạn chọn trong khảo sát.',
+          reason: _reason(pick, survey),
           onTap: () => _openScenario(pick),
         ),
         _StatsRow(survey),

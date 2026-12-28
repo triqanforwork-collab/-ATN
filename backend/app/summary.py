@@ -106,22 +106,21 @@ class SessionDetail(BaseModel):
     turns: list[ShownTurn]
 
 
-async def wait_for(jobs: list[asyncio.Task]) -> None:
-    if jobs:
-        await asyncio.wait(jobs)
-
-
 @router.post("/sessions/{session_id}/end", response_model=SessionDetail)
 async def end_session(request: Request, session_id: int, user: CurrentUser):
     """Kết thúc phiên và trả tổng kết. Gọi lại phiên đã kết thúc thì nhận lại đúng tổng kết đó.
     Phiên chưa có lượt nói nào thì xóa, trả 204: không có tổng kết, không vào lịch sử (FR-CONV-07)."""
     pool, mine = request.app.state.pool, ("t.session_id = %s AND s.user_id = %s", session_id, user["id"])
-    # Chờ lượt đang gửi, rồi các lượt đang chấm, để tổng kết đủ lượt. Mỗi lượt có hạn 28 giây nên không chờ mãi.
-    # Không giữ kết nối CSDL trong lúc chờ.
-    await wait_for([job for key, job in taking.items() if key[:2] == (user["id"], session_id)])
-    async with pool.connection() as db:
-        turns = await turns_with_feedback(db, *mine)
-    await wait_for([grading[t["turn_id"]] for t in turns if t["turn_id"] in grading])
+    # Chờ tới khi không còn lượt nào đang gửi hay đang chấm, để tổng kết đủ lượt. Phải xem lại sau mỗi lần chờ: mạng chậm
+    # thì câu cuối tới máy chủ sau lúc bấm Kết thúc. Mỗi lượt có hạn 28 giây. Không giữ kết nối CSDL trong lúc chờ.
+    while True:
+        jobs = [job for key, job in taking.items() if key[:2] == (user["id"], session_id)]
+        async with pool.connection() as db:
+            turns = await turns_with_feedback(db, *mine)
+        jobs += [grading[t["turn_id"]] for t in turns if t["turn_id"] in grading]
+        if not jobs:
+            break
+        await asyncio.wait(jobs)
 
     async with pool.connection() as db:
         # FOR UPDATE: bấm Kết thúc hai lần liền thì lần sau chờ lần trước ghi xong.

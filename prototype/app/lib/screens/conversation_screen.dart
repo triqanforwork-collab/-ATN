@@ -82,6 +82,9 @@ class _ConversationScreenState extends State<ConversationScreen> {
   String? _notice;
   bool _endSuggestionDismissed = false;
 
+  /// Đã sang trang tổng kết; màn này vẫn nằm bên dưới tới khi rời hẳn.
+  bool _ended = false;
+
   bool get _practice => widget.mode == PracticeMode.practice;
 
   Set<String> get _completed => {
@@ -126,7 +129,9 @@ class _ConversationScreenState extends State<ConversationScreen> {
 
   void _say(String text) {
     final repo = widget.repository;
-    if (repo.soundOn) unawaited(speak(context, text, repo.ttsSpeed));
+    if (repo.soundOn && !_ended) {
+      unawaited(speak(context, text, repo.ttsSpeed));
+    }
   }
 
   void _toggleSound() {
@@ -373,7 +378,9 @@ class _ConversationScreenState extends State<ConversationScreen> {
       return nav.pop();
     }
     if (!_allDone && !await _confirmEnd()) return;
+    _ended = true;
     unawaited(stopSpeaking());
+    unawaited(_release(send: false)); // TalkBack: micro có thể còn đang ghi
     final home = await nav.push<bool>(
       MaterialPageRoute(
         builder: (_) => SummaryScreen(repository: repo, sessionId: id),

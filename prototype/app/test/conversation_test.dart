@@ -446,4 +446,52 @@ void main() {
     expect(await repo.getPracticeDates(), isEmpty);
     expect(result, isNull);
   });
+
+  testWidgets('Kết thúc lúc câu cuối đang gửi: lời đáp tới sau không đọc lên '
+      'ở trang tổng kết', (tester) async {
+    server.turns.add(sampleTurn(1, heard, reply));
+    await open(tester);
+    spoken.clear();
+    server.delay = const Duration(seconds: 2);
+    final finger = await tester.startGesture(tester.getCenter(mic));
+    await tester.pump();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 600)),
+    );
+    await finger.up();
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Đang xử lý…'), findsOneWidget);
+    await tester.tap(find.text('Kết thúc'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.widgetWithText(FilledButton, 'Kết thúc'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Tổng kết'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3)); // lời đáp về tới
+    await tester.pump(const Duration(seconds: 3)); // góp ý về tới
+    await tester.pumpAndSettle();
+    expect(spoken, isEmpty);
+  });
+
+  testWidgets('Kết thúc lúc micro đang ghi (dùng TalkBack): micro tắt ngay', (
+    tester,
+  ) async {
+    server.turns.add(sampleTurn(1, heard, reply));
+    server.feedback[1] = sampleFeedback();
+    await open(tester);
+    await say(tester);
+    recorder.log.clear();
+    final semantics = tester.ensureSemantics();
+    tester.semantics.tap(find.semantics.byLabel('Micro'));
+    await tester.pumpAndSettle();
+    expect(recorder.log, ['start']);
+    await tester.tap(find.text('Kết thúc'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Kết thúc'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tổng kết'), findsOneWidget);
+    expect(recorder.log, ['start', 'cancel']);
+    semantics.dispose();
+  });
 }

@@ -115,4 +115,20 @@ void main() {
     await openHome(tester);
     expect(find.text('Chưa có tình huống nào'), findsOneWidget);
   });
+
+  testWidgets('Tình huống đúng trình độ bị ẩn: vẫn gợi ý theo mục tiêu nhưng '
+      'không nói là hợp trình độ', (tester) async {
+    await openHome(tester);
+    expect(
+      find.textContaining('Hợp mục tiêu phỏng vấn xin việc và trình độ B1'),
+      findsOneWidget,
+    );
+    server.scenarios.removeWhere(
+      (s) => s['goal'] == 'interview' && s['level'] == 'B1',
+    );
+    await tester.pumpWidget(const SizedBox());
+    await openHome(tester);
+    expect(find.textContaining('mục tiêu phỏng vấn'), findsOneWidget);
+    expect(find.textContaining('trình độ B1'), findsNothing);
+  });
 }
