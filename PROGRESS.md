@@ -14,11 +14,11 @@ https://docs.google.com/spreadsheets/d/1qoR48O5YfPbe9g1Nq3n3hfsmzd9y-R3H5yKsKuLv
 
 ## Đợt làm đêm 27–28/12/2026: PB-27 đến PB-34
 
-**Đã xong, chờ sinh viên duyệt** (Sheet để "Đang làm"): PB-29, PB-30, PB-31, PB-32, PB-33, PB-34, tổng 24 điểm. PB-27, PB-28 sinh viên đã duyệt từ tối 27/12. Tất cả commit nằm trên máy, chưa push.
+**Đã xong, chờ sinh viên duyệt** (Sheet để "Đang làm"): PB-29, PB-30, PB-31, PB-32, PB-33, PB-34, tổng 24 điểm. PB-27, PB-28 sinh viên đã duyệt từ tối 27/12. Đã push lên GitHub ngày 28/12/2026.
 
 Đã kiểm tra: 74 bài kiểm tra ứng dụng và bốn tệp kiểm tra máy chủ đạt, `flutter analyze` sạch. Đã nói thử nhiều phiên trên máy ảo Pixel 7 bằng giọng máy, qua Whisper và Gemini thật; điểm tổng kết của 3 phiên khớp số cộng tay.
 
-**Chưa thử:** micro thật, loa thật, giọng người Việt, iOS. Trạng thái "AI hỏng" và "chưa chấm được" mới thử bằng AI giả.
+**Chưa thử:** micro thật, loa thật, giọng người Việt, chạy trên iPhone (28/12 mới build được, chưa cài lên máy nào). Trạng thái "AI hỏng" và "chưa chấm được" mới thử bằng AI giả.
 
 **Sáng mai cần sinh viên chốt:**
 
@@ -201,3 +201,4 @@ Mỗi phiên thêm một dòng ở cuối: ngày | agent | mã PB | đã làm | 
 - 28/12/2026 | Claude Code | PB-42..PB-45, PB-47 | Web quản trị chạy với máy chủ thật, làm ở nhánh `web-quan-tri`: 6 trang, 17 trong 99 ca kiểm thử đạt (còn TC-ADM-03, TC-ADM-17 chờ PB-46), thử trên trình duyệt ở cửa sổ 1280 và 1024 và trên máy ảo Pixel 7 (Android 34, bản chỉ đọc). Sửa thêm một lỗi có từ PB-24: máy chủ đóng kết nối rảnh sau 5 giây nên ứng dụng thỉnh thoảng báo "Không kết nối được máy chủ"; đo 27/400 lời gọi hỏng, sau khi sửa 0/400. SRS v0.12, SD-04, ma trận truy vết | nhánh `web-quan-tri`
 - 28/12/2026 | Claude Code | PB-27..PB-34, PB-42..PB-45, PB-47 | Kiểm tra lại theo yêu cầu của sinh viên: đọc lại mã, đi trọn luồng bằng giọng máy đọc với Whisper và Gemini thật (qua API và trên máy ảo Pixel 7, cả hai chế độ), thử web quản trị trên trình duyệt. Thấy và sửa 7 lỗi: bấm Kết thúc lúc câu cuối còn đang gửi thì tổng kết thiếu câu; lời đáp tới muộn vẫn đọc to ở trang Tổng kết; micro không tắt khi kết thúc lúc đang ghi; nút quay lại của máy thoát hẳn khảo sát; đang ghi nhận đồng ý vẫn bấm được Để sau; lý do gợi ý nêu sai trình độ; hàng cuối dính mép khung ở khảo sát bước 3–5. `flutter test` 121/121, 5 tệp kiểm tra máy chủ đạt | `ebedaa3` và commit này
 - 28/12/2026 | Claude Code | PB-27..PB-34, PB-42..PB-45, PB-47 | Sinh viên đồng ý: gộp nhánh `web-quan-tri` vào `main` trên máy, kiểm tra lại ở thư mục chính vẫn đạt 121/121. Theo yêu cầu của sinh viên, bổ sung tab Nhật ký của Sheet cho ngày 28/12 (dòng 97–102). Sinh viên đồng ý đổi PB-42..PB-45, PB-47 trên Sheet sang "Đang làm" và điền cột Kết quả. Chưa push | commit này
+- 28/12/2026 | Claude Code | PB-35 | Sinh viên hỏi cách build iOS và đồng ý làm, push: GitHub Actions build bản iOS (`.github/workflows/ios.yml`), lần đầu đạt, ra `WeeSay.ipa` 12 MB chưa ký; `API_BIND` cho iPhone cùng Wi-Fi gọi máy chủ dev, đã bật trên máy sinh viên; hướng dẫn ký và cài ở `backend/README.md` mục "Chạy trên iPhone". `flutter test` 121/121, `test_api` đạt. Chưa cài lên iPhone, ghi âm và đọc giọng trên iOS chưa thử. Backlog chưa có việc riêng cho iOS nên tạm ghi vào PB-35. Đã rà khóa và dữ liệu riêng rồi push `main` | `6d1b745` và commit này
